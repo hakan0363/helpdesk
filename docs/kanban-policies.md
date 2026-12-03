@@ -1,0 +1,165 @@
+# Kanban Policies
+
+| | |
+|---|---|
+| Project | Topic 4: IT Help Desk and Service Request Workflow |
+| Board | Jira, space `IT Help Desk`, key `HD` |
+| Policy owner | İsmail Esat Uluöz (Service Delivery Manager / Flow Lead) |
+| Status | **Draft v0.2, to be confirmed by the whole team** |
+| Last updated | 2026-11-30 |
+
+These policies describe how work flows across the board. They are explicit so that everyone applies the same rules. Items marked **TBC** are proposals that the team has not confirmed yet. Changes are recorded in the change log at the end of this file.
+
+## 1. Workflow
+
+```
+Backlog -> Ready -> In Progress -> Review -> Done
+```
+
+| Column | WIP limit |
+|---|---|
+| Backlog | none |
+| Ready | 6 |
+| In Progress | 4 |
+| Review | 2 |
+| Done | none |
+
+Jira shows a column limit as a visual warning only. It does not block moving a card. The team therefore enforces the limits by agreement (see section 5).
+
+## 2. Work item
+
+- A work item is one Jira card. It represents one small, testable piece of work: a requirement slice, a domain rule with its tests, an endpoint, a pipeline step, a document, or a defect fix.
+- Every piece of work has a card. No card, no work.
+- A work item that is expected to take **more than 3 days** is split into smaller cards before it enters Ready.
+- Card titles and descriptions are written in English.
+- The card ID starts the branch name (`feature/HD-12-short-description`) and appears in commit messages and PR descriptions.
+
+## 3. Column rules
+
+### Backlog
+
+- **Entry:** Any idea, requirement, task, or defect can be captured with a title and a short description.
+- **Exit:** The Service Request Manager orders the backlog. A card leaves Backlog for Ready only at a replenishment meeting.
+
+### Ready (limit 6)
+
+- **Entry:** The card has acceptance criteria, is small enough (3 days or less), has no unresolved dependency, and is linked to a requirement ID where one exists. It was selected at replenishment.
+- **Exit:** A team member pulls the card when In Progress has free capacity and assigns it to themselves.
+
+### In Progress (limit 4)
+
+- **Entry:** The card is assigned to one person, a branch named with the card ID exists, and In Progress is below its limit.
+- **Exit:** A pull request is open, CI is green, and the PR link is written on the card. For TDD work, the test was written first and seen failing before the code was written.
+
+### Review (limit 2)
+
+- **Entry:** The PR is open and linked on the card, and CI is green.
+- **Exit:** A reviewer from the review chain has given feedback that is more than "LGTM" (at least one meaningful comment about behaviour, tests, or requirements), the PR is approved, and it is merged. If changes are requested, the card returns to In Progress.
+- If Review holds 2 cards, nobody starts new work. People review first.
+- **Review chain.** Every PR is reviewed by the person assigned to its author:
+
+| PR author | Reviewer |
+|---|---|
+| Mehmet Balcı | Tufan Sengel |
+| Tufan Sengel | İbrahim As |
+| İbrahim As | Ahmet Hakan Yıldırım |
+| Ahmet Hakan Yıldırım | İsmail Esat Uluöz |
+| İsmail Esat Uluöz | Mehmet Balcı |
+
+- For paired work, a third member also reviews where team size permits. An emergency exception is documented and followed by a review.
+
+### Done
+
+- **Entry:** The Definition of Done (section 7) is met and the PR is merged.
+- Move the card at the moment the PR is merged, not later.
+- Unfinished work is never moved to Done, not even before a checkpoint or the final presentation.
+- **Defect found in a card that is already Done:** The Done card stays in Done and keeps its cycle time. Open a new defect card, link it to the original card, and run it through the normal flow.
+
+## 4. Pull rules
+
+- Work is pulled from the right: finish what is in Review and In Progress before pulling something new.
+- Move the card the moment the work changes state: In Progress when you start, Review when you open the PR, Done when it is merged. Cycle time data depends on this. Moving cards in bulk at the end of the week or project is not allowed.
+- Urgent work does not skip Ready. A card that is not in Ready may be started only if the team agrees at a board walk, and the exception is written in the meeting record.
+
+## 5. WIP limits and breaches
+
+- Limits: Ready 6, In Progress 4, Review 2.
+- Whoever notices a breach says so at the next board walk.
+- Every breach is recorded with date, column, number of cards, reason, and action taken. The record goes into `docs/metrics/wip-breaches.csv` or into the meeting notes.
+- Limits can be changed only after discussion at a flow review. The reason and the new values go into the change log.
+
+## 6. Blocked items
+
+- A card is blocked when work cannot continue because of something outside the owner's control (waiting for a person, a decision, a tool, or another card).
+- Mark it with the Jira **flag** and write a comment: what blocks it, who can unblock it, and since when.
+- A blocked card stays in its column and still counts toward the WIP limit.
+- A card blocked for **more than 2 days** becomes the first item of the next board walk.
+- Remove the flag and comment when the block is gone.
+
+## 7. Definition of Done
+
+A card is Done only when all of these are true:
+
+- [ ] The acceptance criteria are met.
+- [ ] The relevant tests were written and pass.
+- [ ] The change was reviewed, with at least one meaningful review comment.
+- [ ] CI is green on the merged code.
+- [ ] Required documentation is updated (requirements, diagrams, README, or defect log, whichever applies).
+- [ ] No unresolved critical defect remains.
+- [ ] The PR is merged and the card was moved to Done at merge time.
+
+## 8. Cycle time
+
+- **Definition:** Cycle time is the number of calendar days from the moment a card **first enters In Progress** to the moment it **enters Done**.
+- If a card goes back from Review to In Progress, the clock keeps running. It does not restart.
+- Blocked time is not subtracted.
+- If this definition changes, the reason is recorded in the change log.
+
+## 9. Metrics
+
+Collected every week by the Flow Lead and stored as CSV files in `docs/metrics/`.
+
+| Metric | Note |
+|---|---|
+| WIP | Cards per column at the end of the week |
+| Throughput | Cards that reached Done during the week |
+| Cycle time | Average and 85th percentile |
+| Work item age | Days since a card entered In Progress, for cards still open |
+| Cumulative flow diagram | Exported at the end of each week |
+
+Metrics are exported at the end of each week. Real data only. Data is never invented or edited afterwards.
+
+## 10. Meetings
+
+| Meeting | Frequency | Length | Notes |
+|---|---|---|---|
+| Board walk | 2 to 3 times per week | 10 minutes | Look at the board right to left, check blocked cards and WIP |
+| Replenishment | Once per week | 15 minutes | With the Service Request Manager. Fills Ready up to its limit |
+| Flow review | Every 2 weeks | 20 minutes | Metrics, bottlenecks, process improvements |
+
+Every meeting gets a record in `docs/meetings/` with date, attendees, findings, and decisions. Days and times: `<TBC>`.
+
+## 11. Improvement
+
+- At least one bottleneck analysis during the project (the Review column is the likely candidate).
+- At least two process improvements, each with evidence from before and after the change.
+- Improvement ideas are discussed at flow reviews and logged here.
+
+## 12. Decisions and open items
+
+Decided in v0.2 (to be confirmed by the whole team):
+
+1. A defect found in a card that is already Done gets a new defect card linked to the original. The original cycle time stays unchanged (section 3, Done).
+2. PR review follows the review chain in section 3 (Review).
+3. Urgent work does not skip Ready unless the team agrees at a board walk and records it (section 4).
+
+Still open (TBC):
+
+- Days and times for board walks, replenishment, and flow review (section 10).
+
+## Change log
+
+| Date | Change | Reason | Agreed by |
+|---|---|---|---|
+| 2026-11-28 | v0.1 first draft | Week 1 setup | Mehmet Balcı, İsmail Esat Uluöz, Ahmet Hakan Yıldırım, Tufan Sengel, İbrahim As |
+| 2026-11-29 | v0.2 added review chain, defect-after-Done rule, urgent-work rule | Team discussion | Tufan Sengel, Mehmet Balcı, İsmail Esat Uluöz, Ahmet Hakan Yıldırım, İbrahim As |
