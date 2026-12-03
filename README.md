@@ -43,7 +43,7 @@ HD-123: [REFACTOR] Extract reopen check into its own method
 4. At least 1 approving review is required. "LGTM" is not enough; leave at least one meaningful comment on behaviour, tests or requirements.
 5. Delete the branch after merging.
 
-Move the card to **In Progress** when you start, to **Review** when you open the PR, and to **Done** when it is merged — at that moment, not later.
+Move the card to **In Progress** when you start, to **Review** when the PR is open and CI is green, and to **Done** when it is merged — at that moment, not later.
 
 ### AI assistance
 
