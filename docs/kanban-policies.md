@@ -5,8 +5,8 @@
 | Project | Topic 4: IT Help Desk and Service Request Workflow |
 | Board | Jira, space `IT Help Desk`, key `HD` |
 | Policy owner | İsmail Esat Uluöz (Service Delivery Manager / Flow Lead) |
-| Status | **Draft v0.2, to be confirmed by the whole team** |
-| Last updated | 2026-11-30 |
+| Status | **Draft v0.3, to be confirmed by the whole team** |
+| Last updated | 2026-12-03 |
 
 These policies describe how work flows across the board. They are explicit so that everyone applies the same rules. Items marked **TBC** are proposals that the team has not confirmed yet. Changes are recorded in the change log at the end of this file.
 
@@ -43,13 +43,14 @@ Jira shows a column limit as a visual warning only. It does not block moving a c
 
 ### Ready (limit 6)
 
-- **Entry:** The card has acceptance criteria, is small enough (3 days or less), has no unresolved dependency, and is linked to a requirement ID where one exists. It was selected at replenishment.
+- **Entry:** The card has acceptance criteria, is small enough (3 days or less), has no unresolved dependency, and is linked to a requirement ID where one exists. Its acceptance criteria match the current requirements register, and the Service Request Manager confirms this at replenishment. It was selected at replenishment.
 - **Exit:** A team member pulls the card when In Progress has free capacity and assigns it to themselves.
 
 ### In Progress (limit 4)
 
 - **Entry:** The card is assigned to one person, a branch named with the card ID exists, and In Progress is below its limit.
 - **Exit:** A pull request is open, CI is green, and the PR link is written on the card. For TDD work, the test was written first and seen failing before the code was written.
+- If CI is red, the card stays in In Progress until CI is green. It is not moved to Review.
 
 ### Review (limit 2)
 
@@ -78,7 +79,7 @@ Jira shows a column limit as a visual warning only. It does not block moving a c
 ## 4. Pull rules
 
 - Work is pulled from the right: finish what is in Review and In Progress before pulling something new.
-- Move the card the moment the work changes state: In Progress when you start, Review when you open the PR, Done when it is merged. Cycle time data depends on this. Moving cards in bulk at the end of the week or project is not allowed.
+- Move the card the moment the work changes state: In Progress when you start, Review when the PR is open and CI is green, Done when it is merged. Cycle time data depends on this. Moving cards in bulk at the end of the week or project is not allowed.
 - Urgent work does not skip Ready. A card that is not in Ready may be started only if the team agrees at a board walk, and the exception is written in the meeting record.
 
 ## 5. WIP limits and breaches
@@ -102,6 +103,7 @@ A card is Done only when all of these are true:
 
 - [ ] The acceptance criteria are met.
 - [ ] The relevant tests were written and pass.
+- [ ] The PR and its tests reference the requirement IDs they cover (for example SR-06), so the traceability matrix stays complete.
 - [ ] The change was reviewed, with at least one meaningful review comment.
 - [ ] CI is green on the merged code.
 - [ ] Required documentation is updated (requirements, diagrams, README, or defect log, whichever applies).
@@ -147,7 +149,7 @@ Every meeting gets a record in `docs/meetings/` with date, attendees, findings, 
 
 ## 12. Decisions and open items
 
-Decided in v0.2 (to be confirmed by the whole team):
+Decided in v0.2 and v0.3 (to be confirmed by the whole team):
 
 1. A defect found in a card that is already Done gets a new defect card linked to the original. The original cycle time stays unchanged (section 3, Done).
 2. PR review follows the review chain in section 3 (Review).
@@ -163,3 +165,4 @@ Still open (TBC):
 |---|---|---|---|
 | 2026-11-28 | v0.1 first draft | Week 1 setup | Mehmet Balcı, İsmail Esat Uluöz, Ahmet Hakan Yıldırım, Tufan Sengel, İbrahim As |
 | 2026-11-29 | v0.2 added review chain, defect-after-Done rule, urgent-work rule | Team discussion | Tufan Sengel, Mehmet Balcı, İsmail Esat Uluöz, Ahmet Hakan Yıldırım, İbrahim As |
+| 2026-12-03 | v0.3 CI/Review rule clarified (card stays in In Progress while CI is red), requirement-ID item added to Definition of Done, acceptance criteria must match the requirements register | Review comments on PR #1 (Mehmet Balcı) | İsmail Esat Uluöz |
