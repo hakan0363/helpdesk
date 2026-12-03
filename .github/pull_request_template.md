@@ -10,7 +10,9 @@ HD-
 
 
 
-\## Related requirement / acceptance criteria
+\## Related requirements
+
+<!-- Requirement and acceptance criteria IDs, e.g. SR-06, AC-06.2. Used for the traceability matrix. Write "none" for pure infrastructure/docs work. -->
 
 
 
@@ -26,15 +28,27 @@ HD-
 
 
 
+\## AI assistance
+
+<!-- Tool used, what for, and which output was adopted. Write "none" if not used. -->
+
+
+
+
+
 \## Checklist
 
-\- \[ ] Branch name starts with the card ID
+\- \[ ] Branch name follows `type/HD-<id>-short-description` (see README)
 
 \- \[ ] Commit messages start with the card ID
 
+\- \[ ] CI is green
+
+\- \[ ] Jira card moved to Review
+
 \- \[ ] No real personal data, passwords or tokens
 
-\- \[ ] AI assistance, if used, is recorded
+\- \[ ] AI assistance section filled in
 
 
 

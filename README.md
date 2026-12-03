@@ -1,96 +1,54 @@
-\# IT Help Desk and Service Request Workflow
-
-
+# IT Help Desk and Service Request Workflow
 
 Topic 4 – IT Help Desk and Service Request Workflow. Method: Kanban.
 
+## Working agreements
 
+> Card IDs in the examples below (HD-123, HD-124, ...) are **examples only**, not real Jira cards.
 
-\## Working agreements
+### Branch naming
 
-
-
-\### Branch naming
-
-
-
-Every piece of work is a Jira card. Branch names start with a type and the card ID:
-
-
+Every piece of work is a Jira card. Branch names follow `type/HD-<id>-short-description`:
 
 ```
-
-feature/HD-12-short-description    new feature
-
-fix/HD-15-short-description        bug fix
-
-docs/HD-20-short-description       documentation only
-
-ci/HD-3-short-description          pipeline / infrastructure
-
+feature/HD-123-short-description    new feature
+fix/HD-124-short-description        bug fix
+docs/HD-125-short-description       documentation only
+ci/HD-126-short-description         pipeline / infrastructure
 ```
-
-
 
 Use lowercase letters and hyphens only.
 
-
-
-\### Commit messages
-
-
+### Commit messages
 
 Start with the card ID, followed by a short description in the imperative mood:
 
-
-
 ```
-
-HD-12: Add 7-day limit test for reopen
-
+HD-123: Add 7-day limit test for reopen
 ```
-
-
 
 In TDD cycles, mark the step:
 
-
-
+```
+HD-123: [RED] Add test: third reopen must be rejected
+HD-123: [GREEN] Add reopen counter
+HD-123: [REFACTOR] Extract reopen check into its own method
 ```
 
-HD-12: \[RED] Add test: third reopen must be rejected
+### Pull request workflow
 
-HD-12: \[GREEN] Add reopen counter
+1. No direct pushes to `main`.
+2. Create a branch from the card, commit, open a PR and fill in the template.
+3. CI must be green.
+4. At least 1 approving review is required. "LGTM" is not enough; leave at least one meaningful comment on behaviour, tests or requirements.
+5. Delete the branch after merging.
 
-HD-12: \[REFACTOR] Extract reopen check into its own method
+Move the card to **In Progress** when you start, to **Review** when you open the PR, and to **Done** when it is merged — at that moment, not later.
 
-```
+### AI assistance
 
+If Claude or another AI tool was used, record it in the **AI assistance** section of the PR description: what it was used for and which output was adopted.
 
-
-\### Pull request workflow
-
-
-
-1\. No direct pushes to `main`.
-
-2\. Create a branch from the card, commit, open a PR and fill in the template.
-
-3\. CI must be green.
-
-4\. At least 1 approving review is required. "LGTM" is not enough; leave at least one meaningful comment on behaviour, tests or requirements.
-
-5\. Delete the branch after merging.
-
-
-
-Move the card to \*\*In Progress\*\* when you start, to \*\*Review\*\* when you open the PR, and to \*\*Done\*\* when it is merged — at that moment, not later.
-
-
-
-\### Data and secrets
-
-
+### Data and secrets
 
 No real personal data, passwords or tokens in the repository. Use synthetic data and example configs.
-
