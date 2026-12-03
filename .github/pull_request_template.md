@@ -1,16 +1,16 @@
-\## Jira card
+## Jira card
 
 HD-
 
 
 
-\## What changed?
+## What changed?
 
 
 
 
 
-\## Related requirements
+## Related requirements
 
 <!-- Requirement and acceptance criteria IDs, e.g. SR-06, AC-06.2. Used for the traceability matrix. Write "none" for pure infrastructure/docs work. -->
 
@@ -18,17 +18,17 @@ HD-
 
 
 
-\## How was it tested?
+## How was it tested?
 
-\- \[ ] Tests added/updated for the new or changed behaviour
+- [ ] Tests added/updated for the new or changed behaviour
 
-\- \[ ] Tests pass locally
+- [ ] Tests pass locally
 
-\- \[ ] For TDD cycles: separate Red, Green and Refactor commits
+- [ ] For TDD cycles: separate Red, Green and Refactor commits
 
 
 
-\## AI assistance
+## AI assistance
 
 <!-- Tool used, what for, and which output was adopted. Write "none" if not used. -->
 
@@ -36,21 +36,21 @@ HD-
 
 
 
-\## Checklist
+## Checklist
 
-\- \[ ] Branch name follows `type/HD-<id>-short-description` (see README)
+- [ ] Branch name follows `type/HD-<id>-short-description` (see README)
 
-\- \[ ] Commit messages start with the card ID
+- [ ] Commit messages start with the card ID
 
-\- \[ ] CI is green
+- [ ] CI is green
 
-\- \[ ] Jira card moved to Review
+- [ ] Jira card moved to Review
 
-\- \[ ] No real personal data, passwords or tokens
+- [ ] No real personal data, passwords or tokens
 
-\- \[ ] AI assistance section filled in
+- [ ] AI assistance section filled in
 
 
 
-\## Notes for the reviewer
+## Notes for the reviewer
 
