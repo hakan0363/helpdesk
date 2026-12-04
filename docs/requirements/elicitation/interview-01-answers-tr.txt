@@ -1,0 +1,39 @@
+Mehmet merhaba, simüle IT Manager rolü için önerdiğim cevaplar aşağıda.
+
+1. Talepler çoğunlukla e-posta ile geliyor. Acil durumlarda telefon, diğer durumlarda ofise gelen kişiler de oluyor. Tüm kanallardan gelen talepler tek sistemde kaydedilmeli.
+
+2. Talepler unutuluyor, aynı işe iki teknisyen bakabiliyor ve kimin sorumlu olduğu belli olmuyor. Bekleme sürelerini de takip edemiyoruz.
+
+3. Başlık, açıklama, kategori, etkilenen kişi sayısı ve aciliyet gerekli. Fiziksel cihaz veya laboratuvar arızasında konum da zorunlu olmalı. Telefon zorunlu olmasın.
+
+4. Ağ, hesap, donanım, yazılım, yazıcı ve diğer olarak ayırabiliriz.
+
+5. Öncelik etki ve aciliyete göre otomatik belirlensin; son karar yöneticiye ait olsun. Bir laboratuvar tamamen durmuşsa P1, tek kişinin işi durmuşsa genellikle P3 olsun.
+
+6. Kullanıcı doğrudan öncelik seçmesin; etki ve aciliyeti bildirsin.
+
+7. Evet. Etkilenen kişi sayısı artarsa veya ders gibi zaman kritik bir iş engellenirse önceliği değiştirebilmeliyim. Gerekçe kayıt altına alınmalı.
+
+8. Atamayı yönetici yapmalı. Teknisyenler kendi kendilerine iş almasın; gerekirse yönetici yeniden atayabilsin.
+
+9. Teknisyen başına en fazla 4 aktif iş uygun. ASSIGNED ve IN_PROGRESS durumları sayılsın. Yeniden açılan ama henüz atanmamış işler sayılmasın.
+
+10. Hayır. Her teknisyen kendi uzmanlık alanındaki kategorilere atanmalı. Bir teknisyenin birden fazla uzmanlığı olabilir.
+
+11. Atanan teknisyen çözümü tamamlayınca RESOLVED yapmalı. Talebi açan kişi onayladığında CLOSED olmalı. Yönetici normal yoldan kapatmasın.
+
+12. Aynı sorun devam ediyorsa kullanıcı yeniden açabilsin. En fazla iki kez; kapanıştan sonra 10 takvim günü içinde. Sonrasında yeni talep açılsın.
+
+13. Çözümden sonra 5 takvim günü yanıt gelmezse otomatik kapatılsın. Bu işlem geçmişte sistem işlemi olarak görünsün.
+
+14. P1 için 1 saat, P2 için 6 saat, P3 için 24 saat, P4 için 72 saat hedefleyelim. Takvim saati kullanılsın; bunlar simülasyon hedefleri, 7/24 personel garantisi değil. Yanıt, teknisyenin IN_PROGRESS durumuna geçmesi olsun. Yeniden açmada süre yeniden başlasın.
+
+15. Süre aşılırsa dashboard üzerinde gecikmiş olarak işaretlensin. Yönetici inceleyip gerekirse manuel olarak yeniden atama veya öncelik değişikliği yapsın. Otomatik eskalasyonu şimdilik zorunlu tutmayalım.
+
+16. Duruma göre talep sayısı, geciken işler, teknisyen başına aktif iş ve en uzun süredir bekleyen talepleri görmek isterim.
+
+17. Kullanıcı sadece kendi taleplerini görsün. Teknisyen yalnızca kendisine atanmış işleri, yönetici tüm işleri görsün.
+
+18. Laboratuvar ve bölüm başkanları bazen öncelik ister. Unvana göre değil, etkilenen kişi sayısı ve işin aciliyetine göre karar verilmeli.
+
+Bu cevapları müşteri rolü kapsamında değerlendirebiliriz; gerçek bir kurumun verileri değildir.
