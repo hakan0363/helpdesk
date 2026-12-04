@@ -1,0 +1,10 @@
+Selam Mehmet, İngilizce özeti ve requirements dosyasını inceledim. Önceki cevaplarımı doğru aktarmışsın.
+
+1. Evet, hem ASSIGNED hem de IN_PROGRESS durumundaki işler başka bir teknisyene atanabilir. Bu durumda iş ASSIGNED durumuna geçsin. Yeni teknisyen kategori ve maksimum 4 aktif iş şartlarını karşılamalı. Atama değişikliği geçmişe kaydedilsin.
+2. Evet, MVP kapsamında donanım (Hardware) ve yazıcı (Printer) kategorilerinde konum zorunlu, diğer kategorilerde isteğe bağlı olabilir.
+3. Tam saat üzerinden hesaplansın. Yeniden açma süresi 240 saat, otomatik kapanma süresi 120 saat olsun. Tam 240. saatte yeniden açmaya izin verilsin, 120. saatte otomatik kapanma gerçekleşebilsin.
+4. Evet, yanıt süresi yeni önceliğe göre yeniden hesaplansın. Ancak başlangıç zamanı önceliğin değiştirildiği an değil, ticket'ın oluşturulduğu veya son yeniden açıldığı an olsun. Daha önce yanıt verilmişse SLA yeniden başlatılmasın.
+5. Hayır, teknisyen yalnızca güncel olarak kendisine atanmış işleri görebilsin. Yeniden açılan ve ataması kaldırılan işleri yalnızca talep sahibi ve IT Manager görebilsin. Teknisyen tekrar atanırsa erişebilsin.
+6. Evet, öncelik tablosundaki 9 hücrenin tamamını onaylıyorum.
+
+Bunların dışında önceki cevaplarımda değiştirmek istediğim bir nokta yok.

@@ -1,0 +1,33 @@
+# Client, Scope and Stakeholders
+
+Owner: Mehmet Balcı (Service Request Manager) · Version 0.1 · Status: draft, to be checked in Interview 01
+
+## Client (simulated)
+
+The client is the IT Support Unit of a university engineering faculty. It is a simulated client; no statement in our documents comes from a real organization. The role of the IT Manager is played by a role-player (student from another project team).
+
+- **Operating context:** 3 technicians and 1 IT manager support students, academic staff and administrative staff: lab computers, network access, user accounts, printers and software installation.
+- **Current practice (to be confirmed in the interview):** requests arrive by e-mail, phone and walk-ins, and there is no shared list.
+- **Problem:** requests get lost, two technicians sometimes work on the same issue, nobody owns a request clearly, and nobody can say how long a request has been waiting.
+- **Intended outcome:** every request is recorded, classified, assigned to one technician and moved through a controlled lifecycle; the IT manager sees overdue requests.
+
+## Scope
+
+| | |
+| --- | --- |
+| **MVP capabilities** | 1. Create a ticket · 2. Classification and priority · 3. Assignment · 4. Status changes with history · 5. Basic service dashboard |
+| **Deferred** | E-mail notifications, automatic diagnosis, integration with external systems (LDAP/SSO, asset inventory) |
+| **Out of scope** | Mobile app, real university accounts or data |
+| **Interfaces** | Web UI and REST API; PostgreSQL for persistence; e-mail and identity are simulated |
+| **Data** | Synthetic seed data only |
+
+## Stakeholders
+
+| Role | Uses the system? | Goals | Conflicts | Decision authority | Contact |
+| --- | --- | --- | --- | --- | --- |
+| Requester (student, academic or administrative staff) | Yes: creates and follows tickets, confirms the fix | Quick fix; knows the status at any time | Sees every request as urgent; may reopen tickets the technician considers done | Confirms or rejects a resolution | A team member acts as requester in usability checks |
+| Technician | Yes: works on tickets daily | A clear queue with tickets they can solve; manageable workload | Own workload vs. requesters' urgency; prefers less data entry and soft deadlines | Moves own tickets to In Progress and Resolved | Questions included in Interview 01 |
+| IT Manager | Yes: assigns, prioritizes, monitors | No lost requests; deadlines met; fair workload | Wants detailed records, technicians want less typing | Sets priority, assigns and reassigns, escalates, resolves disputes | Role-player (primary client contact), weekly feedback |
+| Department Head | No, but affected by outages in labs and offices | Teaching and lab work not interrupted | Wants department requests to jump the queue; IT Manager wants one fair rule | None in the system; can influence the priority policy | Represented through question 18 of Interview 01 |
+
+The IT Manager role is the decision point for requirement questions. When the role-player cannot answer, we log the question and the assumption we use in `requirements-register.md` instead of inventing an answer.
