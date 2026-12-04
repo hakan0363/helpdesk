@@ -52,3 +52,37 @@ If Claude or another AI tool was used, record it in the **AI assistance** sectio
 ### Data and secrets
 
 No real personal data, passwords or tokens in the repository. Use synthetic data and example configs.
+
+## Build and test
+
+Requirements: JDK 21. Maven is not needed; the Maven Wrapper downloads it.
+
+```
+./mvnw verify        # Linux / macOS / Git Bash
+mvnw.cmd verify      # Windows
+```
+
+`verify` compiles the code and runs all tests. If `JAVA_HOME` points to another JDK, set it to JDK 21 first.
+
+## Project structure
+
+Base package: `com.ithelpdesk`. Layers: `controller → service → domain ← repository`.
+
+```
+src/main/java/com/ithelpdesk/
+├─ config/       shared beans (ClockConfig: the single java.time.Clock)
+├─ controller/   REST endpoints and DTOs, no business rules
+├─ service/      use cases and transactions
+├─ domain/       Ticket, TicketStatus and the business rules, plain Java 21
+└─ repository/   JPA entities, Spring Data repositories, plain Java mappers
+src/test/java/com/ithelpdesk/
+├─ architecture/ DomainPurityTest (ArchUnit)
+└─ ...           unit tests mirror the main packages
+docs/            team documents (requirements, Kanban policies, UML in docs/uml/)
+```
+
+Rules:
+
+- The `domain` package does not import Spring, JPA, Jakarta, Hibernate, Lombok or Jackson, and does not use the outer layers. `DomainPurityTest` fails the build if it does.
+- Domain code never calls `now()`. Time comes from the shared `Clock` bean, so tests can use `Clock.fixed(...)`.
+- Domain objects and JPA entities are mapped by hand-written mappers in `repository` (no mapping library).
