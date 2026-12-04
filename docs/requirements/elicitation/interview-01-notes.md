@@ -4,7 +4,7 @@
 | --- | --- |
 | Date | 2026-12-03 |
 | Medium | Written answers to the interview questions (text file sent by the role-player) |
-| Participants | Mehmet Balcı (interviewer), Muhammed Salih Yeşilay (role-player, IT Manager; member of another project team) |
+| Participants | Mehmet Balcı (interviewer), İbrahim As (note-taker), role-player (IT Manager; student from another project team) |
 | Technique | Interview questions answered in writing, followed by one round of written follow-up questions |
 | Original answers | `interview-01-answers-tr.txt` and `interview-01-followup-tr.txt` (Turkish, as received); summarized in English below |
 | Read-back | Done in writing on 2026-12-03: the role-player confirmed the English summary and the 9-cell priority table, and changed none of the earlier answers |

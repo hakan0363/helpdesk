@@ -2,10 +2,10 @@
 
 Send this to the role-player at least one day before the interview.
 
-**Role-player:** Muhammed Salih Yeşilay (member of another project team, not part of ours)
+**Role-player:** student from another project team (not part of ours)
 **Role:** IT Manager of the IT Support Unit, Faculty of Engineering (simulated)
 **Session:** one semi-structured interview, 20–30 minutes
-**Interviewer:** Mehmet Balcı · **Note-taker:** ______________
+**Interviewer:** Mehmet Balcı · **Note-taker:** İbrahim As
 
 ## Why we ask you
 

@@ -1,5 +1,7 @@
 # First Stories for the Ready Column
 
+> **Superseded by `ready-stories-v0.2-proposed.md`.** Kept only as the v0.1 record. The keys HD-1 to HD-6 below were placeholders written before the Jira cards existed; they are **not** the real Jira cards. Mapping: HD-1 → HD-5 (Create), HD-2 → HD-6 (Assign), HD-3 → HD-7 (Transitions), HD-4 → HD-8 (Who may change status), HD-5 → HD-9 (Overdue), HD-6 → HD-10 (Reopen). Use the v0.2 file and the real keys for tracing.
+
 For the first replenishment with İsmail. Ready WIP limit is 6, so these six fill it. Jira keys are placeholders until the cards exist. If Interview 01 changes a value (5 tickets, 4 h, 2 reopens, 7 days), update the criteria **before** the card moves to Ready.
 
 Suggested pull order: HD-1 → HD-3 → HD-2 → HD-4 → HD-5 → HD-6 (creation and the lifecycle come first; the other rules build on them).

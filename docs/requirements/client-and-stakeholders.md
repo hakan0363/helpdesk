@@ -4,7 +4,7 @@ Owner: Mehmet Balcı (Service Request Manager) · Version 0.1 · Status: draft, 
 
 ## Client (simulated)
 
-The client is the IT Support Unit of a university engineering faculty. It is a simulated client; no statement in our documents comes from a real organization. The role of the IT Manager is played by Muhammed Salih Yeşilay, a student from another project team.
+The client is the IT Support Unit of a university engineering faculty. It is a simulated client; no statement in our documents comes from a real organization. The role of the IT Manager is played by a role-player (student from another project team).
 
 - **Operating context:** 3 technicians and 1 IT manager support students, academic staff and administrative staff: lab computers, network access, user accounts, printers and software installation.
 - **Current practice (to be confirmed in the interview):** requests arrive by e-mail, phone and walk-ins, and there is no shared list.

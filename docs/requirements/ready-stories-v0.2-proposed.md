@@ -41,6 +41,7 @@ As a requester, I want only the right people to resolve or close my ticket so th
 - Given a REOPENED ticket, when a technician tries to set ASSIGNED, then it is rejected; when the IT manager assigns it, then it becomes ASSIGNED.
 - Given a CLOSED ticket opened by requester X, when requester Y tries to reopen it, then it is rejected and the status is unchanged.
 - Given an ASSIGNED ticket, when a technician tries to reassign it to another technician, then it is rejected and the assignee is unchanged; only the IT manager may reassign.
+- Given an OPEN ticket, when a technician tries to assign it to themselves, then it is rejected and the ticket stays OPEN and unassigned (self-assignment, SR-10).
 
 Note: SYSTEM auto-close (SR-08) is the only close action not done by the requester.
 
@@ -61,7 +62,7 @@ As a requester, I want to reopen a ticket if the problem comes back so that I do
 
 ## Additional acceptance criteria before Ready
 - HD-5: Given a Hardware or Printer ticket without location, reject with an error on `location` and no record. Given a Network ticket without location, create it.
-- HD-6: Given an unassigned REOPENED ticket, do not count it against a technician. Reject self-assignment. Given an IN_PROGRESS ticket and a second qualified technician with 3 active tickets, when the manager reassigns it, then the status becomes ASSIGNED, the new technician is recorded and the change is stored in the history. Given the second technician holds 4 active tickets, the reassignment is rejected with no change.
+- HD-6: Given an unassigned REOPENED ticket, do not count it against a technician. Given an IN_PROGRESS ticket and a second qualified technician with 3 active tickets, when the manager reassigns it, then the status becomes ASSIGNED, the new technician is recorded and the change is stored in the history. Given the second technician holds 4 active tickets, the reassignment is rejected with no change.
 - HD-9: Given a reopened P2 ticket, restart the six-hour clock at reopen. Given a P3 ticket created at 10:00 and not yet IN_PROGRESS, when the manager changes it to P2 at 12:00, then the deadline becomes 16:00 (from creation, not from the change). Given the ticket was already IN_PROGRESS, a priority change does not mark it overdue or restart the deadline.
 - HD-10: Exactly 240 h after closure is allowed if the count is below two; one second later is rejected. Successful reopening clears the assignee.
 

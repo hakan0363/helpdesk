@@ -1,5 +1,7 @@
 # Requirements Register
 
+> **Superseded by `requirements-register-v0.2-proposed.md`.** Kept only as the v0.1 baseline record. Story keys in this file (HD-1 to HD-6) were placeholders, not the real Jira cards. Mapping: HD-1 → HD-5, HD-2 → HD-6, HD-3 → HD-7, HD-4 → HD-8, HD-5 → HD-9, HD-6 → HD-10.
+
 Owner: Mehmet Balcı · Baseline: v0.1 (candidates) · Next: v0.2 after Interview 01
 
 All items below are **Candidate, v0.1** until the interview. Values marked **(A)** are our assumptions. After the interview, fill the *Interview 01* column with **Kept**, **Changed** (write the new value) or **Dropped** (write why), then raise the version to 0.2 and record each change in `change-log.md`.

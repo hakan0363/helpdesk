@@ -4,4 +4,4 @@ Started from baseline v0.1. Every change after a requirement has been agreed get
 
 | Request ID | Date | Requester | Reason | Affected requirements | Impact (code, tests, diagrams) | Decision | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CR-00 | | Mehmet Balcı | Values confirmed or changed in Interview 01 | (fill from register) | | | |
+| CR-00 | | Mehmet Balcı | Values confirmed or changed in Interview 01 | See `requirements-register-v0.2-proposed.md` | To be filled at the team validation review | Pending team validation | Pending |
