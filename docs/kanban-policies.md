@@ -5,8 +5,8 @@
 | Project | Topic 4: IT Help Desk and Service Request Workflow |
 | Board | Jira, space `IT Help Desk`, key `HD` |
 | Policy owner | İsmail Esat Uluöz (Service Delivery Manager / Flow Lead) |
-| Status | **Draft v0.3, to be confirmed by the whole team** |
-| Last updated | 2026-12-03 |
+| Status | **Draft v0.4, to be confirmed by the whole team** |
+| Last updated | 2026-12-04 |
 
 These policies describe how work flows across the board. They are explicit so that everyone applies the same rules. Items marked **TBC** are proposals that the team has not confirmed yet. Changes are recorded in the change log at the end of this file.
 
@@ -51,10 +51,11 @@ Jira shows a column limit as a visual warning only. It does not block moving a c
 - **Entry:** The card is assigned to one person, a branch named with the card ID exists, and In Progress is below its limit.
 - **Exit:** A pull request is open, CI is green, and the PR link is written on the card. For TDD work, the test was written first and seen failing before the code was written.
 - If CI is red, the card stays in In Progress until CI is green. It is not moved to Review.
+- **Temporary exception while no CI pipeline exists (until HD-13 is done):** a PR that changes documentation only may move to Review without CI, if the reviewer writes "No CI configured yet; docs-only change, reviewed manually" in the PR. PRs that change code always wait for CI.
 
 ### Review (limit 2)
 
-- **Entry:** The PR is open and linked on the card, and CI is green.
+- **Entry:** The PR is open and linked on the card, and CI is green (or the temporary documentation-only exception in In Progress applies).
 - **Exit:** A reviewer from the review chain has given feedback that is more than "LGTM" (at least one meaningful comment about behaviour, tests, or requirements), the PR is approved, and it is merged. If changes are requested, the card returns to In Progress.
 - If Review holds 2 cards, nobody starts new work. People review first.
 - **Review chain.** Every PR is reviewed by the person assigned to its author:
@@ -79,7 +80,7 @@ Jira shows a column limit as a visual warning only. It does not block moving a c
 ## 4. Pull rules
 
 - Work is pulled from the right: finish what is in Review and In Progress before pulling something new.
-- Move the card the moment the work changes state: In Progress when you start, Review when the PR is open and CI is green, Done when it is merged. Cycle time data depends on this. Moving cards in bulk at the end of the week or project is not allowed.
+- Move the card the moment the work changes state: In Progress when you start, Review when the PR is open and CI is green (or the documentation-only exception applies), Done when it is merged. Cycle time data depends on this. Moving cards in bulk at the end of the week or project is not allowed.
 - Urgent work does not skip Ready. A card that is not in Ready may be started only if the team agrees at a board walk, and the exception is written in the meeting record.
 
 ## 5. WIP limits and breaches
@@ -105,7 +106,7 @@ A card is Done only when all of these are true:
 - [ ] The relevant tests were written and pass.
 - [ ] The PR and its tests reference the requirement IDs they cover (for example SR-06), so the traceability matrix stays complete.
 - [ ] The change was reviewed, with at least one meaningful review comment.
-- [ ] CI is green on the merged code.
+- [ ] CI is green on the merged code (or the documentation-only exception applies and is written in the PR).
 - [ ] Required documentation is updated (requirements, diagrams, README, or defect log, whichever applies).
 - [ ] No unresolved critical defect remains.
 - [ ] The PR is merged and the card was moved to Done at merge time.
@@ -149,11 +150,12 @@ Every meeting gets a record in `docs/meetings/` with date, attendees, findings, 
 
 ## 12. Decisions and open items
 
-Decided in v0.2 and v0.3 (to be confirmed by the whole team):
+Decided in v0.2, v0.3 and v0.4 (to be confirmed by the whole team):
 
 1. A defect found in a card that is already Done gets a new defect card linked to the original. The original cycle time stays unchanged (section 3, Done).
 2. PR review follows the review chain in section 3 (Review).
 3. Urgent work does not skip Ready unless the team agrees at a board walk and records it (section 4).
+4. Until the CI pipeline (HD-13) exists, documentation-only PRs may be merged without CI with a written note from the reviewer. Code PRs wait for CI (section 3, In Progress). The exception ends when HD-13 is done.
 
 Still open (TBC):
 
@@ -166,3 +168,4 @@ Still open (TBC):
 | 2026-11-28 | v0.1 first draft | Week 1 setup | Mehmet Balcı, İsmail Esat Uluöz, Ahmet Hakan Yıldırım, Tufan Sengel, İbrahim As |
 | 2026-11-29 | v0.2 added review chain, defect-after-Done rule, urgent-work rule | Team discussion | Tufan Sengel, Mehmet Balcı, İsmail Esat Uluöz, Ahmet Hakan Yıldırım, İbrahim As |
 | 2026-12-03 | v0.3 CI/Review rule clarified (card stays in In Progress while CI is red), requirement-ID item added to Definition of Done, acceptance criteria must match the requirements register | Review comments on PR #1 (Mehmet Balcı) | İsmail Esat Uluöz |
+| 2026-12-04 | v0.4 temporary exception for documentation-only PRs while no CI pipeline exists (In Progress, Review, Definition of Done, decision 4) | CI pipeline (HD-13) is not ready, risk R2 happened; review comments from Mehmet Balcı | İsmail Esat Uluöz |
