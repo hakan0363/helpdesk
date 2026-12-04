@@ -1,0 +1,7 @@
+Follow-up 2 (yazılı, 2026-12-04) – Soru: IT Manager, zaten bir teknisyene atanmış bir işi aynı teknisyene tekrar atamaya çalışırsa ne olmalı? (a) reddedilsin, (b) kabul edilsin ama geçmişe kaydedilsin. Teknisyenin 4 aktif işi varsa ve bu iş onlardan biriyse sınır aşılmış sayılır mı?
+
+Role-player'ın cevabı (geldiği gibi):
+
+Selam Mehmet, A seçeneği olsun. Aynı teknisyene tekrar atama isteği reddedilsin. Ticket'ın durumu, atanan teknisyen ve atama geçmişi değişmesin.
+
+Teknisyenin 4 aktif işi varsa ve bu iş zaten onlardan biriyse kapasite aşımı sayılmasın. Çünkü yeni bir iş eklenmiyor. İstek kapasite sınırı nedeniyle değil, aynı teknisyene tekrar atama yapılmaya çalışıldığı için reddedilsin.
