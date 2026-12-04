@@ -12,5 +12,6 @@
 | D-17 | Role-player (Interview 01) | technicians see currently assigned tickets only | SR-11 | Requirements, acceptance tests and relevant models | Pending team validation; not implemented |
 | D-18 | Role-player (Interview 01) | oldest waiting tickets first | SR-12 | Requirements, acceptance tests and relevant models | Pending team validation; not implemented |
 | D-19 | Role-player (Interview 01) | 2 reopens, within 240 h inclusive; clear assignee on reopen | SR-13 | Requirements, acceptance tests and relevant models | Pending team validation; not implemented |
+| D-20 | Role-player (Follow-up 2, 2026-12-04) | Reassignment to the same technician is rejected with no change; not a capacity breach | SR-10 | Requirements and acceptance tests (HD-6) | Pending team validation; not implemented |
 
 CR-00 remains pending. These are candidate baseline refinements, not the two later meaningful implemented changes required by the course. CR-01 escalation remains future work.

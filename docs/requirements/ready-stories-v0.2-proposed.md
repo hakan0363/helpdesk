@@ -22,6 +22,7 @@ As the IT manager, I want to assign a ticket to a qualified technician so that s
 - Given an OPEN network ticket and a technician qualified for network with 3 active tickets, when the manager assigns it, then the status becomes ASSIGNED and the technician is recorded.
 - Given the technician already holds 4 active tickets, when the manager assigns another, then the assignment is rejected and the ticket stays OPEN and unassigned.
 - Given the technician is not qualified for the category, when the manager assigns it, then it is rejected with no change.
+- Given an ASSIGNED ticket held by technician A, who has 4 active tickets, when the manager reassigns it to technician A, then it is rejected as a same-technician reassignment (not as a capacity breach) and the status, assignee and assignment history are unchanged (F7).
 
 ### HD-7 Enforce valid status transitions · TDD: İsmail
 **Requirements:** SR-05, SR-09

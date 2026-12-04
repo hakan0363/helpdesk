@@ -119,6 +119,12 @@ Each question lists the requirements and open questions it affects (see `require
 | F5 | Should a technician still see a ticket they worked on after it is reopened and unassigned? | No. Technicians see only tickets currently assigned to them. A reopened, unassigned ticket is visible only to the requester and the IT manager; access returns if the technician is assigned again. | SR-11 |
 | F6 | Is every cell of the 9-cell priority table correct? | Yes, all 9 cells confirmed. | SR-03 |
 
+**Follow-up 2 (written, 2026-12-04)** – original answer in `followup-02-tr.txt`
+
+| # | Question | Answer | Affects |
+| --- | --- | --- | --- |
+| F7 | The IT manager tries to reassign a ticket to the technician who already holds it. Is it rejected, or accepted and stored in the history? Does it count against the 4-ticket limit? | Rejected. Status, assignee and assignment history stay unchanged. It is not a capacity breach, because no new ticket is added; the reason for rejection is the same-technician reassignment, not the limit. | SR-10, HD-6 |
+
 **Open questions**
 
 - None from the role-player. The NFR-01 data size is an internal question for the team (agree with İbrahim).
