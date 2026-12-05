@@ -67,6 +67,7 @@ Values below come only from the register. Nothing here is new; the role-player i
 | Q12 | In F8 you said the "assigned technician" may write and see comments. Do you mean only the technician currently assigned, or also technicians who were assigned earlier? | Currently assigned only (as in SR-11 and F5) | SR-14 |
 | Q13 | If a user who is not allowed to comment tries to add a comment, should it be rejected like other unauthorized actions (NFR-03)? | Yes, rejected with no change | SR-14, NFR-03 |
 | Q14 | Should an empty or blank comment be rejected? Should a comment have a maximum length, and if so, how many characters? | None: not defined yet, no team default | SR-14 |
+| Q15 | If a ticket is moved to IN_PROGRESS after its response deadline has passed, should the dashboard still show it as a missed deadline, or only tickets that are overdue right now? | None: not defined yet (SR-07 and SR-12 do not say) | SR-07, SR-12, UR-06 |
 
 ## 6. Findings and decisions
 
