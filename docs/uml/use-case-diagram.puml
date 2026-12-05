@@ -1,0 +1,107 @@
+@startuml use-case-diagram
+!pragma layout smetana
+' HD-18 Draft use case diagram
+' Source: requirements-register-v0.2-proposed.md, ready-stories-v0.2-proposed.md,
+'         client-and-stakeholders.md (main @ c073932)
+' Escalation is not included on purpose: it enters as CR-01 in week 3.
+
+title IT Help Desk - Use Case Diagram (draft v0.1, HD-18)
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor White
+  BorderColor Black
+}
+
+actor "Requester\n(student, academic or\nadministrative staff)" as Requester
+actor "Technician" as Technician
+actor "IT Manager" as Manager
+actor "SYSTEM\n(time-based)" as System <<system>>
+
+rectangle "IT Help Desk System" {
+  ' --- 1. Create a ticket ---
+  usecase "Submit service request\n(UR-01, SR-01, SR-02)" as UC01
+
+  ' --- 2. Classification and priority ---
+  usecase "Derive priority from\nimpact and urgency\n(SR-03)" as UC02
+  usecase "Override priority\nwith reason\n(SR-04)" as UC03
+
+  ' --- 3. Assignment ---
+  usecase "Assign ticket\n(UR-03, SR-10)" as UC04
+  usecase "Reassign ticket\n(SR-05, SR-10)" as UC05
+  usecase "Check technician eligibility:\ncategory + fewer than 4 active\n(SR-10)" as UC06
+
+  ' --- 4. Status changes with history ---
+  usecase "Start work on ticket\n(SR-05, SR-06)" as UC07
+  usecase "Resolve ticket\n(UR-04, SR-06)" as UC08
+  usecase "Close resolved ticket\n(UR-05, SR-06)" as UC09
+  usecase "Reopen ticket\n(UR-05, SR-13)" as UC10
+  usecase "Auto-close after 120 h\n(SR-08)" as UC11
+  usecase "Change status:\nvalidate transition and\nrecord history\n(SR-05, SR-09)" as UC12
+
+  ' --- 5. Basic service dashboard ---
+  usecase "View tickets and history\n(UR-02, SR-11)" as UC13
+  usecase "View service dashboard\n(UR-06, SR-12)" as UC14
+  usecase "Mark overdue tickets\n(SR-07)" as UC15
+
+  ' --- Comments (SR-14, added after role-player follow-up 3) ---
+  usecase "Add comment\n(SR-14)" as UC16
+}
+
+' Requester
+Requester --> UC01
+Requester --> UC09
+Requester --> UC10
+Requester --> UC13
+Requester --> UC16
+
+' Technician
+Technician --> UC07
+Technician --> UC08
+Technician --> UC13
+Technician --> UC16
+
+' IT Manager
+Manager --> UC03
+Manager --> UC04
+Manager --> UC05
+Manager --> UC13
+Manager --> UC14
+Manager --> UC16
+
+' SYSTEM
+System --> UC11
+System --> UC15
+
+' Include relations
+UC01 ..> UC02 : <<include>>
+UC04 ..> UC06 : <<include>>
+UC05 ..> UC06 : <<include>>
+UC04 ..> UC12 : <<include>>
+UC05 ..> UC12 : <<include>>
+UC07 ..> UC12 : <<include>>
+UC08 ..> UC12 : <<include>>
+UC09 ..> UC12 : <<include>>
+UC10 ..> UC12 : <<include>>
+UC11 ..> UC12 : <<include>>
+
+note as NoteVisibility
+  <b>View tickets and history</b>
+  Visibility (SR-11):
+  Requester: own tickets only
+  Technician: currently assigned only
+  IT Manager: all tickets
+end note
+
+note as NoteComment
+  <b>Add comment</b>
+  SR-14: only the requester, the currently
+  assigned technician and the IT manager.
+  Author and time stored. Not on CLOSED
+  tickets; no effect on status or SLA.
+  No edit, delete or attachments.
+end note
+
+@enduml
