@@ -1,0 +1,13 @@
+Follow-up 3 (yazılı, 2026-12-04) – Soru: Ticket üzerinde yorum ya da not yazılabilsin mi? Mesela teknisyen yaptığı işi not düşsün, talep sahibi ek bilgi yazsın. Gerekliyse kimler yazabilsin ve kimler görebilsin? Gerekli değilse MVP dışında bırakacağız.
+
+Role-player'ın cevabı (geldiği gibi):
+
+Selam Mehmet, yorum özelliği MVP kapsamında olsun.
+
+* Talep sahibi, atanmış teknisyen ve IT Manager yorum yazabilsin.
+* Yorumları yalnızca bu üç kişi görebilsin.
+* Her yorumda yazan kişi ve yazılma zamanı kaydedilsin.
+* CLOSED durumundaki ticket'lara yeni yorum eklenemesin. Yeniden açıldığında yorum yazılabilsin.
+* Yorum eklemek ticket durumunu veya SLA süresini değiştirmesin.
+
+MVP kapsamında özel not, yorum düzenleme, silme ve dosya ekleme özelliklerine gerek yok.
