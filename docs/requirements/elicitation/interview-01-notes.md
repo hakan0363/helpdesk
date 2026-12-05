@@ -125,8 +125,15 @@ Each question lists the requirements and open questions it affects (see `require
 | --- | --- | --- | --- |
 | F7 | The IT manager tries to reassign a ticket to the technician who already holds it. Is it rejected, or accepted and stored in the history? Does it count against the 4-ticket limit? | Rejected. Status, assignee and assignment history stay unchanged. It is not a capacity breach, because no new ticket is added; the reason for rejection is the same-technician reassignment, not the limit. | SR-10, HD-6 |
 
+**Follow-up 3 (written, 2026-12-04)** – original answer in `followup-03-tr.txt`
+
+| # | Question | Answer | Affects |
+| --- | --- | --- | --- |
+| F8 | Should users be able to add comments or notes to a ticket (for example, the technician notes the work done, the requester adds information)? If yes, who may write and who may read them? If not, comments stay out of the MVP. | Yes, comments are in the MVP. The requester, the assigned technician and the IT manager may write comments, and only these three may see them. Each comment stores its author and time. No new comments on CLOSED tickets; comments are allowed again after a reopen. Adding a comment does not change the ticket status or the SLA time. Private notes, editing, deleting and attachments are not needed in the MVP. | SR-14, NFR-03, HD-20 |
+
 **Open questions**
 
 - None from the role-player. The NFR-01 data size is an internal question for the team (agree with İbrahim).
+- F8 says "atanmış teknisyen" (assigned technician). SR-14 reads this as the technician currently assigned, in line with SR-11 and F5. To be confirmed at customer review 1 (Q12, HD-25).
 
 **Read-back done and confirmed by role-player:** yes, in writing, 2026-12-03
