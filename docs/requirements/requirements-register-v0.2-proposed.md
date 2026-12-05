@@ -34,6 +34,7 @@ Classification: **UR/SR** = user/system level; **F/NF** = functional/non-functio
 | SR-11 | Requesters shall see only their own tickets; technicians shall see only tickets currently assigned to them; the IT manager shall see all tickets. A reopened, unassigned ticket shall be visible only to its requester and the IT manager. | SR, F | Domain; Interview 01 (answer 17, F5) | Privacy of other requesters | Must | UR-02 | API test | – | Changed — technicians see currently assigned tickets only |
 | SR-12 | The dashboard shall show counts by status, overdue tickets, active tickets per technician and oldest waiting tickets first. | SR, F | UIUC reporting | Supports UR-06 | Should | SR-07, SR-10 | Acceptance test | – | Changed — oldest waiting tickets first |
 | SR-13 | Only the original requester shall reopen a ticket, at most twice; a CLOSED ticket may be reopened until 240 hours after closing, inclusive. On a successful reopen the system shall clear the assignee and increment the reopen count; otherwise the state shall stay unchanged. | SR, F | Domain; Interview 01 (answer 12, F3) | Old problems should become new tickets | Must | SR-05, SR-06 | Unit test with controlled clock (240:00:00, 240:00:01) | Ahmet Hakan | Changed — 2 reopens, 240 h inclusive; assignee cleared on reopen |
+| SR-14 | The requester, the currently assigned technician and the IT manager shall be able to add a comment to a ticket, and only these users shall see its comments. Each comment shall store its author and creation time. Adding a comment to a CLOSED ticket shall be rejected; after a reopen, comments are allowed again. Adding a comment shall not change the ticket's status or SLA deadline. Editing, deleting, private notes and attachments are out of MVP scope. | SR, F | Follow-up 3 (F8, 2026-12-04) | Technicians record the work done and requesters add information on the ticket itself | Must | SR-06, SR-07, SR-11 | Unit + API test | – | New — added from F8; "currently assigned technician" to be confirmed (Q12) |
 
 ### Priority decision table (SR-03)
 
@@ -73,6 +74,7 @@ All 9 cells confirmed by the role-player (Interview 01, F6).
 | Q9 | Which statuses count as "active" for the workload limit? | ASSIGNED, IN_PROGRESS, REOPENED | SR-10 | 9 | ASSIGNED and IN_PROGRESS |
 | Q10 | Do working hours or calendar hours count, and does the deadline restart after a reopen? | Calendar hours; no restart | SR-07 | 14 | Calendar hours; restart on reopen; recalculate on override before first response |
 | Q11 | Can the IT manager reassign a ticket to the technician who already holds it? If yes, is it rejected as "no change" or stored in the history, and does the ticket count once toward the 4-ticket limit? | Not defined; HD-6 and HD-7 tests leave this case out until answered | SR-05, SR-10, HD-6, HD-7 | Follow-up 2 (written) | Rejected with no change to status, assignee or history; not a capacity breach (F7, 2026-12-04) |
+| Q12 | F8 says "assigned technician" may write and see comments. Does this mean only the technician currently assigned, or also technicians who were assigned earlier? | Currently assigned only, in line with SR-11 and F5 | SR-14, HD-20 | Customer review 1 (HD-25) | |
 
 ## Review notes (internal)
 
@@ -83,13 +85,14 @@ All 9 cells confirmed by the role-player (Interview 01, F6).
 - NFR-01 uses 10,000 tickets but the team plan gives İbrahim 1,000 as an example. Agree one value with İbrahim before he writes the timing test. (Still open.)
 - After Interview 01: SR-05 now includes reassignment, SR-07 covers priority override, SR-08 and SR-13 use exact hours. NFR-03 also covers reassignment through SR-10.
 - Escalation (instructor's change challenge) is not in this baseline on purpose; it will enter as CR-01 in week 3.
+- SR-14 added from follow-up 3 (F8, 2026-12-04). It is consistent with Q2: the response for SR-07 is the move to IN_PROGRESS, not a first comment, so a comment does not stop or restart the SLA. NFR-03 now also depends on SR-14 (unauthorized comment attempts are rejected). The reading "currently assigned technician" is open as Q12.
 
 ## Missing NFR attributes
 | ID | Rationale | Dependencies | Status | Version |
 | --- | --- | --- | --- | --- |
 | NFR-01 | Responsive queue | SR-11, SR-12 | Candidate | v0.2 |
 | NFR-02 | Easy submission | SR-01, SR-02 | Candidate | v0.2 |
-| NFR-03 | Prevent unauthorized mutation | SR-06, SR-10, SR-13 | Candidate | v0.2 |
+| NFR-03 | Prevent unauthorized mutation | SR-06, SR-10, SR-13, SR-14 | Candidate | v0.2 |
 | NFR-04 | Reproducible startup | deployment environment | Candidate | v0.2 |
 
 All UR/SR rows inherit Candidate status and version v0.2. Changes are based on the role-player's written answers and follow-up in Interview 01 (read-back confirmed) and still need team validation.
