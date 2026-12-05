@@ -1,0 +1,179 @@
+@startuml class-diagram
+!pragma layout smetana
+' HD-19 Draft domain class diagram
+' Comment re-added 2026-12-04: role-player confirmed it for the MVP, register SR-14 (HD-20).
+' Source: requirements-register-v0.2-proposed.md, ready-stories-v0.2-proposed.md (main @ c073932)
+' 2026-12-05: names aligned with the HD-5 code on main @ 415aee9 (TicketCategory, TicketImpact,
+'             TicketUrgency, TicketPriority.from instead of a separate PriorityMatrix).
+' Package com.ithelpdesk.domain - plain Java 21, no framework (checked by an ArchUnit test)
+
+title IT Help Desk - Domain Class Diagram (draft v0.1, HD-19)
+
+skinparam classAttributeIconSize 0
+hide empty members
+skinparam nodesep 70
+skinparam ranksep 90
+skinparam minClassWidth 170
+
+package "com.ithelpdesk.domain" {
+
+  class Ticket {
+    - id : TicketId
+    - title : String
+    - description : String
+    - location : String [0..1]
+    - phone : String [0..1]
+    - impact : TicketImpact
+    - urgency : TicketUrgency
+    - priority : TicketPriority
+    - status : TicketStatus
+    - createdAt : Instant
+    - responseCycleStart : Instant
+    - reopenCount : int
+    - resolvedAt : Instant [0..1]
+    - closedAt : Instant [0..1]
+  }
+  note right of Ticket
+    SR-01: location required when
+    category is HARDWARE or PRINTER.
+    SR-07: responseCycleStart = creation
+    or latest reopen time.
+    SR-13: reopenCount max 2.
+    Times come from the shared Clock
+    bean, never now() in domain.
+  end note
+
+  class User {
+    - id : UserId
+    - name : String
+    - role : Role
+  }
+
+  enum Role {
+    REQUESTER
+    TECHNICIAN
+    IT_MANAGER
+  }
+
+  enum TicketCategory {
+    NETWORK
+    ACCOUNT
+    HARDWARE
+    SOFTWARE
+    PRINTER
+    OTHER
+  }
+
+  enum TicketStatus {
+    OPEN
+    ASSIGNED
+    IN_PROGRESS
+    RESOLVED
+    CLOSED
+    REOPENED
+  }
+
+  enum TicketPriority {
+    P1
+    P2
+    P3
+    P4
+    ~ {static} from(impact : TicketImpact, urgency : TicketUrgency) : TicketPriority
+  }
+  note right of TicketPriority
+    SR-03 priority matrix, already
+    in code (HD-5, PR #9).
+  end note
+
+  enum TicketImpact {
+    MANY_USERS
+    GROUP
+    SINGLE_USER
+  }
+
+  enum TicketUrgency {
+    HIGH
+    MEDIUM
+    LOW
+  }
+
+  class StatusHistory {
+    - changeType : ChangeType
+    - oldValue : String
+    - newValue : String
+    - reason : String [0..1]
+    - changedAt : Instant
+  }
+  note right of StatusHistory
+    SR-09: every status, priority and
+    assignment change.
+    SR-04: reason required for a
+    priority override.
+    changedBy empty = SYSTEM (SR-08).
+  end note
+
+  enum ChangeType {
+    STATUS
+    PRIORITY
+    ASSIGNMENT
+  }
+
+
+  class Comment {
+    - text : String
+    - createdAt : Instant
+  }
+  note bottom of Comment
+    SR-14: author and time stored.
+    The requester, the currently assigned
+    technician and the IT manager can add
+    and view comments; nobody else sees them.
+    Not on CLOSED tickets; allowed again
+    after a reopen. No effect on status or SLA.
+    No edit, delete or attachments.
+    "Currently assigned technician" is
+    pending confirmation (Q12).
+  end note
+
+  ' --- Rules used by the TDD cards ---
+  class TicketStateMachine <<rule>> {
+    + canTransition(from : TicketStatus, to : TicketStatus) : boolean
+  }
+
+  class AssignmentPolicy <<rule>> {
+    - maxActiveTickets : int
+    - activeStatuses : Set<TicketStatus>
+    + check(ticket : Ticket, technician : User, activeCount : int) : AssignmentResult
+  }
+  note bottom of AssignmentPolicy
+    SR-10 (HD-6, Tufan).
+    maxActiveTickets = 4 and
+    activeStatuses = {ASSIGNED, IN_PROGRESS}
+    come from configuration, not hard-coded.
+  end note
+}
+
+' --- Associations with multiplicities ---
+Ticket "0..*" -down-> "0..1    " User : assignee >
+Ticket "0..*" -down-> "1" User : requester >
+Ticket "0..*" -left-> "1" TicketCategory : category >
+User "0..*" -down-> "1" Role : role >
+TicketCategory "0..*" -down- "0..*" User : qualifiedFor\n{only role = TECHNICIAN}
+
+Ticket "1" *-left- "0..*" StatusHistory : history >
+StatusHistory "0..*" -down-> "0..1    " User : changedBy >
+StatusHistory -down-> "1" ChangeType
+
+Ticket "1" *-right- "0..*" Comment : comments >
+User "1" <-right- "0..*" Comment : < author
+
+Ticket .up.> TicketStatus
+Ticket .up.> TicketPriority
+Ticket .up.> TicketImpact
+Ticket .up.> TicketUrgency
+
+TicketStateMachine .left.> TicketStatus : SR-05
+AssignmentPolicy .down.> Ticket
+AssignmentPolicy .down.> User
+
+@enduml
