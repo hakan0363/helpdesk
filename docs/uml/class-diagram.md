@@ -39,8 +39,8 @@ Names follow the code on `main` (HD-5): "Priority" is `TicketPriority` and "Cate
 
 ## Comment (SR-14)
 - Comment entered the MVP after role-player follow-up 3 (F8) and is in the register as SR-14 (HD-20, PR #11).
-- The requester, the currently assigned technician and the IT manager can add and view comments; nobody else sees them. Author and time are stored. No comments on CLOSED tickets; allowed again after a reopen. No effect on status or the SLA deadline. No edit, delete or attachments.
-- "Currently assigned technician" is pending confirmation (Q12, customer review 1). Same wording as UC16 in `use-case-diagram.puml` (HD-18).
+- The requester, the currently assigned technician and the IT manager can add and view comments; nobody else sees them. Author and time are stored. On a CLOSED ticket adding a comment is rejected, but these users can still view existing comments; adding is allowed again after a reopen. No effect on status or the SLA deadline. No edit, delete or attachments.
+- "Currently assigned technician" is pending confirmation (Q12, customer review 1), as in UC16 in `use-case-diagram.puml` (HD-18).
 
 ## Not in the diagram
 - Comment edit/delete/attachments (excluded by SR-14).

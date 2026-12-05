@@ -128,8 +128,11 @@ package "com.ithelpdesk.domain" {
     The requester, the currently assigned
     technician and the IT manager can add
     and view comments; nobody else sees them.
-    Not on CLOSED tickets; allowed again
-    after a reopen. No effect on status or SLA.
+    CLOSED ticket: adding a comment is
+    rejected; these users can still view
+    existing comments. Adding is allowed
+    again after a reopen.
+    No effect on status or SLA.
     No edit, delete or attachments.
     "Currently assigned technician" is
     pending confirmation (Q12).
