@@ -32,7 +32,7 @@ Files: `use-case-diagram.puml` (source), `use-case-diagram.svg` and `use-case-di
 | UC13 | View tickets and history | all three | UR-02, SR-11 | 5 Dashboard/visibility | backlog candidate |
 | UC14 | View service dashboard | IT Manager | UR-06, SR-12 | 5 | backlog candidate |
 | UC15 | Mark overdue tickets | SYSTEM | SR-07 | 5 | HD-9 |
-| UC16 | Add comment | Requester, Technician (assigned), IT Manager | SR-14 | (MVP, follow-up 3) | HD-20 |
+| UC16 | Add comment (add and view) | Requester, Technician (currently assigned, pending Q12), IT Manager | SR-14 | (MVP, follow-up 3) | HD-20 |
 
 Every UR (01–06) and every functional SR (01–14) appears at least once. SR-14 enters the register via HD-20 (PR #11), which is merged before this diagram.
 

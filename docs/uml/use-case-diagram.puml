@@ -97,11 +97,15 @@ end note
 
 note as NoteComment
   <b>Add comment</b>
-  SR-14: only the requester, the currently
-  assigned technician and the IT manager.
-  Author and time stored. Not on CLOSED
-  tickets; no effect on status or SLA.
+  SR-14: the requester, the currently assigned
+  technician and the IT manager can add and
+  view comments; nobody else sees them.
+  Author and time stored.
+  Not on CLOSED tickets; allowed again
+  after a reopen. No effect on status or SLA.
   No edit, delete or attachments.
+  "Currently assigned technician" is pending
+  confirmation (Q12, customer review 1).
 end note
 
 @enduml
