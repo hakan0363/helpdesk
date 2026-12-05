@@ -22,9 +22,8 @@ class ResponseDeadlineTest {
 	})
 	void p2BecomesOverdueOnlyAfterItsSixHourDeadline(String now, boolean overdue) {
 		var deadline = ResponseDeadline.start(OPENED_AT, TicketPriority.P2);
-		var clock = Clock.fixed(Instant.parse(now), ZoneOffset.UTC);
 
-		assertThat(deadline.isOverdue(clock)).as("P2 overdue at %s", now).isEqualTo(overdue);
+		assertThat(deadline.isOverdue(clockAt(now))).as("P2 overdue at %s", now).isEqualTo(overdue);
 	}
 
 	@ParameterizedTest
@@ -38,29 +37,26 @@ class ResponseDeadlineTest {
 	@Test
 	void keepsARespondedTicketFromBecomingOverdue() {
 		var deadline = ResponseDeadline.start(OPENED_AT, TicketPriority.P2).recordFirstResponse();
-		var afterDeadline = Clock.fixed(Instant.parse("2026-12-05T17:00:00Z"), ZoneOffset.UTC);
 
-		assertThat(deadline.isOverdue(afterDeadline)).isFalse();
+		assertThat(deadline.isOverdue(clockAt("2026-12-05T17:00:00Z"))).isFalse();
 	}
 
 	@Test
 	void recalculatesFromTheSameCycleStartWhenPriorityChangesBeforeResponse() {
 		var deadline = ResponseDeadline.start(OPENED_AT, TicketPriority.P3);
-		var reassignedPriority = deadline.changePriority(TicketPriority.P2);
-		var afterDeadline = Clock.fixed(Instant.parse("2026-12-05T16:00:01Z"), ZoneOffset.UTC);
+		var changed = deadline.changePriority(TicketPriority.P2);
 
-		assertThat(reassignedPriority.deadlineAt()).isEqualTo(Instant.parse("2026-12-05T16:00:00Z"));
-		assertThat(reassignedPriority.isOverdue(afterDeadline)).isTrue();
+		assertThat(changed.deadlineAt()).isEqualTo(Instant.parse("2026-12-05T16:00:00Z"));
+		assertThat(changed.isOverdue(clockAt("2026-12-05T16:00:01Z"))).isTrue();
 	}
 
 	@Test
 	void keepsTheOriginalDeadlineWhenPriorityChangesAfterResponse() {
 		var responded = ResponseDeadline.start(OPENED_AT, TicketPriority.P3).recordFirstResponse();
 		var changed = responded.changePriority(TicketPriority.P2);
-		var afterBothDeadlines = Clock.fixed(Instant.parse("2026-12-06T11:00:00Z"), ZoneOffset.UTC);
 
 		assertThat(changed.deadlineAt()).isEqualTo(Instant.parse("2026-12-06T10:00:00Z"));
-		assertThat(changed.isOverdue(afterBothDeadlines)).isFalse();
+		assertThat(changed.isOverdue(clockAt("2026-12-06T11:00:00Z"))).isFalse();
 	}
 
 	@Test
@@ -68,11 +64,13 @@ class ResponseDeadlineTest {
 		var responded = ResponseDeadline.start(OPENED_AT, TicketPriority.P3).recordFirstResponse();
 		var changed = responded.changePriority(TicketPriority.P2);
 		var reopened = changed.restartOnReopen(Instant.parse("2026-12-05T18:00:00Z"));
-		var atDeadline = Clock.fixed(Instant.parse("2026-12-06T00:00:00Z"), ZoneOffset.UTC);
-		var afterDeadline = Clock.fixed(Instant.parse("2026-12-06T00:00:01Z"), ZoneOffset.UTC);
 
 		assertThat(reopened.deadlineAt()).isEqualTo(Instant.parse("2026-12-06T00:00:00Z"));
-		assertThat(reopened.isOverdue(atDeadline)).isFalse();
-		assertThat(reopened.isOverdue(afterDeadline)).isTrue();
+		assertThat(reopened.isOverdue(clockAt("2026-12-06T00:00:00Z"))).isFalse();
+		assertThat(reopened.isOverdue(clockAt("2026-12-06T00:00:01Z"))).isTrue();
+	}
+
+	private static Clock clockAt(String instant) {
+		return Clock.fixed(Instant.parse(instant), ZoneOffset.UTC);
 	}
 }
