@@ -1,0 +1,55 @@
+# Use Case Diagram (HD-18, draft v0.1)
+
+Source: `docs/requirements/requirements-register-v0.2-proposed.md`, `ready-stories-v0.2-proposed.md`, `client-and-stakeholders.md` on `main` @ `c073932` (PR #4 merged).
+Files: `use-case-diagram.puml` (source), `use-case-diagram.svg` and `use-case-diagram.png` (rendered with PlantUML 1.2026.10, `smetana` layout, so no Graphviz is needed).
+
+## Actors
+
+| Actor | Why | Source |
+|---|---|---|
+| Requester | Submits, follows, closes and reopens own tickets | Stakeholders, UR-01/02/05 |
+| Technician | Starts and resolves assigned tickets | Stakeholders, UR-04, SR-06 |
+| IT Manager | Assigns/reassigns, overrides priority, dashboard | Stakeholders, UR-03/06, SR-04/10 |
+| SYSTEM (time-based) | Auto-close after 120 h; overdue marking | SR-08 (actor named in SR-06), SR-07 |
+| *Department Head* | **Not in the diagram:** does not use the system (stakeholder table) | Stakeholders |
+
+## Use cases and requirement coverage
+
+| UC | Use case | Actor | Requirements | MVP capability | Story |
+|---|---|---|---|---|---|
+| UC01 | Submit service request | Requester | UR-01, SR-01, SR-02 | 1 Create | HD-5 |
+| UC02 | Derive priority (include) | — | SR-03 | 2 Classification/priority | HD-5 |
+| UC03 | Override priority with reason | IT Manager | SR-04 | 2 | backlog candidate |
+| UC04 | Assign ticket | IT Manager | UR-03, SR-10 | 3 Assignment | HD-6 |
+| UC05 | Reassign ticket | IT Manager | SR-05, SR-10 | 3 | HD-6, HD-7 |
+| UC06 | Check technician eligibility (include) | — | SR-10 | 3 | HD-6 |
+| UC07 | Start work on ticket | Technician | SR-05, SR-06 | 4 Status | HD-7, HD-8 |
+| UC08 | Resolve ticket | Technician | UR-04, SR-06 | 4 | HD-7, HD-8 |
+| UC09 | Close resolved ticket | Requester | UR-05, SR-06 | 4 | HD-8 |
+| UC10 | Reopen ticket | Requester | UR-05, SR-13 | 4 | HD-10 |
+| UC11 | Auto-close after 120 h | SYSTEM | SR-08 | 4 | backlog candidate |
+| UC12 | Change status: validate transition + record history (include) | — | SR-05, SR-09 | 4 | HD-7 |
+| UC13 | View tickets and history | all three | UR-02, SR-11 | 5 Dashboard/visibility | backlog candidate |
+| UC14 | View service dashboard | IT Manager | UR-06, SR-12 | 5 | backlog candidate |
+| UC15 | Mark overdue tickets | SYSTEM | SR-07 | 5 | HD-9 |
+| UC16 | Add comment (add and view) | Requester, Technician (currently assigned, pending Q12), IT Manager | SR-14 | (MVP, follow-up 3) | HD-20 |
+
+Every UR (01–06) and every functional SR (01–14) appears at least once. SR-14 enters the register via HD-20 (PR #11), which is merged before this diagram.
+
+## Design choices
+1. **Role checks are not separate use cases.** "Who may do it" (SR-06, HD-8, NFR-03) is shown by which actor is connected; rejected attempts belong in sequence diagram 2 (week 2).
+2. **UC12 as a shared include** so that transition validation (İsmail, SR-05) and history (SR-09) are visible once instead of on every arrow.
+3. **SYSTEM marks overdue (UC15).** SR-07 does not name an actor; we model it as time-based system behaviour. Alternative: no actor, only visible through the dashboard.
+4. **One "View tickets and history" use case** for all actors with a visibility note (SR-11) instead of three near-identical use cases.
+
+## Not in the diagram (on purpose)
+- Escalation: enters as CR-01 in week 3 → diagram update then (A10).
+- E-mail, LDAP/SSO, asset inventory: deferred / out of scope.
+
+## How to re-render
+
+```
+java -jar plantuml.jar -tsvg -tpng docs/uml/use-case-diagram.puml
+```
+
+Re-render both files after every change of the `.puml`; the source and the images stay side by side.
