@@ -64,6 +64,18 @@ mvnw.cmd verify      # Windows
 
 `verify` compiles the code and runs all tests. If `JAVA_HOME` points to another JDK, set it to JDK 21 first.
 
+### Domain test coverage
+
+Run the Maven Wrapper `verify` command above with JDK 21 to generate the JaCoCo report.
+Open `target/site/jacoco/index.html` for line coverage. In GitHub Actions, download
+`jacoco-report` from the PR's CI run in the **Artifacts** section.
+
+The report covers production classes in `com.ithelpdesk.domain` and its subpackages.
+Other packages and test classes are outside the measurement scope. There are no
+exclusions within the domain package. The [test strategy](docs/test-strategy.md)
+sets an 80% line coverage target. The build records coverage without enforcing
+a minimum percentage.
+
 ## Create a ticket locally
 
 Create an empty PostgreSQL database and set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`
