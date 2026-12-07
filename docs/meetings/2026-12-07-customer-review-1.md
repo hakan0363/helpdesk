@@ -8,7 +8,7 @@
 | Participants | Mehmet Balcı (Service Request Manager, moderator), role-player (IT Manager; student from another project team) |
 | Purpose | Validate requirements register v0.2 and the acceptance criteria of HD-5 to HD-10 with the customer |
 | Inputs | `docs/requirements/requirements-register-v0.2-proposed.md` (v0.2); SR-14 and Q12 from HD-20 (PR #11) |
-| Status | **Answers and follow-up received; findings recorded in section 6. Read-back pending (section 7).** |
+| Status | **Done. Answers, follow-up and read-back received; findings in section 6, read-back in section 7.** |
 
 ## 1. Process
 
@@ -80,7 +80,7 @@ Source: the role-player's written answers (`customer-review-01-answers-tr.txt`, 
 | F3 | Answer 8: escalation is out of the baseline; automatic escalation is not needed for now. | – (CR-01) | Validity | Confirmed | Input for CR-01 in week 3 | Mehmet |
 | F4 | V1 (answer 15): the four actors are enough; no separate role for a department head. | UR-01–UR-06 | Validity | Confirmed | No change | – |
 | F5 | V2 (answer 16): auto-close after 120 h and reopen until 240 h after closing work together as intended. | SR-08, SR-13 | Consistency | Confirmed | No change | – |
-| F6 | V3 (answer 17, follow-up 1): only the IT manager changes the category, with a reason in the history; location check for Hardware and Printer (rejected if missing); an unqualified assignee is removed and the ticket returns to OPEN; not allowed for RESOLVED and CLOSED; no SLA restart. | SR-15 (new), SR-05, SR-06, SR-09, NFR-03 | Completeness | New requirement; SR-05 gets ASSIGNED→OPEN and IN_PROGRESS→OPEN (category change only) | Register + change log (D-22); HD-7 acceptance criteria and state diagram to follow; MoSCoW priority still open (Q16) | Mehmet; HD-7 owner |
+| F6 | V3 (answer 17, follow-up 1): only the IT manager changes the category, with a reason in the history; location check for Hardware and Printer (rejected if missing); an unqualified assignee is removed and the ticket returns to OPEN; not allowed for RESOLVED and CLOSED; no SLA restart. | SR-15 (new), SR-05, SR-06, SR-09, NFR-03 | Completeness | New requirement; SR-05 gets ASSIGNED→OPEN and IN_PROGRESS→OPEN (category change only) | Register + change log (D-22); HD-7 acceptance criteria to follow; priority Should (Q16, read-back) | Mehmet; HD-7 owner |
 | F7 | V4 (answer 18): P1 1 h is hard for a real team at night and at weekends, but is kept for the simulation; it does not mean 24/7 staffing. | SR-07 | Realism | Kept as is | Recorded as an assumption in the review notes | – |
 | F8 | V5 (answer 19): NFR-02 is enough for the MVP; all three users must pass; 120 s inclusive. | NFR-02 | Verifiability | Confirmed, wording clarified | Register + change log (D-25) | Mehmet |
 | F9 | V6 (answer 20): the 120 h source is correct; it counts from entering RESOLVED. | SR-08 | Traceability | Confirmed, wording clarified | Register + change log (D-25) | Mehmet |
@@ -93,4 +93,14 @@ Other register updates in the same change: SR-14 now depends on SR-05 and SR-13 
 
 ## 7. Read-back
 
-Pending: the summary of decisions F2 and F6–F13 is sent back to the role-player for confirmation. The date and the result are recorded here.
+2026-12-07, in writing (`customer-review-01-readback-tr.txt`). The summary of decisions F2 and F6–F13 was sent back to the role-player together with Q16.
+
+| Point | Result |
+| --- | --- |
+| 1 Category change (F6) | Confirmed, including the mandatory reason and changes on REOPENED tickets |
+| 2 Comments (F10–F12) | Confirmed with one correction to the read-back wording: the requester, the currently assigned technician and the IT manager write and see comments; earlier technicians have no access. SR-14 already says this, so no register change |
+| 3 SLA breach (F13) | Confirmed |
+| 4 Clarifications (F2, F8, F9) | Confirmed |
+| Q16 Priority of SR-15 | Should: correcting a wrong category is important but not required for the core MVP flow |
+
+Result: read-back confirmed. Open questions from this review: none.
