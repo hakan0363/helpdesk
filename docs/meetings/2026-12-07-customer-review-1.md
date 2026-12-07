@@ -3,12 +3,12 @@
 | Field | Value |
 | --- | --- |
 | Jira card | HD-25 |
-| Date | 2026-12-07 (Monday), questions sent at 13:00 (UTC+3) |
+| Date | 2026-12-07 (Monday); written answers and one follow-up round on the same day |
 | Medium | Written: this agenda and the questions are sent as a text message; the role-player answers in writing |
 | Participants | Mehmet Balcı (Service Request Manager, moderator), role-player (IT Manager; student from another project team) |
 | Purpose | Validate requirements register v0.2 and the acceptance criteria of HD-5 to HD-10 with the customer |
 | Inputs | `docs/requirements/requirements-register-v0.2-proposed.md` (v0.2); SR-14 and Q12 from HD-20 (PR #11) |
-| Status | **Agenda only. Findings, decisions and read-back are filled in after the answers arrive.** |
+| Status | **Answers and follow-up received; findings recorded in section 6. Read-back pending (section 7).** |
 
 ## 1. Process
 
@@ -71,12 +71,26 @@ Values below come only from the register. Nothing here is new; the role-player i
 
 ## 6. Findings and decisions
 
-To be filled in from the role-player's written answers. The original answers are stored next to this file.
+Source: the role-player's written answers (`customer-review-01-answers-tr.txt`, numbered 1–24 as in the message: 1–8 = section 2, 9–14 = section 3, 15–20 = V1–V6, 21–24 = Q12–Q15) and one written follow-up round (`customer-review-01-followup-tr.txt`, follow-up 1–3). Both files are stored next to this one as received.
 
-| # | Finding | Requirement ID | Check | Decision | Action (no change / register + change log / new Jira card) | Owner |
+| # | Finding | Requirement ID | Check | Decision | Action | Owner |
 | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | |
+| F1 | Answers 1, 2, 6, 7, 9–12 and 14: confirmed with no change. Answers 3, 4 and 13 add details that are already in the register. | SR-01–SR-07, SR-10, SR-11, SR-13, SR-14 | Validity | Confirmed | No change | – |
+| F2 | Answer 5: the requester may also reopen a RESOLVED ticket; the limit of 2 is shared by RESOLVED and CLOSED reopens. | SR-13 | Consistency | Wording clarified | Register + change log (D-25) | Mehmet |
+| F3 | Answer 8: escalation is out of the baseline; automatic escalation is not needed for now. | – (CR-01) | Validity | Confirmed | Input for CR-01 in week 3 | Mehmet |
+| F4 | V1 (answer 15): the four actors are enough; no separate role for a department head. | UR-01–UR-06 | Validity | Confirmed | No change | – |
+| F5 | V2 (answer 16): auto-close after 120 h and reopen until 240 h after closing work together as intended. | SR-08, SR-13 | Consistency | Confirmed | No change | – |
+| F6 | V3 (answer 17, follow-up 1): only the IT manager changes the category, with a reason in the history; location check for Hardware and Printer (rejected if missing); an unqualified assignee is removed and the ticket returns to OPEN; not allowed for RESOLVED and CLOSED; no SLA restart. | SR-15 (new), SR-05, SR-06, SR-09, NFR-03 | Completeness | New requirement; SR-05 gets ASSIGNED→OPEN and IN_PROGRESS→OPEN (category change only) | Register + change log (D-22); HD-7 acceptance criteria and state diagram to follow; MoSCoW priority still open (Q16) | Mehmet; HD-7 owner |
+| F7 | V4 (answer 18): P1 1 h is hard for a real team at night and at weekends, but is kept for the simulation; it does not mean 24/7 staffing. | SR-07 | Realism | Kept as is | Recorded as an assumption in the review notes | – |
+| F8 | V5 (answer 19): NFR-02 is enough for the MVP; all three users must pass; 120 s inclusive. | NFR-02 | Verifiability | Confirmed, wording clarified | Register + change log (D-25) | Mehmet |
+| F9 | V6 (answer 20): the 120 h source is correct; it counts from entering RESOLVED. | SR-08 | Traceability | Confirmed, wording clarified | Register + change log (D-25) | Mehmet |
+| F10 | Q12 (answer 21): only the currently assigned technician; earlier technicians have no access and cannot comment. | SR-14 | Completeness | Assumption confirmed | Register (Q12 closed) + change log (D-23) | Mehmet |
+| F11 | Q13 (answer 22): an unauthorized comment is rejected with HTTP 403; no comment is created and the ticket does not change. | SR-14, NFR-03 | Consistency | Assumption confirmed | NFR-03 text now lists SR-14 (Q13 closed) + change log (D-23) | Mehmet |
+| F12 | Q14 (answer 23, follow-up 2): empty or whitespace-only comments are rejected; maximum 1000 characters inclusive (1001 rejected) with an error message, not stored. | SR-14 | Completeness | New values | Register (Q14 closed) + change log (D-23) | Mehmet |
+| F13 | Q15 (answer 24, follow-up 3): a ticket leaves the overdue list when it enters IN_PROGRESS; one SLA breach record per missed cycle, kept after reopen; dashboard shows the total number of breaches and the list of tickets with a breach. | SR-07, SR-12 | Completeness | New requirement detail | Register (Q15 closed) + change log (D-24); breach record is not implemented in HD-9 yet | Mehmet; HD-9 / dashboard owners |
+
+Other register updates in the same change: SR-14 now depends on SR-05 and SR-13 (review note on PR #11).
 
 ## 7. Read-back
 
-To be filled in: date of the read-back and whether the role-player confirmed the summary of decisions.
+Pending: the summary of decisions F2 and F6–F13 is sent back to the role-player for confirmation. The date and the result are recorded here.
