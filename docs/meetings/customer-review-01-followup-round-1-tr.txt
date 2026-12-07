@@ -1,0 +1,5 @@
+Selam Mehmet,
+
+1. Kategori değişikliği nedeniyle mevcut teknisyen yeni kategoriye uygun değilse atama kaldırılsın ve ticket OPEN durumuna dönsün. Bunun için SR-05'e ASSIGNED → OPEN ve IN_PROGRESS → OPEN geçişleri eklensin. Bu geçişler yalnızca kategori değişikliği nedeniyle IT Manager tarafından gerçekleştirilebilsin. Konum zorunlu olan bir kategoriye geçilirken konum eksikse değişiklik reddedilsin ve mevcut bilgiler korunsun. CLOSED ve RESOLVED durumundaki ticket'ların kategorisi değiştirilemesin. Kategori değişikliği SLA süresini sıfırlamasın.
+2. Evet, 1000 karakter dahil. 1000 karakter kabul edilsin, 1001 ve üzeri reddedilsin.
+3. Dashboard'da toplam SLA ihlali sayısı ve ihlali olan ticket'ların listesi gösterilsin. Reopen sonrasında başlayan yeni SLA süresi de aşılırsa ayrı bir ihlal olarak kaydedilsin. Her SLA döngüsünde en fazla bir ihlal kaydedilsin. Önceki ihlal kayıtları korunsun.
