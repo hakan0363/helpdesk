@@ -1,0 +1,3 @@
+Haklısın, o kısmı netleştirelim. OPEN, ASSIGNED ve REOPENED durumundaki tüm ticket'lar, daha önce işleme alınmış olup olmadığına bakılmaksızın bekleyen listesinde gösterilsin.
+
+Kategori değişikliği veya yeniden atama nedeniyle tekrar beklemeye başlayan ticket'lar da listeye dahil edilsin. Bekleme süresi oluşturulma veya son yeniden açılma anından itibaren hesaplansın. Mevcut SLA kuralları değişmesin.
