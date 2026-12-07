@@ -25,7 +25,7 @@ As the IT manager, I want to assign a ticket to a qualified technician so that s
 - Given an ASSIGNED ticket held by technician A, who has 4 active tickets, when the manager reassigns it to technician A, then it is rejected as a same-technician reassignment (not as a capacity breach) and the status, assignee and assignment history are unchanged (F7).
 
 ### HD-7 Enforce valid status transitions · TDD: İsmail
-**Requirements:** SR-05, SR-09
+**Requirements:** SR-05, SR-09, SR-15
 As the IT manager, I want tickets to follow a fixed lifecycle so that no ticket skips handling.
 
 - Given an OPEN ticket, when anyone tries to set it to CLOSED, then the change is rejected and the status stays OPEN.
@@ -34,7 +34,7 @@ As the IT manager, I want tickets to follow a fixed lifecycle so that no ticket 
 - Given an IN_PROGRESS ticket, when it is reassigned, then the transition IN_PROGRESS to ASSIGNED is allowed and the status becomes ASSIGNED.
 
 ### HD-8 Enforce who may change status · TDD: Mehmet
-**Requirements:** SR-06, NFR-03
+**Requirements:** SR-06, SR-10, SR-15, NFR-03
 As a requester, I want only the right people to resolve or close my ticket so that it is not closed without my agreement.
 
 - Given a ticket assigned to technician A, when technician B tries to set IN_PROGRESS, then the change is rejected and the status is unchanged.
@@ -67,4 +67,10 @@ As a requester, I want to reopen a ticket if the problem comes back so that I do
 - HD-9: Given a reopened P2 ticket, restart the six-hour clock at reopen. Given a P3 ticket created at 10:00 and not yet IN_PROGRESS, when the manager changes it to P2 at 12:00, then the deadline becomes 16:00 (from creation, not from the change). Given the ticket was already IN_PROGRESS, a priority change does not mark it overdue or restart the deadline.
 - HD-10: Exactly 240 h after closure is allowed if the count is below two; one second later is rejected. Successful reopening clears the assignee.
 
-Pending backlog candidates (not in six-card Ready limit): auto-close (SR-08), scoped read access (SR-11), dashboard (SR-12), override history (SR-04).
+## Added after customer review 1 (HD-25, 2026-12-07)
+Copied to the Jira cards on 2026-12-07.
+- HD-7: Given an ASSIGNED or IN_PROGRESS ticket, when the transition to OPEN is requested as the result of a category change (SR-15), then it is allowed, the status becomes OPEN and the change is stored in the history. Given an ASSIGNED or IN_PROGRESS ticket, when the transition to OPEN is requested for any other reason, then it is rejected and the status is unchanged.
+- HD-8: Given an IN_PROGRESS ticket assigned to technician A, when technician A or the requester tries to move it back to OPEN, then it is rejected and the status and assignee are unchanged; only the IT manager may do this, through a category change (SR-15). Given a RESOLVED ticket, when the assigned technician tries to reopen it, then it is rejected and the status is unchanged; when the original requester reopens it, then it becomes REOPENED.
+- HD-10: Given a RESOLVED ticket that was never reopened, when the requester reopens it, then the status becomes REOPENED, the reopen count is 1 and the assignee is cleared. Given a ticket reopened once from RESOLVED and once from CLOSED, when the requester tries to reopen it again, then it is rejected and the status is unchanged (the limit of 2 is shared, SR-13).
+
+Pending backlog candidates (not in six-card Ready limit): auto-close (SR-08), scoped read access (SR-11), dashboard with SLA breach indicator (SR-12), override history (SR-04), comments (SR-14), category change (SR-15), SLA breach record (SR-07).

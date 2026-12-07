@@ -1,0 +1,38 @@
+Selam Mehmet, cevaplarım aşağıdaki gibi:
+A. Mevcut kurallar
+
+1. Doğru.
+2. Doğru.
+3. Doğru. Öncelik değiştiğinde henüz yanıt verilmemişse SLA yeni önceliğe göre hesaplansın ancak başlangıç zamanı değişmesin.
+4. Doğru. ASSIGNED ve IN_PROGRESS durumundaki işler başka bir teknisyene atanabilsin. Bu durumda ticket ASSIGNED durumuna dönsün. Aynı teknisyene tekrar atama kapasite aşımı değil, gereksiz atama olduğu için reddedilsin.
+5. Doğru. Talep sahibi RESOLVED durumundaki ticket'ı da yeniden açabilsin. İki yeniden açma sınırı her iki durum için ortak olsun. Yeniden açıldığında mevcut atama kaldırılsın.
+6. Doğru.
+7. Doğru.
+8. Doğru. Şimdilik otomatik eskalasyon gerekli değil.
+
+B. Test örnekleri
+
+9. Doğru.
+10. Doğru.
+11. Doğru.
+12. Doğru.
+13. Doğru. Bu süre içerisinde ticket IN_PROGRESS durumuna geçmemişse gecikmiş sayılsın.
+14. Doğru.
+
+C. Kontrol soruları
+
+15. Evet, bu dört aktör yeterli. Departman başkanına ayrı bir sistem rolü tanımlamaya gerek yok.
+16. Evet, iki kural birlikte bu şekilde çalışsın.
+17. Evet, sadece IT Manager kategoriyi değiştirebilsin. Değişiklik gerekçesi geçmişe kaydedilsin. Mevcut teknisyen yeni kategoriye uygun değilse ataması kaldırılsın. Yeni kategori donanım veya yazıcıysa konum zorunluluğu kontrol edilsin.
+18. Gerçek bir ekibin gece ve hafta sonu çalışma koşullarında zor olabilir. Ancak simülasyon kapsamında bu süreyi koruyabiliriz. Bu, 7/24 personel bulunduğu anlamına gelmiyor.
+19. Evet, MVP kapsamında yeterli. Üç kişinin de testi başarıyla tamamlaması gerekiyor. Süre sınırı 120 saniye dahil olsun.
+20. Evet, doğru anlamışsınız. RESOLVED durumuna geçildiği andan itibaren 120 saat olarak hesaplansın.
+
+D. Açık sorular
+
+21. Sadece şu anda atanmış olan teknisyeni kastediyorum. Önceden atanmış teknisyenlerin erişim ve yorum yazma yetkisi olmasın.
+22. Evet, yetkisiz işlem HTTP 403 ile reddedilsin. Yorum oluşturulmasın ve ticket üzerinde herhangi bir değişiklik yapılmasın.
+23. Boş veya yalnızca boşluklardan oluşan yorumlar reddedilsin. Maksimum yorum uzunluğu 1000 karakter olsun. Sınır aşıldığında hata mesajı gösterilsin ve yorum kaydedilmesin.
+24. Süre geçtikten sonra ticket işleme alınırsa aktif gecikmiş işler listesinden çıkarılsın. Ancak SLA süresinin kaçırıldığı bilgisi saklansın ve dashboard'da ayrı bir SLA ihlali göstergesi olarak görülebilsin. Yeniden açılması önceki SLA ihlal kayıtlarını silmesin.
+
+Teşekkürler, bunlar dışında mevcut kurallarla ilgili bir itirazım yok.

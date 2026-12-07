@@ -1,0 +1,5 @@
+Selam Mehmet, bekleyen ticket'lar OPEN, ASSIGNED ve REOPENED durumundaki, mevcut SLA döngüsünde henüz işleme alınmamış tüm ticket'ları kapsasın.
+
+Bekleme süresi normal ticket'larda oluşturulma anından, yeniden açılan ticket'larda ise son yeniden açılma anından itibaren hesaplansın. Atama veya öncelik değişikliği bekleme süresini sıfırlamasın.
+
+Dashboard'da bekleme süresi en uzun olan ticket en üstte gösterilsin.

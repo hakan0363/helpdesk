@@ -1,0 +1,8 @@
+Selam Mehmet,
+
+1. Doğru.
+2. Küçük bir düzeltme: Yorumları talep sahibi, şu anda atanmış teknisyen ve IT Manager yazıp görebilsin. Önceden atanmış teknisyenlerin erişimi olmasın. Diğer söylediklerin doğru.
+3. Doğru.
+4. Doğru.
+
+Kategori değiştirme özelliğinin önceliği Should olsun. Yanlış kategori seçildiğinde düzeltilebilmesi önemli ancak MVP'nin temel işleyişi için zorunlu değil.
