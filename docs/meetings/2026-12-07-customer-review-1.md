@@ -88,6 +88,7 @@ Source: the role-player's written answers (`customer-review-01-answers-tr.txt`, 
 | F11 | Q13 (answer 22): an unauthorized comment is rejected with HTTP 403; no comment is created and the ticket does not change. | SR-14, NFR-03 | Consistency | Assumption confirmed | NFR-03 text now lists SR-14 (Q13 closed) + change log (D-23) | Mehmet |
 | F12 | Q14 (answer 23, follow-up 2): empty or whitespace-only comments are rejected; maximum 1000 characters inclusive (1001 rejected) with an error message, not stored. | SR-14 | Completeness | New values | Register (Q14 closed) + change log (D-23) | Mehmet |
 | F13 | Q15 (answer 24, follow-up 3): a ticket leaves the overdue list when it enters IN_PROGRESS; one SLA breach record per missed cycle, kept after reopen; dashboard shows the total number of breaches and the list of tickets with a breach. | SR-07, SR-12 | Completeness | New requirement detail | Register (Q15 closed) + change log (D-24); breach record is not implemented in HD-9 yet | Mehmet; HD-9 / dashboard owners |
+| F14 | Follow-up after the read-back (`customer-review-01-followup-2-tr.txt`): a waiting ticket on the dashboard is OPEN, ASSIGNED or REOPENED and not yet IN_PROGRESS in the current response cycle; waiting time counts from creation or the latest reopen and is not reset by assignment or priority change; longest waiting first. | SR-12 | Completeness | New definition | Register (Q17) + change log (D-26) | Mehmet |
 
 Other register updates in the same change: SR-14 now depends on SR-05 and SR-13 (review note on PR #11).
 
