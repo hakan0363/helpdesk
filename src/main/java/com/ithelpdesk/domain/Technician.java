@@ -2,6 +2,11 @@ package com.ithelpdesk.domain;
 
 import java.util.Set;
 
-/** HD-6 skeleton: a technician and the categories they are qualified for (several allowed). */
+/** A technician and the categories they are qualified for; several categories are allowed. */
 public record Technician(String id, Set<TicketCategory> categories) {
+
+	/** Used by assignment (SR-10) and later by category change (SR-15). */
+	public boolean isQualifiedFor(TicketCategory category) {
+		return categories.contains(category);
+	}
 }

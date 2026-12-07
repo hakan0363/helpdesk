@@ -14,12 +14,12 @@ public final class AssignmentPolicy {
 	}
 
 	public AssignmentDecision decide(Ticket ticket, Technician candidate, int candidateActiveTickets) {
-		if (!candidate.categories().contains(ticket.category())) {
-			return new AssignmentDecision(false, AssignmentRejection.NOT_QUALIFIED);
+		if (!candidate.isQualifiedFor(ticket.category())) {
+			return AssignmentDecision.reject(AssignmentRejection.NOT_QUALIFIED);
 		}
 		if (candidateActiveTickets >= maxActiveTickets) {
-			return new AssignmentDecision(false, AssignmentRejection.CAPACITY_REACHED);
+			return AssignmentDecision.reject(AssignmentRejection.CAPACITY_REACHED);
 		}
-		return new AssignmentDecision(true, null);
+		return AssignmentDecision.accept();
 	}
 }
