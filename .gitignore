@@ -20,3 +20,5 @@ buildNumber.properties
 .idea/
 *.iml
 .vscode/
+# Local Docker Compose settings (copy from .env.example)
+.env
