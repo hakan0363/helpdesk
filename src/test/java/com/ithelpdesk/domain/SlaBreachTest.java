@@ -1,0 +1,32 @@
+package com.ithelpdesk.domain;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.UUID;
+
+import org.junit.jupiter.api.Test;
+
+class SlaBreachTest {
+	@Test
+	void recordsExactlyOneBreachWhenTheSameOverdueCycleIsCheckedTwice() {
+		var ticketId = UUID.fromString("00000000-0000-0000-0000-000000000035");
+		var deadline = ResponseDeadline.start(Instant.parse("2026-12-08T10:00:00Z"), TicketPriority.P2);
+		var tracker = new SlaTracker();
+
+		tracker.evaluate(ticketId, deadline, clockAt("2026-12-08T16:00:00Z"));
+		assertThat(tracker.getBreachesFor(ticketId)).as("At the deadline (16:00:00)").isEmpty();
+
+		tracker.evaluate(ticketId, deadline, clockAt("2026-12-08T16:00:01Z"));
+		assertThat(tracker.getBreachesFor(ticketId)).as("One second after the deadline (16:00:01)").hasSize(1);
+
+		tracker.evaluate(ticketId, deadline, clockAt("2026-12-08T18:00:00Z"));
+		assertThat(tracker.getBreachesFor(ticketId)).as("Same cycle checked again (18:00:00)").hasSize(1);
+	}
+
+	private static Clock clockAt(String instant) {
+		return Clock.fixed(Instant.parse(instant), ZoneOffset.UTC);
+	}
+}
