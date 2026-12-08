@@ -1,54 +1,76 @@
-# First Stories for the Ready Column
+# First Stories for the Ready Column — v0.2
 
-> **Superseded by `ready-stories-v0.2-proposed.md`.** Kept only as the v0.1 record. The keys HD-1 to HD-6 below were placeholders written before the Jira cards existed; they are **not** the real Jira cards. Mapping: HD-1 → HD-5 (Create), HD-2 → HD-6 (Assign), HD-3 → HD-7 (Transitions), HD-4 → HD-8 (Who may change status), HD-5 → HD-9 (Overdue), HD-6 → HD-10 (Reopen). Use the v0.2 file and the real keys for tracing.
+Values confirmed by the role-player in Interview 01 (2026-12-03) and customer review 1 (2026-12-07); validated by the team in HD-32 (baseline v0.2). The criteria below are the ones in the Jira cards.
 
-For the first replenishment with İsmail. Ready WIP limit is 6, so these six fill it. Jira keys are placeholders until the cards exist. If Interview 01 changes a value (5 tickets, 4 h, 2 reopens, 7 days), update the criteria **before** the card moves to Ready.
+For the first replenishment with İsmail. Ready WIP limit is 6, so these six fill it. Jira keys are the real keys (HD-5 to HD-10); the cards are in the Backlog until replenishment. Values used: 4 active tickets, P2 6 h, 2 reopens within 240 h, auto-close after 120 h. If the team validation changes a value, update the criteria **before** the card moves to Ready.
 
-Suggested pull order: HD-1 → HD-3 → HD-2 → HD-4 → HD-5 → HD-6 (creation and the lifecycle come first; the other rules build on them).
+Suggested pull order: HD-5 → HD-7 → HD-6 → HD-8 → HD-9 → HD-10 (creation and the lifecycle come first; the other rules build on them).
 
 ---
 
-### HD-1 Create a ticket
+### HD-5 Create a ticket
 **Requirements:** UR-01, SR-01, SR-02, SR-03
 As a requester, I want to submit a service request so that IT knows about my problem.
 
 - Given all required fields with impact "Single user" and urgency "High", when the requester submits, then a ticket is created with a new ID, status OPEN and priority P3.
 - Given the category is missing, when the requester submits, then the request is rejected with an error on `category` and no ticket is stored.
 
-### HD-2 Assign a ticket · TDD: Tufan
+### HD-6 Assign a ticket · TDD: Tufan
 **Requirements:** UR-03, SR-10
 As the IT manager, I want to assign a ticket to a qualified technician so that someone owns it.
 
-- Given an OPEN network ticket and a technician qualified for network with 4 active tickets, when the manager assigns it, then the status becomes ASSIGNED and the technician is recorded.
-- Given the technician already holds 5 active tickets, when the manager assigns another, then the assignment is rejected and the ticket stays OPEN and unassigned.
+- Given an OPEN network ticket and a technician qualified for network with 3 active tickets, when the manager assigns it, then the status becomes ASSIGNED and the technician is recorded.
+- Given the technician already holds 4 active tickets, when the manager assigns another, then the assignment is rejected and the ticket stays OPEN and unassigned.
 - Given the technician is not qualified for the category, when the manager assigns it, then it is rejected with no change.
+- Given an ASSIGNED ticket held by technician A, who has 4 active tickets, when the manager reassigns it to technician A, then it is rejected as a same-technician reassignment (not as a capacity breach) and the status, assignee and assignment history are unchanged (F7).
 
-### HD-3 Enforce valid status transitions · TDD: İsmail
-**Requirements:** SR-05, SR-09
+### HD-7 Enforce valid status transitions · TDD: İsmail
+**Requirements:** SR-05, SR-09, SR-15
 As the IT manager, I want tickets to follow a fixed lifecycle so that no ticket skips handling.
 
 - Given an OPEN ticket, when anyone tries to set it to CLOSED, then the change is rejected and the status stays OPEN.
 - Given an IN_PROGRESS ticket, when the assigned technician sets RESOLVED, then the status becomes RESOLVED and a history entry is stored.
+- Given an ASSIGNED ticket, when it is reassigned to another technician, then the transition ASSIGNED to ASSIGNED is allowed, the status stays ASSIGNED and the change is not rejected as "no change".
+- Given an IN_PROGRESS ticket, when it is reassigned, then the transition IN_PROGRESS to ASSIGNED is allowed and the status becomes ASSIGNED.
 
-### HD-4 Enforce who may change status · TDD: Mehmet
-**Requirements:** SR-06, NFR-03
+### HD-8 Enforce who may change status · TDD: Mehmet
+**Requirements:** SR-06, SR-10, SR-15, NFR-03
 As a requester, I want only the right people to resolve or close my ticket so that it is not closed without my agreement.
 
 - Given a ticket assigned to technician A, when technician B tries to set IN_PROGRESS, then the change is rejected and the status is unchanged.
 - Given a RESOLVED ticket, when the technician tries to set CLOSED, then it is rejected; when the requester sets CLOSED, then it becomes CLOSED.
 - Given a REOPENED ticket, when a technician tries to set ASSIGNED, then it is rejected; when the IT manager assigns it, then it becomes ASSIGNED.
+- Given a CLOSED ticket opened by requester X, when requester Y tries to reopen it, then it is rejected and the status is unchanged.
+- Given an ASSIGNED ticket, when a technician tries to reassign it to another technician, then it is rejected and the assignee is unchanged; only the IT manager may reassign.
+- Given an OPEN ticket, when a technician tries to assign it to themselves, then it is rejected and the ticket stays OPEN and unassigned (self-assignment, SR-10).
 
-### HD-5 Mark overdue tickets · TDD: İbrahim
+Note: SYSTEM auto-close (SR-08) is the only close action not done by the requester.
+
+### HD-9 Mark overdue tickets · TDD: İbrahim
 **Requirements:** SR-07
 As the IT manager, I want tickets that missed their response deadline to be flagged so that I can act on them.
 
-- Given a P2 ticket created at 10:00 and still ASSIGNED, when the clock reads 14:00:00, then it is not overdue; at 14:00:01 it is overdue.
-- Given a P2 ticket created at 10:00 that moved to IN_PROGRESS at 13:59, when the clock reads 15:00, then it is not overdue.
+- Given a P2 ticket created at 10:00 and still ASSIGNED, when the clock reads 16:00:00, then it is not overdue; at 16:00:01 it is overdue.
+- Given a P2 ticket created at 10:00 that moved to IN_PROGRESS at 15:59, when the clock reads 17:00, then it is not overdue.
 
-### HD-6 Reopen a ticket · TDD: Ahmet Hakan
+### HD-10 Reopen a ticket · TDD: Ahmet Hakan
 **Requirements:** UR-05, SR-13
 As a requester, I want to reopen a ticket if the problem comes back so that I do not need a new request.
 
 - Given a ticket closed 6 days ago and reopened once before, when the requester reopens it, then the status becomes REOPENED and the reopen count is 2.
 - Given a ticket already reopened 2 times, when the requester tries again, then it is rejected and the status is unchanged.
-- Given a ticket closed 8 days ago, when the requester tries to reopen it, then it is rejected.
+- Given a ticket closed 240 h 0 min 1 s ago, when the requester tries to reopen it, then it is rejected.
+
+## Additional acceptance criteria before Ready
+- HD-5: Given a Hardware or Printer ticket without location, reject with an error on `location` and no record. Given a Network ticket without location, create it.
+- HD-6: Given an unassigned REOPENED ticket, do not count it against a technician. Given an IN_PROGRESS ticket and a second qualified technician with 3 active tickets, when the manager reassigns it, then the status becomes ASSIGNED, the new technician is recorded and the change is stored in the history. Given the second technician holds 4 active tickets, the reassignment is rejected with no change.
+- HD-9: Given a reopened P2 ticket, restart the six-hour clock at reopen. Given a P3 ticket created at 10:00 and not yet IN_PROGRESS, when the manager changes it to P2 at 12:00, then the deadline becomes 16:00 (from creation, not from the change). Given the ticket was already IN_PROGRESS, a priority change does not mark it overdue or restart the deadline.
+- HD-10: Exactly 240 h after closure is allowed if the count is below two; one second later is rejected. Successful reopening clears the assignee.
+
+## Added after customer review 1 (HD-25, 2026-12-07)
+Copied to the Jira cards on 2026-12-07.
+- HD-7: Given an ASSIGNED or IN_PROGRESS ticket, when the transition to OPEN is requested as the result of a category change (SR-15), then it is allowed, the status becomes OPEN and the change is stored in the history. Given an ASSIGNED or IN_PROGRESS ticket, when the transition to OPEN is requested for any other reason, then it is rejected and the status is unchanged.
+- HD-8: Given an IN_PROGRESS ticket assigned to technician A, when technician A or the requester tries to move it back to OPEN, then it is rejected and the status and assignee are unchanged; only the IT manager may do this, through a category change (SR-15). Given a RESOLVED ticket, when the assigned technician tries to reopen it, then it is rejected and the status is unchanged; when the original requester reopens it, then it becomes REOPENED.
+- HD-10: Given a RESOLVED ticket that was never reopened, when the requester reopens it, then the status becomes REOPENED, the reopen count is 1 and the assignee is cleared. Given a ticket reopened once from RESOLVED and once from CLOSED, when the requester tries to reopen it again, then it is rejected and the status is unchanged (the limit of 2 is shared, SR-13).
+
+Later backlog cards: comments (SR-14, HD-33), category change (SR-15, HD-34), SLA breach record (SR-07, HD-35), dashboard (SR-12, HD-36 and HD-37). No card of their own yet: the 120 h auto-close (SR-08; HD-8 only names SYSTEM as the actor), scoped read access (SR-11), override history (SR-04).

@@ -4,7 +4,7 @@ Week 1 draft for team review · [HD-21](https://ithelpdesk-proje.atlassian.net/b
 
 ## Scope
 
-Verify the MVP workflow from ticket submission and automatic priority through assignment, status changes, and the service dashboard. Cover successful requests, invalid input, authorization, allowed and rejected transitions, and time boundaries. Use synthetic tickets and accounts. The [proposed requirements register](requirements/requirements-register-v0.2-proposed.md) provides the planned values while team validation is pending. When a value changes, link the approved decision to the relevant Jira card and update its acceptance criteria and tests.
+Verify the MVP workflow from ticket submission and automatic priority through assignment, status changes, and the service dashboard. Cover successful requests, invalid input, authorization, allowed and rejected transitions, and time boundaries. Use synthetic tickets and accounts. The [requirements register](requirements/requirements-register.md) (baseline v0.2, validated by the team in HD-32) provides the values. When a value changes, link the approved decision to the relevant Jira card and update its acceptance criteria and tests.
 
 ## Test levels and tools
 
