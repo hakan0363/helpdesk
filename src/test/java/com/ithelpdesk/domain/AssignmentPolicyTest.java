@@ -1,8 +1,10 @@
 package com.ithelpdesk.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
+import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -71,6 +73,30 @@ class AssignmentPolicyTest {
 
 		assertThat(decision.accepted()).isFalse();
 		assertThat(decision.rejection()).isEqualTo(AssignmentRejection.CAPACITY_REACHED);
+	}
+
+	@Test
+	void keepsTechnicianQualificationsWhenTheOriginalSetChangesLater() {
+		Set<TicketCategory> categories = EnumSet.of(TicketCategory.NETWORK);
+		Technician technician = new Technician("tech-1", categories);
+
+		categories.clear();
+		categories.add(TicketCategory.HARDWARE);
+
+		assertThat(technician.isQualifiedFor(TicketCategory.NETWORK)).isTrue();
+		assertThat(technician.isQualifiedFor(TicketCategory.HARDWARE)).isFalse();
+	}
+
+	@Test
+	void refusesAnAcceptedDecisionThatCarriesARejectionReason() {
+		assertThatThrownBy(() -> new AssignmentDecision(true, AssignmentRejection.CAPACITY_REACHED))
+				.isInstanceOf(IllegalArgumentException.class);
+	}
+
+	@Test
+	void refusesARejectedDecisionWithoutAReason() {
+		assertThatThrownBy(() -> new AssignmentDecision(false, null))
+				.isInstanceOf(IllegalArgumentException.class);
 	}
 
 	private static Ticket openTicket(TicketCategory category) {
