@@ -8,6 +8,16 @@ package com.ithelpdesk.domain;
  */
 public record AssignmentDecision(boolean accepted, AssignmentRejection rejection) {
 
+	/** Every way of creating a decision keeps the rule: a reason exactly when rejected. */
+	public AssignmentDecision {
+		if (accepted && rejection != null) {
+			throw new IllegalArgumentException("An accepted assignment has no rejection reason.");
+		}
+		if (!accepted && rejection == null) {
+			throw new IllegalArgumentException("A rejected assignment needs a reason.");
+		}
+	}
+
 	public static AssignmentDecision accept() {
 		return new AssignmentDecision(true, null);
 	}
