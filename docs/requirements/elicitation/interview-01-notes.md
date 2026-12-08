@@ -94,7 +94,7 @@ Each question lists the requirements and open questions it affects (see `require
 
 **Requirement candidates changed (IDs)**
 
-- UR-06, SR-01, SR-06, SR-07, SR-08, SR-10, SR-11, SR-12, SR-13 (see `requirements-register-v0.2-proposed.md` and `change-log-proposed.md`).
+- UR-06, SR-01, SR-06, SR-07, SR-08, SR-10, SR-11, SR-12, SR-13 (see `../requirements-register.md`, baseline v0.2, and CR-00 in `../change-log.md`).
 
 **Conflicts or ambiguities found**
 
