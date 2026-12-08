@@ -1,6 +1,6 @@
 # First Stories for the Ready Column — v0.2
 
-Values confirmed by the role-player in Interview 01 (2026-12-03). Not yet placed in Jira.
+Values confirmed by the role-player in Interview 01 (2026-12-03) and customer review 1 (2026-12-07); validated by the team in HD-32 (baseline v0.2). The criteria below are the ones in the Jira cards.
 
 For the first replenishment with İsmail. Ready WIP limit is 6, so these six fill it. Jira keys are the real keys (HD-5 to HD-10); the cards are in the Backlog until replenishment. Values used: 4 active tickets, P2 6 h, 2 reopens within 240 h, auto-close after 120 h. If the team validation changes a value, update the criteria **before** the card moves to Ready.
 
@@ -73,4 +73,4 @@ Copied to the Jira cards on 2026-12-07.
 - HD-8: Given an IN_PROGRESS ticket assigned to technician A, when technician A or the requester tries to move it back to OPEN, then it is rejected and the status and assignee are unchanged; only the IT manager may do this, through a category change (SR-15). Given a RESOLVED ticket, when the assigned technician tries to reopen it, then it is rejected and the status is unchanged; when the original requester reopens it, then it becomes REOPENED.
 - HD-10: Given a RESOLVED ticket that was never reopened, when the requester reopens it, then the status becomes REOPENED, the reopen count is 1 and the assignee is cleared. Given a ticket reopened once from RESOLVED and once from CLOSED, when the requester tries to reopen it again, then it is rejected and the status is unchanged (the limit of 2 is shared, SR-13).
 
-Pending backlog candidates (not in six-card Ready limit): auto-close (SR-08), scoped read access (SR-11), dashboard with SLA breach indicator (SR-12), override history (SR-04), comments (SR-14), category change (SR-15), SLA breach record (SR-07).
+Later backlog cards: comments (SR-14, HD-33), category change (SR-15, HD-34), SLA breach record (SR-07, HD-35), dashboard (SR-12, HD-36 and HD-37). No card of their own yet: the 120 h auto-close (SR-08; HD-8 only names SYSTEM as the actor), scoped read access (SR-11), override history (SR-04).

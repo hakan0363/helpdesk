@@ -1,8 +1,8 @@
 # Requirements Register
 
-Owner: Mehmet Balcı · Baseline v0.1 retained separately · Revision v0.2 – confirmed by the role-player, pending team validation
+Owner: Mehmet Balcı · Baseline v0.1 retained separately · Baseline v0.2 – confirmed by the role-player, validated by the team in HD-32
 
-All items below are **Candidate, v0.2**. The *Interview 01* column shows how each item changed after the role-player's written answers and follow-up (see `elicitation/interview-01-notes.md`). The role-player confirmed the values on 2026-12-03. Customer review 1 (HD-25, 2026-12-07, `../meetings/2026-12-07-customer-review-1.md`) confirmed them again and added the changes marked "Customer review 1" below (D-22 to D-26 in `change-log-proposed.md`). v0.2 becomes the approved baseline after the team's validation review; each change is then recorded as CR-00 in `change-log.md`.
+All items below are **Approved, v0.2**. The *Interview 01* column shows how each item changed after the role-player's written answers and follow-up (see `elicitation/interview-01-notes.md`). The role-player confirmed the values on 2026-12-03. Customer review 1 (HD-25, 2026-12-07, `../meetings/2026-12-07-customer-review-1.md`) confirmed them again and added the changes marked "Customer review 1" below (D-22 to D-26). The team validated v0.2 in HD-32; the differences from v0.1 (D-05 to D-26) are recorded as CR-00 in `change-log.md`. Later changes need a new CR.
 
 Classification: **UR/SR** = user/system level; **F/NF** = functional/non-functional. Priority uses MoSCoW.
 
@@ -88,7 +88,7 @@ All 9 cells confirmed by the role-player (Interview 01, F6).
 - SR-10 used "active tickets" without defining it; added Q9.
 - PR #4 review (Tufan Sengel): reassignment to the same technician is not defined; added Q11. Answered by the role-player in writing on 2026-12-04 (F7). SR-10 now states that a technician may have more than one category (answer 10).
 - SR-07 did not say what happens to the deadline after a reopen; added Q10.
-- NFR-01 uses 10,000 tickets but the team plan gives İbrahim 1,000 as an example. Agree one value with İbrahim before he writes the timing test. (Still open.)
+- NFR-01 uses 10,000 tickets but the team plan gives İbrahim 1,000 as an example. Agree one value with İbrahim before he writes the timing test. Decided: 10,000 tickets, with the conditions in NFR-01 (written team meeting, 2026-12-07; proposed by İbrahim and Tufan, no objection).
 - After Interview 01: SR-05 now includes reassignment, SR-07 covers priority override, SR-08 and SR-13 use exact hours. NFR-03 also covers reassignment through SR-10.
 - Escalation (instructor's change challenge) is not in this baseline on purpose; it will enter as CR-01 in week 3.
 - SR-14 added from follow-up 3 (F8, 2026-12-04). It is consistent with Q2: the response for SR-07 is the move to IN_PROGRESS, not a first comment, so a comment does not stop or restart the SLA. NFR-03 now also depends on SR-14 (unauthorized comment attempts are rejected). The reading "currently assigned technician" is open as Q12.
@@ -98,9 +98,9 @@ All 9 cells confirmed by the role-player (Interview 01, F6).
 ## Missing NFR attributes
 | ID | Rationale | Dependencies | Status | Version |
 | --- | --- | --- | --- | --- |
-| NFR-01 | Responsive queue | SR-11, SR-12 | Candidate | v0.2 |
-| NFR-02 | Easy submission | SR-01, SR-02 | Candidate | v0.2 |
-| NFR-03 | Prevent unauthorized mutation | SR-06, SR-10, SR-13, SR-14, SR-15 | Candidate | v0.2 |
-| NFR-04 | Reproducible startup | deployment environment | Candidate | v0.2 |
+| NFR-01 | Responsive queue | SR-11, SR-12 | Approved | v0.2 |
+| NFR-02 | Easy submission | SR-01, SR-02 | Approved | v0.2 |
+| NFR-03 | Prevent unauthorized mutation | SR-06, SR-10, SR-13, SR-14, SR-15 | Approved | v0.2 |
+| NFR-04 | Reproducible startup | deployment environment | Approved | v0.2 |
 
-All UR/SR rows inherit Candidate status and version v0.2. Changes are based on the role-player's written answers and follow-up in Interview 01 (read-back confirmed) and still need team validation.
+All UR/SR rows inherit Approved status and version v0.2. Changes are based on the role-player's written answers and follow-up in Interview 01 and customer review 1 (read-back confirmed) and were validated by the team in HD-32 (CR-00).
