@@ -26,6 +26,20 @@ class SlaBreachTest {
 		assertThat(tracker.getBreachesFor(ticketId)).as("Same cycle checked again (18:00:00)").hasSize(1);
 	}
 
+	@Test
+	void keepsABreachWhenTheFirstCheckIsAfterALateResponse() {
+		var ticketId = UUID.fromString("00000000-0000-0000-0000-000000000035");
+		var deadline = ResponseDeadline.start(Instant.parse("2026-12-08T10:00:00Z"), TicketPriority.P2);
+		var tracker = new SlaTracker();
+
+		var afterResponse = tracker.recordFirstResponse(ticketId, deadline, clockAt("2026-12-08T16:30:00Z"));
+		var checkedAt = clockAt("2026-12-08T17:00:00Z");
+		tracker.evaluate(ticketId, afterResponse, checkedAt);
+
+		assertThat(afterResponse.isOverdue(checkedAt)).isFalse();
+		assertThat(tracker.getBreachesFor(ticketId)).as("Breach after a late first response").hasSize(1);
+	}
+
 	private static Clock clockAt(String instant) {
 		return Clock.fixed(Instant.parse(instant), ZoneOffset.UTC);
 	}

@@ -11,6 +11,11 @@ import java.util.UUID;
 final class SlaTracker {
 	private final Map<UUID, Map<Instant, Breach>> breachesByTicket = new HashMap<>();
 
+	ResponseDeadline recordFirstResponse(UUID ticketId, ResponseDeadline deadline, Clock responseClock) {
+		// Compile-only adapter for the Red test. The response does not record a breach yet.
+		return deadline.recordFirstResponse();
+	}
+
 	synchronized void evaluate(UUID ticketId, ResponseDeadline deadline, Clock clock) {
 		if (!deadline.isOverdue(clock)) {
 			return;
