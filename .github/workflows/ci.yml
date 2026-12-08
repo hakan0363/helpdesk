@@ -53,7 +53,8 @@ jobs:
           name: jacoco-report
           path: target/site/jacoco/
           if-no-files-found: ignore
-   docker-image:
+
+  docker-image:
     name: docker-image
     # Runs only after build-and-test has passed, so a failing build or test stops packaging.
     needs: build-and-test
