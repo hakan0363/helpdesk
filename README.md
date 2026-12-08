@@ -100,6 +100,43 @@ The API returns `201 Created` with the ticket ID, status `OPEN`, priority `P3` a
 Hardware and Printer requests require `location`. Invalid requests return `400 Bad Request` with
 the field and message in `errors`. Supply a synthetic `requesterId` for local testing.
 
+## Run with Docker Compose
+
+Requirements: Docker Desktop (or Docker Engine with Compose v2). JDK and Maven are not needed; the image is built inside Docker.
+
+```
+cp .env.example .env              # Linux / macOS / Git Bash
+Copy-Item .env.example .env       # Windows PowerShell
+```
+
+Set your own `POSTGRES_PASSWORD` in `.env`. The file is ignored by Git; never commit it.
+
+```
+docker compose up -d --build --wait
+```
+
+This builds the application image, starts PostgreSQL 17 and the application, and waits until both are healthy (NFR-04: within 60 s). Flyway creates the schema and loads 12 synthetic demo tickets from `src/main/resources/db/seed/`. The seed covers every category and every priority, and some tickets are already past their response deadline. It contains no real people or data. It is loaded only in this environment; the Maven tests do not use it, except `SeedDataTests`, which checks it against the domain rules.
+
+- Health: `http://localhost:8080/actuator/health` (the only exposed Actuator endpoint)
+- API: `POST http://localhost:8080/api/tickets` (see "Create a ticket locally")
+- Change the port with `APP_PORT` in `.env`.
+
+```
+docker compose logs app           # application logs
+docker compose down               # stop and keep the data
+docker compose down -v            # stop and delete the database volume
+```
+
+In Windows PowerShell 5.1, call the API with `Invoke-RestMethod` instead of `curl.exe`, because PowerShell breaks the quotes in the JSON body.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and on every PR to `main`.
+
+| Job | What it does |
+| --- | --- |
+| `build-and-test` | Runs `./mvnw -B verify` with JDK 21 and publishes the JUnit results and the JaCoCo report as artifacts. Required by branch protection. |
+| `docker-image` | Runs only if `build-and-test` passed. Builds the Docker image tagged with the commit SHA (label `org.opencontainers.image.revision`), starts it with Docker Compose, and checks that the health endpoint is UP within 60 s and that the seed data is loaded. On `main` it pushes the image to `ghcr.io/hakan0363/helpdesk:<commit SHA>`. |
 ## Project structure
 
 Base package: `com.ithelpdesk`. Layers: `controller → service → domain ← repository`.
