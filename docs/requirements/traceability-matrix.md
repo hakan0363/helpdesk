@@ -1,0 +1,77 @@
+# Traceability Matrix v1
+
+| | |
+| --- | --- |
+| Card | HD-42 |
+| Owner | Mehmet Balcı (Service Request Manager); test and CI columns: İbrahim As (Test & Quality Lead) |
+| Version | 1 (draft) |
+| Basis | Requirements baseline v0.2 (`requirements-register.md`), Jira board on 2026-12-08 |
+| Next update | Week 4 (traceability v2), after the requirement changes |
+
+## How to read this matrix
+
+- One row per requirement of register v0.2: 6 UR, 15 SR, 4 NFR (25 rows). ODR-01 is not part of this matrix.
+- **Source:** the Source column of the register, with the Interview 01 answer or finding (F#) and the customer review 1 answer where the value comes from.
+- **Jira card(s):** cards that name the requirement in their "Requirements" line. Implementation cards come first; documentation cards follow after "docs:". A card that is not Done shows its status. HD-25 and HD-32 validated every requirement and are not repeated in each row.
+- **Design:** use case (UC#, `../uml/use-case-diagram.md`), class (`../uml/class-diagram.md`), state diagram (HD-38) and sequence diagrams (HD-39). Diagrams that are not in `main` yet say "not yet".
+- **Test / CI evidence:** filled by İbrahim from merged PRs only.
+- **Status:** Covered / Partly covered / Not covered yet. Filled after the test and CI columns. Nothing is marked Covered without a merged PR or a test that exists in `main`.
+- A cell without evidence says "not yet".
+
+## User requirements
+
+| ID | Source | Jira card(s) | Design | Test | CI evidence | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| UR-01 | Doc analysis (UIUC); Interview 01: kept | HD-5 · docs: HD-26, HD-30 (Backlog) | UC01 Submit service request; class `Ticket` | (İbrahim) | (İbrahim) | |
+| UR-02 | Doc analysis (UIUC); Interview 01: kept | **no implementation card** · docs: HD-26, HD-30 (Backlog) | UC13 View tickets and history; class `Ticket`, `StatusHistory` | (İbrahim) | (İbrahim) | |
+| UR-03 | Doc analysis (Duke); Interview 01: kept | HD-6 · docs: HD-26, HD-30 (Backlog) | UC03 Override priority, UC04 Assign ticket; class `AssignmentPolicy`, `User` | (İbrahim) | (İbrahim) | |
+| UR-04 | Doc analysis (Duke); Interview 01: kept | HD-7 (In Progress; named in the register's Verification column, not in the card's Requirements line) · docs: HD-26, HD-30 (Backlog) | UC07 Start work, UC08 Resolve ticket; class `TicketStateMachine` | (İbrahim) | (İbrahim) | |
+| UR-05 | Domain; Interview 01: kept | HD-10 (Backlog) · docs: HD-26, HD-30 (Backlog) | UC09 Close resolved ticket, UC10 Reopen ticket; class `Ticket` | (İbrahim) | (İbrahim) | |
+| UR-06 | Doc analysis (UIUC reporting); Interview 01: changed (oldest waiting tickets) | HD-36 (Backlog) · docs: HD-26 | UC14 View service dashboard; class: not in the diagram (dashboard read models are in the service layer) | (İbrahim) | (İbrahim) | |
+
+## System requirements
+
+| ID | Source | Jira card(s) | Design | Test | CI evidence | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| SR-01 | UIUC required fields; Interview 01 answer 3, F2 | HD-5 · docs: HD-27, HD-29 (Backlog) | UC01; class `Ticket`, `TicketCategory`; sequence: not yet (HD-39) | (İbrahim) | (İbrahim) | |
+| SR-02 | UIUC | HD-5 · docs: HD-27, HD-29 (Backlog) | UC01; class `Ticket`, `TicketStatus` | (İbrahim) | (İbrahim) | |
+| SR-03 | Duke, Alaska; Interview 01 F6 (all 9 cells) | HD-5 · docs: HD-27, HD-29 (Backlog) | UC02 Derive priority; class `TicketPriority`, `TicketImpact`, `TicketUrgency`; sequence: not yet (HD-39) | (İbrahim) | (İbrahim) | |
+| SR-04 | Duke; Interview 01 answer 7 | **no card of its own** · docs: HD-27 (Backlog) | UC03 Override priority; class `StatusHistory` (reason) | (İbrahim) | (İbrahim) | |
+| SR-05 | Domain; Interview 01 F1; Customer review 1 follow-up round 1, item 1 | HD-7 (In Progress), HD-34 (Backlog) · docs: HD-27, HD-30 (Backlog) | UC05 Reassign, UC07, UC12 Validate transition; class `TicketStateMachine`, `TicketStatus`; state: not yet (HD-38); sequence: not yet (HD-39) | (İbrahim) | (İbrahim) | |
+| SR-06 | Domain; Interview 01 answers 8, 11, F1; Customer review 1 follow-up round 1, item 1 | HD-8 (Backlog) · docs: HD-27, HD-30 (Backlog) | UC07–UC10 (role shown by the connected actor); class `User`, `Role`; state: not yet (HD-38) | (İbrahim) | (İbrahim) | |
+| SR-07 | Alaska; Interview 01 answer 14, F4; Customer review 1 answers 3, 13, 24, follow-up round 1, item 3 | HD-9, HD-35, HD-37 (Backlog), HD-41 (Backlog; wires HD-9, no Requirements line) · docs: HD-27, HD-30 (Backlog) | UC15 Mark overdue tickets; class `Ticket`, `TicketPriority`; SLA breach record: not in the class diagram | (İbrahim) | (İbrahim) | |
+| SR-08 | Duke; Interview 01 answer 13, F3; Customer review 1 answer 20 | **no card of its own** (HD-8 only names the SYSTEM actor) · docs: HD-27, HD-30 (Backlog) | UC11 Auto-close after 120 h; state: not yet (HD-38) | (İbrahim) | (İbrahim) | |
+| SR-09 | UIUC; Customer review 1 answer 17 | HD-7 (In Progress), HD-34 (Backlog) · docs: HD-27, HD-30 (Backlog) | UC12; class `StatusHistory`, `ChangeType` (no CATEGORY value yet) | (İbrahim) | (İbrahim) | |
+| SR-10 | Duke, Domain; Interview 01 answers 8–10, F1, F7 | HD-6, HD-8 (Backlog) · docs: HD-27, HD-30 (Backlog) | UC04, UC05, UC06 Check eligibility; class `AssignmentPolicy`, `User`; sequence: not yet (HD-39) | (İbrahim) | (İbrahim) | |
+| SR-11 | Domain; Interview 01 answer 17, F5 | **no card of its own** · docs: HD-27, HD-30 (Backlog) | UC13 View tickets and history; class `User` | (İbrahim) | (İbrahim) | |
+| SR-12 | UIUC reporting; Customer review 1 answer 24, follow-up round 1, item 3, follow-up rounds 2 and 3 | HD-36, HD-37 (Backlog) · docs: HD-27, HD-30 (Backlog) | UC14; class: not in the diagram (dashboard read models) | (İbrahim) | (İbrahim) | |
+| SR-13 | Domain; Interview 01 answer 12, F3; Customer review 1 answer 5 | HD-10 (Backlog) · docs: HD-27, HD-30 (Backlog) | UC10 Reopen ticket; class `Ticket` | (İbrahim) | (İbrahim) | |
+| SR-14 | Follow-up 3 (F8); Customer review 1 answers 21, 23, follow-up round 1, item 2 | HD-33 (Backlog); requirement added in HD-20 · docs: HD-27, HD-30 (Backlog) | UC16 Add comment; class `Comment` | (İbrahim) | (İbrahim) | |
+| SR-15 | Customer review 1 answer 17, follow-up round 1, item 1 | HD-7 (In Progress), HD-8 (Backlog), HD-34 (Backlog) · docs: not in HD-27's Requirements line (SR-01 to SR-14) | not yet in the use case or class diagram; state: not yet (HD-38) | (İbrahim) | (İbrahim) | |
+
+## Non-functional requirements
+
+| ID | Source | Jira card(s) | Design | Test | CI evidence | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| NFR-01 | Course; threshold decided in the written team meeting on 2026-12-07 | **no card of its own** (HD-17 names it as a reason for the stack) · docs: HD-28 (Backlog) | `../architecture/technology-stack.md` (PostgreSQL, Docker Compose test environment) | (İbrahim) | (İbrahim) | |
+| NFR-02 | Course; Customer review 1 answer 19 | **no card of its own** · docs: HD-28 (Backlog) | not yet | (İbrahim) | (İbrahim) | |
+| NFR-03 | Domain; Customer review 1 answer 22 | HD-8 (Backlog), HD-33 (Backlog); named in HD-20 · docs: HD-28 (Backlog) | Use case design choice 1 (role checks through connected actors); not yet in the sequence diagrams (HD-39) | (İbrahim) | (İbrahim) | |
+| NFR-04 | Course | HD-40; HD-17 (decision); HD-44 (Backlog, defect in the seed test) · docs: HD-28 (Backlog) | `../architecture/technology-stack.md` (Docker Compose) | (İbrahim) | (İbrahim) | |
+
+## Gap list (for replenishment)
+
+Requirements with no implementation card:
+
+- **UR-02** (requester sees status and history of own tickets)
+- **SR-04** (priority override with reason in the history)
+- **SR-08** (120 h auto-close; HD-8 only names the SYSTEM actor)
+- **SR-11** (scoped read access)
+- **NFR-01** (performance timing test)
+- **NFR-02** (usability check; planned for week 4 with İbrahim, no card yet)
+
+Other gaps:
+
+- **SR-15** is not in HD-27's Requirements line (SR-01 to SR-14); the SRS functional section should include it.
+- **SR-15** and the SLA breach record (SR-07) are not in the use case or class diagram yet; `ChangeType` has no CATEGORY value although SR-09 stores category changes.
+- State diagram (HD-38) and sequence diagrams (HD-39) are not in `main` yet.
+- Requirements with no test: to be added after İbrahim fills the test and CI columns.
