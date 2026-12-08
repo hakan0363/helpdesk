@@ -11,8 +11,9 @@ import java.util.UUID;
 final class SlaTracker {
 	private final Map<UUID, Map<Instant, Breach>> breachesByTicket = new HashMap<>();
 
+	/** Call after the ticket has successfully entered IN_PROGRESS, using the transition time. */
 	ResponseDeadline recordFirstResponse(UUID ticketId, ResponseDeadline deadline, Clock responseClock) {
-		// Compile-only adapter for the Red test. The response does not record a breach yet.
+		evaluate(ticketId, deadline, responseClock);
 		return deadline.recordFirstResponse();
 	}
 
