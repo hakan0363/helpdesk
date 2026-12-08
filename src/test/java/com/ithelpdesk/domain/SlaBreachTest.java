@@ -40,6 +40,27 @@ class SlaBreachTest {
 		assertThat(tracker.getBreachesFor(ticketId)).as("Breach after a late first response").hasSize(1);
 	}
 
+	@Test
+	void keepsTheEarlierBreachAndRecordsOneForTheReopenedCycle() {
+		var ticketId = UUID.fromString("00000000-0000-0000-0000-000000000035");
+		var createdAt = Instant.parse("2026-12-08T10:00:00Z");
+		var reopenedAt = Instant.parse("2026-12-09T10:00:00Z");
+		var deadline = ResponseDeadline.start(createdAt, TicketPriority.P2);
+		var tracker = new SlaTracker();
+
+		var answered = tracker.recordFirstResponse(ticketId, deadline, clockAt("2026-12-08T16:30:00Z"));
+		var reopened = answered.restartOnReopen(reopenedAt);
+		tracker.evaluate(ticketId, reopened, clockAt("2026-12-09T16:00:00Z"));
+		assertThat(tracker.getBreachesFor(ticketId)).containsExactly(
+				new SlaTracker.Breach(createdAt, deadline.deadlineAt()));
+
+		tracker.evaluate(ticketId, reopened, clockAt("2026-12-09T16:00:01Z"));
+		tracker.recordFirstResponse(ticketId, reopened, clockAt("2026-12-09T16:30:00Z"));
+		assertThat(tracker.getBreachesFor(ticketId)).containsExactly(
+				new SlaTracker.Breach(createdAt, deadline.deadlineAt()),
+				new SlaTracker.Breach(reopenedAt, reopened.deadlineAt()));
+	}
+
 	private static Clock clockAt(String instant) {
 		return Clock.fixed(Instant.parse(instant), ZoneOffset.UTC);
 	}
