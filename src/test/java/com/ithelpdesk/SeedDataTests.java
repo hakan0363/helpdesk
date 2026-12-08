@@ -3,7 +3,6 @@ package com.ithelpdesk;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
-import java.util.Map;
 import java.util.UUID;
 
 import com.ithelpdesk.domain.Ticket;
@@ -38,16 +37,18 @@ class SeedDataTests {
 
 	@Test
 	void everySeedTicketFollowsTheDomainRules() {
-		for (Map<String, Object> row : jdbc.queryForList("select * from tickets")) {
-			Ticket rebuilt = Ticket.create(UUID.randomUUID(), (String) row.get("requester_id"),
-					(String) row.get("title"), (String) row.get("description"),
-					TicketCategory.valueOf((String) row.get("category")),
-					TicketImpact.valueOf((String) row.get("impact")),
-					TicketUrgency.valueOf((String) row.get("urgency")),
-					(String) row.get("location"), (String) row.get("phone"), Instant.now());
-			assertThat(row.get("status")).as("status of %s", row.get("title")).isEqualTo(rebuilt.status().name());
-			assertThat(row.get("priority")).as("priority of %s", row.get("title"))
-					.isEqualTo(rebuilt.priority().name());
+		// Read columns through the JDBC ResultSet instead of queryForList maps: the map keys are
+		// lower-cased with the default locale, so on a Turkish JVM "IMPACT" becomes a dotless "impact".
+		var rows = jdbc.query("select * from tickets", (rs, rowNum) -> new SeedRow(rs.getString("title"),
+				rs.getString("status"), rs.getString("priority"),
+				Ticket.create(UUID.randomUUID(), rs.getString("requester_id"), rs.getString("title"),
+						rs.getString("description"), TicketCategory.valueOf(rs.getString("category")),
+						TicketImpact.valueOf(rs.getString("impact")), TicketUrgency.valueOf(rs.getString("urgency")),
+						rs.getString("location"), rs.getString("phone"), Instant.now())));
+		assertThat(rows).hasSize(12);
+		for (SeedRow row : rows) {
+			assertThat(row.status()).as("status of %s", row.title()).isEqualTo(row.rebuilt().status().name());
+			assertThat(row.priority()).as("priority of %s", row.title()).isEqualTo(row.rebuilt().priority().name());
 		}
 	}
 
@@ -57,5 +58,8 @@ class SeedDataTests {
 				.containsExactlyInAnyOrder("NETWORK", "ACCOUNT", "HARDWARE", "SOFTWARE", "PRINTER", "OTHER");
 		assertThat(jdbc.queryForList("select distinct priority from tickets", String.class))
 				.containsExactlyInAnyOrder("P1", "P2", "P3", "P4");
+	}
+
+	private record SeedRow(String title, String status, String priority, Ticket rebuilt) {
 	}
 }
