@@ -35,6 +35,10 @@ public final class ResponseDeadline {
 		return !responded && clock.instant().isAfter(deadlineAt);
 	}
 
+	Instant cycleStartedAt() {
+		return cycleStartedAt;
+	}
+
 	public Instant deadlineAt() {
 		return deadlineAt;
 	}
