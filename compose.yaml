@@ -25,6 +25,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      # Also load the synthetic demo tickets from src/main/resources/db/seed.
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration,classpath:db/seed
     ports:
       - "${APP_PORT:-8080}:8080"
     healthcheck:
