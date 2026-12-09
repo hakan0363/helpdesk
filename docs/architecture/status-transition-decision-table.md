@@ -39,3 +39,4 @@ The state diagram (HD-38, Tufan Sengel) must show the same transitions.
 - Every combination that is not in the table above is rejected and the status stays unchanged (SR-05).
 - Every allowed transition is stored in the ticket history (SR-09).
 - HD-7 decides only whether a transition from one status to another is allowed. Who may do it is HD-8; limits and times are HD-6 and HD-10; the category change itself is HD-34.
+- A category change on an OPEN or REOPENED ticket does not change its status, so it is not a transition and HD-34 must not call this rule for it. Only ASSIGNED→OPEN and IN_PROGRESS→OPEN use `CATEGORY_CHANGE`.
