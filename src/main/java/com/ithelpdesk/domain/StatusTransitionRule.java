@@ -4,6 +4,15 @@ package com.ithelpdesk.domain;
 public final class StatusTransitionRule {
 
 	public boolean allows(TicketStatus from, TicketStatus to, TransitionReason reason) {
+		if (from == TicketStatus.IN_PROGRESS && to == TicketStatus.RESOLVED) {
+			return true;
+		}
+
+		if (to == TicketStatus.ASSIGNED
+				&& (from == TicketStatus.ASSIGNED || from == TicketStatus.IN_PROGRESS)) {
+			return true;
+		}
+
 		return false;
 	}
 }
