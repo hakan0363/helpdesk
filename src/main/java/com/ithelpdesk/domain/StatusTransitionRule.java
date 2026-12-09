@@ -13,6 +13,12 @@ public final class StatusTransitionRule {
 			return true;
 		}
 
+		if (to == TicketStatus.OPEN
+				&& (from == TicketStatus.ASSIGNED || from == TicketStatus.IN_PROGRESS)
+				&& reason == TransitionReason.CATEGORY_CHANGE) {
+			return true;
+		}
+
 		return false;
 	}
 }
