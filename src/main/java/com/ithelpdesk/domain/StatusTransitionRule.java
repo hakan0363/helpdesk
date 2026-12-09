@@ -1,40 +1,37 @@
 package com.ithelpdesk.domain;
 
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.Map;
+import java.util.Set;
+
 /** Decides whether a ticket may move from one status to another (SR-05, HD-7). */
 public final class StatusTransitionRule {
 
-	public boolean allows(TicketStatus from, TicketStatus to, TransitionReason reason) {
-		if (from == TicketStatus.IN_PROGRESS && to == TicketStatus.RESOLVED) {
-			return true;
-		}
+    /** Rows 1–9 of the decision table, grouped by source status. */
+    private static final Map<TicketStatus, Set<TicketStatus>> ALLOWED =
+            new EnumMap<>(TicketStatus.class);
 
-		if (to == TicketStatus.ASSIGNED
-				&& (from == TicketStatus.OPEN
-						|| from == TicketStatus.ASSIGNED
-						|| from == TicketStatus.IN_PROGRESS
-						|| from == TicketStatus.REOPENED)) {
-			return true;
-		}
+    static {
+        ALLOWED.put(TicketStatus.OPEN, EnumSet.of(TicketStatus.ASSIGNED));
+        ALLOWED.put(TicketStatus.ASSIGNED,
+                EnumSet.of(TicketStatus.ASSIGNED, TicketStatus.IN_PROGRESS));
+        ALLOWED.put(TicketStatus.IN_PROGRESS,
+                EnumSet.of(TicketStatus.ASSIGNED, TicketStatus.RESOLVED));
+        ALLOWED.put(TicketStatus.RESOLVED,
+                EnumSet.of(TicketStatus.CLOSED, TicketStatus.REOPENED));
+        ALLOWED.put(TicketStatus.CLOSED, EnumSet.of(TicketStatus.REOPENED));
+        ALLOWED.put(TicketStatus.REOPENED, EnumSet.of(TicketStatus.ASSIGNED));
+    }
 
-		if (to == TicketStatus.OPEN
-				&& (from == TicketStatus.ASSIGNED || from == TicketStatus.IN_PROGRESS)
-				&& reason == TransitionReason.CATEGORY_CHANGE) {
-			return true;
-		}
+    public boolean allows(TicketStatus from, TicketStatus to, TransitionReason reason) {
+        if (to == TicketStatus.OPEN
+                && (from == TicketStatus.ASSIGNED || from == TicketStatus.IN_PROGRESS)
+                && reason == TransitionReason.CATEGORY_CHANGE) {
+            return true;
+        }
 
-		if (from == TicketStatus.ASSIGNED && to == TicketStatus.IN_PROGRESS) {
-			return true;
-		}
-
-		if (from == TicketStatus.RESOLVED && to == TicketStatus.CLOSED) {
-			return true;
-		}
-
-		if (to == TicketStatus.REOPENED
-				&& (from == TicketStatus.RESOLVED || from == TicketStatus.CLOSED)) {
-			return true;
-		}
-
-		return false;
-	}
+        Set<TicketStatus> targets = ALLOWED.get(from);
+        return targets != null && targets.contains(to);
+    }
 }
