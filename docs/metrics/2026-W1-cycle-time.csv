@@ -1,0 +1,16 @@
+card,first_in_progress,done,cycle_time_hours,cycle_time_days,notes
+HD-4,2026-12-03T15:56,2026-12-04T17:23,25.45,1.06,skipped Ready
+HD-5,2026-12-05T00:21,2026-12-05T01:33,1.2,0.05,
+HD-11,2026-12-04T18:14,2026-12-04T18:40,0.43,0.02,moved Ready->Review before first In Progress; returned from Review (changes requested)
+HD-12,2026-12-03T21:42,2026-12-03T23:08,1.43,0.06,skipped Ready
+HD-13,2026-12-04T18:14,2026-12-04T19:17,1.05,0.04,returned from Review (changes requested)
+HD-14,2026-12-03T23:09,2026-12-03T23:26,0.28,0.01,skipped Ready
+HD-15,2026-12-04T18:02,2026-12-04T18:34,0.53,0.02,moved In Progress->Done without Review
+HD-16,2026-12-04T18:15,2026-12-04T21:36,3.35,0.14,moved back to Ready once; Backlog->Ready->In Progress in the same minute; returned from Review (changes requested)
+HD-17,2026-12-04T19:00,2026-12-04T19:26,0.43,0.02,
+HD-18,2026-12-05T15:26,2026-12-05T16:23,0.95,0.04,
+HD-20,2026-12-05T14:20,2026-12-05T15:41,1.35,0.06,
+HD-21,2026-12-05T01:36,2026-12-05T15:33,13.95,0.58,skipped Ready
+HD-22,2026-12-05T15:34,2026-12-05T15:58,0.4,0.02,Backlog->Ready->In Progress in the same minute
+HD-24,2026-12-05T13:44,2026-12-05T14:13,0.48,0.02,Backlog->Ready->In Progress in the same minute; returned from Review (changes requested)
+HD-31,2026-12-05T15:21,2026-12-05T16:25,1.07,0.04,moved back to Ready once

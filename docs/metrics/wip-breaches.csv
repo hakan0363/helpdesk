@@ -1,0 +1,3 @@
+date_time,column,cards,limit,reason,action
+2026-12-04T18:15,In Progress,5,4,HD-16 pulled while HD-11 had returned from Review to In Progress at 18:14,HD-16 moved back to Ready at 18:18 (comment on HD-16)
+2026-12-05T15:46,In Progress,5,4,HD-31 moved to In Progress again after being moved back to Ready by mistake; HD-22 had been pulled at 15:34 without Ready,Ended at 15:48 when HD-22 moved to Review. Not noticed at the time; found in the week 1 metrics export and raised at the next board walk
