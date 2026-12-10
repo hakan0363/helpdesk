@@ -1,6 +1,6 @@
 # Domain Class Diagram (HD-19, draft v0.1)
 
-Source: `docs/requirements/requirements-register-v0.2-proposed.md` (including SR-14 and Q12 from HD-20) and `ready-stories-v0.2-proposed.md` on `main`; use case diagram `use-case-diagram.puml` (HD-18).
+Source: `docs/requirements/requirements-register-v0.2-proposed.md` (including SR-14 and Q12 from HD-20) and `ready-stories-v0.2-proposed.md` on `main` @ `c073932` (since HD-32 these are `requirements-register.md` and `ready-stories.md`); use case diagram `use-case-diagram.puml` (HD-18).
 Files: `class-diagram.puml` (source), `class-diagram.svg` and `class-diagram.png` (rendered with PlantUML 1.2026.10, `smetana` layout, so no Graphviz is needed).
 
 Names follow the code on `main` (HD-5): "Priority" is `TicketPriority` and "Category" is `TicketCategory`.
