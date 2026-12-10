@@ -56,7 +56,7 @@
 | NFR-01 | Course; threshold decided in the written team meeting on 2026-12-07 | **no card of its own** (HD-17 names it as a reason for the stack) · docs: HD-28 (Backlog) | `../architecture/technology-stack.md` (PostgreSQL, Docker Compose test environment) | not yet | not yet | Not covered yet |
 | NFR-02 | Course; Customer review 1 answer 19 | **no card of its own** · docs: HD-28 (Backlog) | not yet | not yet | not yet | Not covered yet |
 | NFR-03 | Domain; Customer review 1 answer 22 | HD-8 (Backlog), HD-33 (Backlog); named in HD-20 · docs: HD-28 (Backlog) | Use case design choice 1 (role checks through connected actors); not yet in the sequence diagrams (HD-39) | not yet | not yet | Not covered yet |
-| NFR-04 | Course | HD-40; HD-17 (decision); HD-44 (Done; seed test defect fixed in [PR #26](https://github.com/hakan0363/helpdesk/pull/26)) · docs: HD-28 (Backlog) | `../architecture/technology-stack.md` (Docker Compose) | [`HealthEndpointTests`](../../src/test/java/com/ithelpdesk/HealthEndpointTests.java) · health endpoint reports UP. [Docker Compose smoke test](../../.github/workflows/ci.yml) · 60 s startup bound on a fresh CI runner | [PR #21](https://github.com/hakan0363/helpdesk/pull/21) · [CI #120](https://github.com/hakan0363/helpdesk/actions/runs/48044838928) | Covered |
+| NFR-04 | Course | HD-40; HD-17 (decision); HD-44 (Review; seed test fix merged in [PR #26](https://github.com/hakan0363/helpdesk/pull/26), defect record DEF-01 in [PR #28](https://github.com/hakan0363/helpdesk/pull/28)) · docs: HD-28 (Backlog) | `../architecture/technology-stack.md` (Docker Compose) | [`HealthEndpointTests`](../../src/test/java/com/ithelpdesk/HealthEndpointTests.java) · health endpoint reports UP. [Docker Compose smoke test](../../.github/workflows/ci.yml) · 60 s startup bound on a fresh CI runner | [PR #21](https://github.com/hakan0363/helpdesk/pull/21) · [CI #120](https://github.com/hakan0363/helpdesk/actions/runs/48044838928) | Covered |
 
 ## Gap list (for replenishment)
 
@@ -87,6 +87,6 @@ Partly covered, missing parts:
 
 - **UR-03:** the IT Manager's priority override and the assignment flow are not tested.
 - **SR-07:** the domain rule and breach records are tested; the Ticket/API wiring is open in HD-41.
-- **SR-10:** role checks, active-status counting and same-technician reassignment are not tested.
+- **SR-10:** role checks, active-status counting and same-technician reassignment are not tested; same-technician reassignment has no card yet; the history entry of a reassignment is SR-09 (HD-45).
 - **UR-04:** only the status rule is tested; the technician-only check is HD-8.
 - **SR-15:** only the status rule is tested; the category change itself (manager only, reason, location, qualification) is HD-34 and its history entry is HD-45.
