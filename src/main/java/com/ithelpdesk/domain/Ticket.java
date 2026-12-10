@@ -7,6 +7,8 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 		TicketCategory category, TicketImpact impact, TicketUrgency urgency, String location, String phone,
 		TicketStatus status, TicketPriority priority, Instant createdAt) {
 
+	private static final StatusTransitionRule RULE = new StatusTransitionRule();
+
 	public static Ticket create(UUID id, String requesterId, String title, String description,
 			TicketCategory category, TicketImpact impact, TicketUrgency urgency, String location, String phone,
 			Instant createdAt) {
@@ -23,9 +25,25 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 				TicketStatus.OPEN, TicketPriority.from(impact, urgency), createdAt);
 	}
 
-		/** Moves the ticket to another status if the decision table allows it (SR-05, SR-15, HD-7). */
+	/** Moves the ticket to another status if the decision table allows it (SR-05, SR-15, HD-7). */
 	public Ticket changeStatus(TicketStatus to, TransitionReason reason) {
-		return this;
+		if (!RULE.allows(status, to, reason)) {
+			throw new InvalidStatusTransitionException(status, to);
+		}
+
+		return new Ticket(
+				id,
+				requesterId,
+				title,
+				description,
+				category,
+				impact,
+				urgency,
+				location,
+				phone,
+				to,
+				priority,
+				createdAt);
 	}
 
 	private static void requireText(String field, String value) {
