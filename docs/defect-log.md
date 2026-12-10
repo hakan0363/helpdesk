@@ -30,4 +30,18 @@ Copy the table under a heading with the entry ID and a short title.
 
 ## Recorded entries
 
-No findings recorded yet.
+### DEF-01 SeedDataTests fails on a Turkish locale
+
+| Field | What to record |
+| --- | --- |
+| Defect or exercise ID | DEF-01 SeedDataTests fails on a Turkish locale |
+| Type | Observed defect |
+| Date, owner and status | Discovered on 2026-12-08. Log owner: İbrahim As. Fix owner: Ahmet Hakan Yıldırım. The team agreed to the exception at the 2026-12-09 board walk. **Fixed** on 2026-12-09 when PR #26 merged into `main`. |
+| Affected behavior and symptom | `mvnw.cmd -B verify` should pass in both JVM locales. On Windows with `tr-TR`, `SeedDataTests.everySeedTicketFollowsTheDomainRules` fails with `NullPointerException: Name is null` in `TicketImpact.valueOf`. The failure blocks local verification. |
+| Discovery method and reproduction | İsmail Esat Uluöz found the failure when running the full build locally. Mehmet Balcı reproduced it. On [baseline `1535a05`](https://github.com/hakan0363/helpdesk/commit/1535a05f9989fb5633f03a58d7ac889d33004483), set `JAVA_TOOL_OPTIONS` to `-Duser.language=tr -Duser.country=TR` and run `mvnw.cmd -B verify`. The same revision passes under `en-US`. |
+| Classification and severity | Configuration (locale-dependent test code). Medium because it breaks the local build on `tr-TR` and can block contributors from verifying their changes. The failure is in the seed-data test. |
+| Root cause | The case-insensitive map used by `JdbcTemplate.queryForList` normalizes column labels using the default locale. Under `tr-TR`, the label `IMPACT` normalizes to `ımpact`, while the lookup key `impact` retains its dotted `i`. The lookup returns `null`, which the test passes to `TicketImpact.valueOf`. Introduced by [HD-40 PR #21](https://github.com/hakan0363/helpdesk/pull/21). |
+| Corrective action | [Fix commit `695271f`](https://github.com/hakan0363/helpdesk/commit/695271fb211ccd8750d439f81efcb50d03ffe1ec) reads named columns through `ResultSet.getString(...)` in `SeedDataTests`, avoiding locale-sensitive map lookup. |
+| Regression evidence | Hakan's four Windows build results were reproduced locally on 2026-12-08. Baseline `1535a05`: `tr-TR` gave 52 tests, 0 failures and 1 error (`Name is null`), and `en-US` gave 52 passing tests. Fix `695271f`: all 52 tests passed under `tr-TR` and under `en-US`. İsmail Esat Uluöz independently reported that `SeedDataTests` passed on Turkish Windows with no `JAVA_TOOL_OPTIONS` override (3 tests, 0 errors). The final [PR CI #149](https://github.com/hakan0363/helpdesk/actions/runs/48378941333) and post-merge [main CI #150](https://github.com/hakan0363/helpdesk/actions/runs/48383609759) passed, including the Docker smoke check. |
+| Related links | [HD-44](https://ithelpdesk-proje.atlassian.net/browse/HD-44), [fix PR #26](https://github.com/hakan0363/helpdesk/pull/26), [HD-40](https://ithelpdesk-proje.atlassian.net/browse/HD-40), [HD-40 PR #21](https://github.com/hakan0363/helpdesk/pull/21). |
+| Prevention action or lesson | Use named `ResultSet` access for JDBC columns and `Locale.ROOT` when application code normalizes locale-neutral identifiers. The team will bring a separate `tr-TR` CI proposal to Monday replenishment. |
