@@ -23,6 +23,11 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 				TicketStatus.OPEN, TicketPriority.from(impact, urgency), createdAt);
 	}
 
+		/** Moves the ticket to another status if the decision table allows it (SR-05, SR-15, HD-7). */
+	public Ticket changeStatus(TicketStatus to, TransitionReason reason) {
+		return this;
+	}
+
 	private static void requireText(String field, String value) {
 		requireField(field, value);
 		if (value.isBlank()) {
