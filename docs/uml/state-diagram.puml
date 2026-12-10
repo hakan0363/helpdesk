@@ -29,15 +29,17 @@ RESOLVED -down-> CLOSED : (6) close\noriginal requester,\nor SYSTEM after 120 h 
 RESOLVED --> REOPENED : (7) reopen\noriginal requester (SR-13)
 CLOSED --> REOPENED : (8) reopen\noriginal requester\nwithin 240 h, max 2 (SR-13)
 REOPENED --> ASSIGNED : (9) assign\nIT manager (SR-10)
-ASSIGNED -[dashed]-> OPEN : (10) category change only\nIT manager (SR-15)
-IN_PROGRESS -[dashed]-> OPEN : (11) category change only\nIT manager (SR-15)
+ASSIGNED -[dashed]-> OPEN : (10) category change,\ntechnician not qualified\nIT manager (SR-15)
+IN_PROGRESS -[dashed]-> OPEN : (11) category change,\ntechnician not qualified\nIT manager (SR-15)
 
 note as Rules
   Exactly the 11 transitions of SR-05.
   Any other combination is rejected
   and the status stays unchanged.
   Dashed = only as the result of a
-  category change (SR-15).
+  category change, and only if the
+  assigned technician is not qualified
+  for the new category (SR-15).
   Who may do it: SR-06 (HD-8).
   Every allowed transition is stored
   in the ticket history (SR-09, HD-45).

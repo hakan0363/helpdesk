@@ -22,8 +22,8 @@ The numbers are the same as in the decision table. The diagram shows exactly the
 | 7 | RESOLVED | REOPENED | reopen | original requester | reopen limit (SR-13, HD-10) |
 | 8 | CLOSED | REOPENED | reopen | original requester | within 240 h, at most 2 reopens (SR-13, HD-10) |
 | 9 | REOPENED | ASSIGNED | assign | IT manager | SR-10 |
-| 10 | ASSIGNED | OPEN | category change only (dashed) | IT manager | assignment removed (SR-15, HD-34) |
-| 11 | IN_PROGRESS | OPEN | category change only (dashed) | IT manager | assignment removed (SR-15, HD-34) |
+| 10 | ASSIGNED | OPEN | category change only (dashed) | IT manager | only if the assigned technician is not qualified for the new category; the assignment is removed (SR-15, HD-34) |
+| 11 | IN_PROGRESS | OPEN | category change only (dashed) | IT manager | only if the assigned technician is not qualified for the new category; the assignment is removed (SR-15, HD-34) |
 
 The arrow from the start point to OPEN is ticket creation (SR-02), not a transition. CLOSED has no end arrow because a closed ticket can still be reopened (8).
 
@@ -32,7 +32,7 @@ The arrow from the start point to OPEN is ticket creation (SR-02), not a transit
 - **Who may do it** is checked by the permission rule (SR-06, HD-8); the actor on each arrow is the allowed role, not part of the transition rule.
 - **Limits and times** (capacity of 4, same technician, 2 reopens, 240 h, 120 h) belong to HD-6, HD-10 and SR-08; the arrows only name them.
 - **History**: every allowed transition is stored in the ticket history (SR-09, HD-45).
-- A category change on an OPEN or REOPENED ticket keeps the status, so it is not a transition.
+- A category change on an OPEN or REOPENED ticket keeps the status, so it is not a transition. The same holds on an ASSIGNED or IN_PROGRESS ticket when the assigned technician is qualified for the new category.
 
 ## Design choice
 
