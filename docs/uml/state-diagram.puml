@@ -1,0 +1,48 @@
+@startuml state-diagram
+!pragma layout smetana
+' HD-38 Ticket state diagram
+' Source: requirements-register.md v0.2 (SR-05, SR-06, SR-15) and
+'         docs/architecture/status-transition-decision-table.md (HD-7), main @ 192bacc
+' Status names follow com.ithelpdesk.domain.TicketStatus; numbers (1)-(11) follow the decision table.
+
+title IT Help Desk - Ticket State Diagram (draft v0.1, HD-38)
+
+hide empty description
+skinparam nodesep 80
+skinparam ranksep 90
+
+state OPEN
+state ASSIGNED
+state IN_PROGRESS
+state RESOLVED
+state CLOSED
+state REOPENED
+
+[*] --> OPEN : create ticket\nrequester (SR-02)
+
+OPEN -down-> ASSIGNED : (1) assign\nIT manager (SR-10)
+ASSIGNED --> ASSIGNED : (2) reassign\nIT manager\nnot the same technician
+ASSIGNED -down-> IN_PROGRESS : (3) start work\nassigned technician
+IN_PROGRESS --> ASSIGNED : (4) reassign\nIT manager
+IN_PROGRESS -down-> RESOLVED : (5) resolve\nassigned technician
+RESOLVED -down-> CLOSED : (6) close\noriginal requester,\nor SYSTEM after 120 h (SR-08)
+RESOLVED --> REOPENED : (7) reopen\noriginal requester (SR-13)
+CLOSED --> REOPENED : (8) reopen\noriginal requester\nwithin 240 h, max 2 (SR-13)
+REOPENED --> ASSIGNED : (9) assign\nIT manager (SR-10)
+ASSIGNED -[dashed]-> OPEN : (10) category change,\ntechnician not qualified\nIT manager (SR-15)
+IN_PROGRESS -[dashed]-> OPEN : (11) category change,\ntechnician not qualified\nIT manager (SR-15)
+
+note as Rules
+  Exactly the 11 transitions of SR-05.
+  Any other combination is rejected
+  and the status stays unchanged.
+  Dashed = only as the result of a
+  category change, and only if the
+  assigned technician is not qualified
+  for the new category (SR-15).
+  Who may do it: SR-06 (HD-8).
+  Every allowed transition is stored
+  in the ticket history (SR-09, HD-45).
+end note
+
+@enduml
