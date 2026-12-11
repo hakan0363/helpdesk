@@ -1,0 +1,4 @@
+date_time,column,cards,limit,reason,action
+2026-12-04T18:15,In Progress,5,4,HD-16 pulled while HD-11 had returned from Review to In Progress at 18:14,HD-16 moved back to Ready at 18:18 (comment on HD-16)
+2026-12-05T15:46,In Progress,5,4,HD-31 moved to In Progress again after being moved back to Ready by mistake; HD-22 had been pulled at 15:34 without Ready,Ended at 15:48 when HD-22 moved to Review. Not noticed at the time; found in the week 1 metrics export and raised at the next board walk
+2026-12-10T21:20,Review,3,2,HD-44 moved back from Done to Review for the DEF-01 documentation PR #28 while HD-42 (PR #25) and HD-38 (PR #29 since 21:18) were in Review,Ended at 21:34 when PR #25 was merged and HD-42 moved to Done. Raised by Mehmet Balcı and Tufan Sengel in messages to the Flow Lead; to be discussed at flow review 1
