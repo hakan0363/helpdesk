@@ -8,5 +8,7 @@ HD-25,2026-12-05T14:38,2026-12-07T15:56,49.3,2.05,2.65,started in week 1
 HD-26,2026-12-08T15:13,2026-12-08T15:52,0.65,0.03,0.43,
 HD-32,2026-12-08T11:44,2026-12-08T15:05,3.35,0.14,0.5,
 HD-35,2026-12-08T11:35,2026-12-08T14:53,3.3,0.14,2.53,returned from Review to In Progress once
+HD-38,2026-12-08T15:03,2026-12-11T11:40,68.62,2.86,14.37,Review->Backlog->Done in the same minute (2026-12-11 11:40; the Backlog move was a mistake)
 HD-40,2026-12-08T02:32,2026-12-08T13:59,11.45,0.48,10.45,
-HD-44,2026-12-09T21:01,2026-12-09T22:15,1.23,0.05,0.45,Backlog->In Progress without Ready (then In Progress->Ready->In Progress within a minute)
+HD-42,2026-12-08T15:59,2026-12-10T21:34,53.58,2.23,52.82,
+HD-44,2026-12-09T21:01,2026-12-10T22:26,25.42,1.06,1.55,Backlog->In Progress without Ready (exception approved; see the 2026-12-09 board walk record); moved back from Done to Review on 2026-12-10 21:20 for PR #28; Done again 22:26
