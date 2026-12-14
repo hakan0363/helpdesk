@@ -62,6 +62,17 @@ class TicketCreationTests {
 		assertThat(storedCreationTime).isEqualTo(CREATED_AT);
 	}
 
+	@Test
+	void exposesTheFirstResponseDeadlineForANewP2Ticket() throws Exception {
+		var request = validRequest();
+		request.put("impact", "Many users");
+		request.put("urgency", "Medium");
+
+		submit(request).andExpect(status().isCreated())
+				.andExpect(jsonPath("$.priority").value("P2"))
+				.andExpect(jsonPath("$.responseDeadlineAt").value("2026-12-04T16:00:00Z"));
+	}
+
 	@ParameterizedTest
 	@CsvSource({
 			"Many users, High, P1",
