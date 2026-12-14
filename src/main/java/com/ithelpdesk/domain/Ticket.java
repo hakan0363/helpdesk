@@ -49,7 +49,9 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 
 	/** Gives the ticket to a technician and moves it to ASSIGNED (SR-05, SR-10, HD-46). */
 	public Ticket assignTo(String technicianId) {
-		throw new UnsupportedOperationException("HD-46: not implemented yet");
+		Ticket assigned = changeStatus(TicketStatus.ASSIGNED, TransitionReason.STANDARD);
+		return new Ticket(id, requesterId, title, description, category, impact, urgency, location, phone,
+				assigned.status(), priority, createdAt, technicianId);
 	}
 
 	private static void requireText(String field, String value) {
