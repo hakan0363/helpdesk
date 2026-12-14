@@ -31,27 +31,19 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 			throw new InvalidStatusTransitionException(status, to);
 		}
 
-		return new Ticket(
-				id,
-				requesterId,
-				title,
-				description,
-				category,
-				impact,
-				urgency,
-				location,
-				phone,
-				to,
-				priority,
-				createdAt,
-				assigneeId);
+		return with(to, assigneeId);
 	}
 
 	/** Gives the ticket to a technician and moves it to ASSIGNED (SR-05, SR-10, HD-46). */
 	public Ticket assignTo(String technicianId) {
-		Ticket assigned = changeStatus(TicketStatus.ASSIGNED, TransitionReason.STANDARD);
+		return changeStatus(TicketStatus.ASSIGNED, TransitionReason.STANDARD)
+				.with(TicketStatus.ASSIGNED, technicianId);
+	}
+
+	/** Copy with a new status and assignee; the one place that lists every field of an existing ticket. */
+	private Ticket with(TicketStatus newStatus, String newAssigneeId) {
 		return new Ticket(id, requesterId, title, description, category, impact, urgency, location, phone,
-				assigned.status(), priority, createdAt, technicianId);
+				newStatus, priority, createdAt, newAssigneeId);
 	}
 
 	private static void requireText(String field, String value) {
