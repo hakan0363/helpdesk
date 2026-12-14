@@ -5,7 +5,7 @@ import java.util.UUID;
 
 public record Ticket(UUID id, String requesterId, String title, String description,
 		TicketCategory category, TicketImpact impact, TicketUrgency urgency, String location, String phone,
-		TicketStatus status, TicketPriority priority, Instant createdAt) {
+		TicketStatus status, TicketPriority priority, Instant createdAt, String assigneeId) {
 
 	private static final StatusTransitionRule RULE = new StatusTransitionRule();
 
@@ -22,7 +22,7 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 			requireText("location", location);
 		}
 		return new Ticket(id, requesterId, title, description, category, impact, urgency, location, phone,
-				TicketStatus.OPEN, TicketPriority.from(impact, urgency), createdAt);
+				TicketStatus.OPEN, TicketPriority.from(impact, urgency), createdAt, null);
 	}
 
 	/** Moves the ticket to another status if the decision table allows it (SR-05, SR-15, HD-7). */
@@ -43,7 +43,13 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 				phone,
 				to,
 				priority,
-				createdAt);
+				createdAt,
+				assigneeId);
+	}
+
+	/** Gives the ticket to a technician and moves it to ASSIGNED (SR-05, SR-10, HD-46). */
+	public Ticket assignTo(String technicianId) {
+		throw new UnsupportedOperationException("HD-46: not implemented yet");
 	}
 
 	private static void requireText(String field, String value) {
