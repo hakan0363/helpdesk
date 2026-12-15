@@ -14,6 +14,7 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 		Objects.requireNonNull(responseDeadline);
 	}
 
+	/** Initializes the first cycle. Use the constructor that accepts the deadline when restoring an existing cycle. */
 	public Ticket(UUID id, String requesterId, String title, String description,
 			TicketCategory category, TicketImpact impact, TicketUrgency urgency, String location, String phone,
 			TicketStatus status, TicketPriority priority, Instant createdAt) {
