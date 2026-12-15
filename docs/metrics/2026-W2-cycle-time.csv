@@ -1,0 +1,14 @@
+card,first_in_progress,done,cycle_time_hours,cycle_time_days,review_hours,notes
+HD-6,2026-12-07T15:35,2026-12-08T11:10,19.58,0.82,18.22,returned from Review to In Progress once
+HD-7,2026-12-07T14:59,2026-12-10T17:17,74.3,3.1,1.13,
+HD-9,2026-12-03T22:30,2026-12-05T16:54,42.4,1.77,0.28,started in week 1
+HD-19,2026-12-05T16:23,2026-12-05T16:46,0.38,0.02,0.17,started in week 1
+HD-23,2026-12-05T16:59,2026-12-05T17:10,0.18,0.01,0.1,Backlog->Ready->In Progress in the same minute; entered Ready on 2026-12-05 (Saturday) outside a replenishment
+HD-25,2026-12-05T14:38,2026-12-07T15:56,49.3,2.05,2.65,started in week 1
+HD-26,2026-12-08T15:13,2026-12-08T15:52,0.65,0.03,0.43,
+HD-32,2026-12-08T11:44,2026-12-08T15:05,3.35,0.14,0.5,
+HD-35,2026-12-08T11:35,2026-12-08T14:53,3.3,0.14,2.53,returned from Review to In Progress once
+HD-38,2026-12-08T15:03,2026-12-11T11:40,68.62,2.86,14.37,Review->Backlog->Done in the same minute (2026-12-11 11:40; the Backlog move was a mistake)
+HD-40,2026-12-08T02:32,2026-12-08T13:59,11.45,0.48,10.45,
+HD-42,2026-12-08T15:59,2026-12-10T21:34,53.58,2.23,52.82,
+HD-44,2026-12-09T21:01,2026-12-10T22:26,25.42,1.06,1.55,Backlog->In Progress without Ready (exception approved; see the 2026-12-09 board walk record); moved back from Done to Review on 2026-12-10 21:20 for PR #28; Done again 22:26
