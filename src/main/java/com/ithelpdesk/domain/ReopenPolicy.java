@@ -16,13 +16,27 @@ public final class ReopenPolicy {
 
 	public ReopenResult reopen(Ticket ticket, ReopenHistory history, Clock clock) {
 		Ticket reopened = ticket.changeStatus(TicketStatus.REOPENED, TransitionReason.STANDARD);
-		if (history.reopenCount() >= MAX_REOPENS) {
+		if (limitReached(history)) {
 			throw new ReopenRejectedException(ReopenRejection.LIMIT_REACHED);
 		}
-		if (ticket.status() == TicketStatus.CLOSED
-				&& clock.instant().isAfter(history.closedAt().plus(CLOSED_REOPEN_WINDOW))) {
+		if (closedWindowExpired(ticket, history, clock)) {
 			throw new ReopenRejectedException(ReopenRejection.WINDOW_EXPIRED);
 		}
-		return new ReopenResult(reopened, new ReopenHistory(history.reopenCount() + 1, null, null));
+		return new ReopenResult(reopened, afterReopen(history));
+	}
+
+	private static boolean limitReached(ReopenHistory history) {
+		return history.reopenCount() >= MAX_REOPENS;
+	}
+
+	/** Exactly 240 hours after closure is still inside the window; one second later is not. */
+	private static boolean closedWindowExpired(Ticket ticket, ReopenHistory history, Clock clock) {
+		return ticket.status() == TicketStatus.CLOSED
+				&& clock.instant().isAfter(history.closedAt().plus(CLOSED_REOPEN_WINDOW));
+	}
+
+	/** One more reopen; the ticket is no longer closed and has no assignee. */
+	private static ReopenHistory afterReopen(ReopenHistory history) {
+		return new ReopenHistory(history.reopenCount() + 1, null, null);
 	}
 }
