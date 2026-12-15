@@ -96,7 +96,8 @@ Send JSON to `POST /api/tickets` with `Content-Type: application/json`.
 }
 ```
 
-The API returns `201 Created` with the ticket ID, status `OPEN`, priority `P3` and creation time.
+The API returns `201 Created` with the ticket ID, status `OPEN`, priority `P3`, creation time and
+`responseDeadlineAt` (24 calendar hours after creation for this P3 example).
 Hardware and Printer requests require `location`. Invalid requests return `400 Bad Request` with
 the field and message in `errors`. Supply a synthetic `requesterId` for local testing.
 
