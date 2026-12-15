@@ -1,13 +1,26 @@
 package com.ithelpdesk.domain;
 
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
 
 public record Ticket(UUID id, String requesterId, String title, String description,
 		TicketCategory category, TicketImpact impact, TicketUrgency urgency, String location, String phone,
-		TicketStatus status, TicketPriority priority, Instant createdAt) {
+		TicketStatus status, TicketPriority priority, Instant createdAt, ResponseDeadline responseDeadline) {
 
 	private static final StatusTransitionRule RULE = new StatusTransitionRule();
+
+	public Ticket {
+		Objects.requireNonNull(responseDeadline);
+	}
+
+	/** Initializes the first cycle. Use the constructor that accepts the deadline when restoring an existing cycle. */
+	public Ticket(UUID id, String requesterId, String title, String description,
+			TicketCategory category, TicketImpact impact, TicketUrgency urgency, String location, String phone,
+			TicketStatus status, TicketPriority priority, Instant createdAt) {
+		this(id, requesterId, title, description, category, impact, urgency, location, phone, status, priority,
+				createdAt, ResponseDeadline.start(createdAt, priority));
+	}
 
 	public static Ticket create(UUID id, String requesterId, String title, String description,
 			TicketCategory category, TicketImpact impact, TicketUrgency urgency, String location, String phone,
@@ -43,7 +56,13 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 				phone,
 				to,
 				priority,
-				createdAt);
+				createdAt,
+				responseDeadline);
+	}
+
+	public Ticket withResponseDeadline(ResponseDeadline deadline) {
+		return new Ticket(id, requesterId, title, description, category, impact, urgency, location, phone, status,
+				priority, createdAt, deadline);
 	}
 
 	private static void requireText(String field, String value) {
