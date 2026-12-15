@@ -14,6 +14,9 @@ public final class AssignmentPolicy {
 	}
 
 	public AssignmentDecision decide(Ticket ticket, Technician candidate, int candidateActiveTickets) {
+		if (candidate.id().equals(ticket.assigneeId())) {
+			return AssignmentDecision.reject(AssignmentRejection.SAME_TECHNICIAN);
+		}
 		if (!candidate.isQualifiedFor(ticket.category())) {
 			return AssignmentDecision.reject(AssignmentRejection.NOT_QUALIFIED);
 		}

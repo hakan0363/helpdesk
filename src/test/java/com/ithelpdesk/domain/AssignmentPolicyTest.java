@@ -13,6 +13,8 @@ import org.junit.jupiter.api.Test;
 /**
  * HD-6 (SR-10): a ticket may be assigned only to a technician qualified for its category
  * who holds fewer than the configured number of active tickets.
+ * HD-46 (SR-10, D-20 / F7): a reassignment to the technician who already holds the ticket
+ * is rejected with its own reason and changes nothing.
  */
 class AssignmentPolicyTest {
 	private static final int MAX_ACTIVE_TICKETS = 4;
@@ -97,6 +99,63 @@ class AssignmentPolicyTest {
 	void refusesARejectedDecisionWithoutAReason() {
 		assertThatThrownBy(() -> new AssignmentDecision(false, null))
 				.isInstanceOf(IllegalArgumentException.class);
+	}
+
+	@Test
+	void rejectsReassigningAnAssignedTicketToTheTechnicianWhoHoldsIt() {
+		Ticket ticket = ticketHeldBy("tech-1", TicketStatus.ASSIGNED);
+		Technician sameTechnician = new Technician("tech-1", Set.of(TicketCategory.NETWORK));
+
+		AssignmentDecision decision = policy.decide(ticket, sameTechnician, 2);
+
+		assertThat(decision.accepted()).isFalse();
+		assertThat(decision.rejection()).isEqualTo(AssignmentRejection.SAME_TECHNICIAN);
+		assertThat(ticket.status()).isEqualTo(TicketStatus.ASSIGNED);
+		assertThat(ticket.assigneeId()).isEqualTo("tech-1");
+	}
+
+	@Test
+	void rejectsReassigningAnInProgressTicketToTheTechnicianWhoHoldsIt() {
+		Ticket ticket = ticketHeldBy("tech-1", TicketStatus.IN_PROGRESS);
+		Technician sameTechnician = new Technician("tech-1", Set.of(TicketCategory.NETWORK));
+
+		AssignmentDecision decision = policy.decide(ticket, sameTechnician, 2);
+
+		assertThat(decision.accepted()).isFalse();
+		assertThat(decision.rejection()).isEqualTo(AssignmentRejection.SAME_TECHNICIAN);
+		assertThat(ticket.status()).isEqualTo(TicketStatus.IN_PROGRESS);
+	}
+
+	@Test
+	void reportsTheSameTechnicianReasonInsteadOfCapacityWhenTheHolderHasFourActiveTickets() {
+		Ticket ticket = ticketHeldBy("tech-1", TicketStatus.ASSIGNED);
+		Technician sameTechnician = new Technician("tech-1", Set.of(TicketCategory.NETWORK));
+
+		AssignmentDecision decision = policy.decide(ticket, sameTechnician, MAX_ACTIVE_TICKETS);
+
+		assertThat(decision.accepted()).isFalse();
+		assertThat(decision.rejection()).isEqualTo(AssignmentRejection.SAME_TECHNICIAN);
+	}
+
+	@Test
+	void reassignsAnAssignedTicketToAnotherQualifiedTechnicianWithThreeActiveTickets() {
+		Ticket ticket = ticketHeldBy("tech-1", TicketStatus.ASSIGNED);
+		Technician otherTechnician = new Technician("tech-2", Set.of(TicketCategory.NETWORK));
+
+		AssignmentDecision decision = policy.decide(ticket, otherTechnician, 3);
+		Ticket reassigned = ticket.assignTo(otherTechnician.id());
+
+		assertThat(decision.accepted()).isTrue();
+		assertThat(reassigned.assigneeId()).isEqualTo("tech-2");
+		assertThat(reassigned.status()).isEqualTo(TicketStatus.ASSIGNED);
+	}
+
+	private static final Instant CREATED_AT = Instant.parse("2026-12-07T10:00:00Z");
+
+	private static Ticket ticketHeldBy(String technicianId, TicketStatus status) {
+		return new Ticket(UUID.randomUUID(), "requester-1", "Cannot connect", "The connection drops every minute.",
+				TicketCategory.NETWORK, TicketImpact.SINGLE_USER, TicketUrgency.HIGH, "Room B-104", null,
+				status, TicketPriority.P3, CREATED_AT, ResponseDeadline.start(CREATED_AT, TicketPriority.P3), technicianId);
 	}
 
 	private static Ticket openTicket(TicketCategory category) {

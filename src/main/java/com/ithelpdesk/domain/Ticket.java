@@ -6,7 +6,8 @@ import java.util.UUID;
 
 public record Ticket(UUID id, String requesterId, String title, String description,
 		TicketCategory category, TicketImpact impact, TicketUrgency urgency, String location, String phone,
-		TicketStatus status, TicketPriority priority, Instant createdAt, ResponseDeadline responseDeadline) {
+		TicketStatus status, TicketPriority priority, Instant createdAt, ResponseDeadline responseDeadline,
+		String assigneeId) {
 
 	private static final StatusTransitionRule RULE = new StatusTransitionRule();
 
@@ -20,6 +21,14 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 			TicketStatus status, TicketPriority priority, Instant createdAt) {
 		this(id, requesterId, title, description, category, impact, urgency, location, phone, status, priority,
 				createdAt, ResponseDeadline.start(createdAt, priority));
+	}
+
+	/** Restores a ticket with its response cycle and no assignee (the assignee is not stored yet). */
+	public Ticket(UUID id, String requesterId, String title, String description,
+			TicketCategory category, TicketImpact impact, TicketUrgency urgency, String location, String phone,
+			TicketStatus status, TicketPriority priority, Instant createdAt, ResponseDeadline responseDeadline) {
+		this(id, requesterId, title, description, category, impact, urgency, location, phone, status, priority,
+				createdAt, responseDeadline, null);
 	}
 
 	public static Ticket create(UUID id, String requesterId, String title, String description,
@@ -44,25 +53,25 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 			throw new InvalidStatusTransitionException(status, to);
 		}
 
-		return new Ticket(
-				id,
-				requesterId,
-				title,
-				description,
-				category,
-				impact,
-				urgency,
-				location,
-				phone,
-				to,
-				priority,
-				createdAt,
-				responseDeadline);
+		return with(to, assigneeId);
+	}
+
+	/** Gives the ticket to a technician and moves it to ASSIGNED (SR-05, SR-10, HD-46). */
+	public Ticket assignTo(String technicianId) {
+		requireText("technicianId", technicianId);
+		return changeStatus(TicketStatus.ASSIGNED, TransitionReason.STANDARD)
+				.with(TicketStatus.ASSIGNED, technicianId);
 	}
 
 	public Ticket withResponseDeadline(ResponseDeadline deadline) {
 		return new Ticket(id, requesterId, title, description, category, impact, urgency, location, phone, status,
-				priority, createdAt, deadline);
+				priority, createdAt, deadline, assigneeId);
+	}
+
+	/** Copy with a new status and assignee; the one place that lists every field of an existing ticket. */
+	private Ticket with(TicketStatus newStatus, String newAssigneeId) {
+		return new Ticket(id, requesterId, title, description, category, impact, urgency, location, phone,
+				newStatus, priority, createdAt, responseDeadline, newAssigneeId);
 	}
 
 	private static void requireText(String field, String value) {
