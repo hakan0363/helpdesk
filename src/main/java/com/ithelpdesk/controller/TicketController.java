@@ -35,7 +35,8 @@ public class TicketController {
 				parseChoice("impact", request.impact(), TicketImpact.class),
 				parseChoice("urgency", request.urgency(), TicketUrgency.class),
 				request.location(), request.phone());
-		return new TicketCreated(ticket.id(), ticket.status(), ticket.priority(), ticket.createdAt());
+		return new TicketCreated(ticket.id(), ticket.status(), ticket.priority(), ticket.createdAt(),
+				ticket.responseDeadline().deadlineAt());
 	}
 
 	@ExceptionHandler(TicketValidationException.class)
@@ -59,7 +60,8 @@ public class TicketController {
 			String impact, String urgency, String location, String phone) {
 	}
 
-	record TicketCreated(UUID id, TicketStatus status, TicketPriority priority, Instant createdAt) {
+	record TicketCreated(UUID id, TicketStatus status, TicketPriority priority, Instant createdAt,
+			Instant responseDeadlineAt) {
 	}
 
 	record FieldErrors(Map<String, String> errors) {

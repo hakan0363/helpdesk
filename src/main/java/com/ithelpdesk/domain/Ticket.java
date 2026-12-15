@@ -1,13 +1,35 @@
 package com.ithelpdesk.domain;
 
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
 
 public record Ticket(UUID id, String requesterId, String title, String description,
 		TicketCategory category, TicketImpact impact, TicketUrgency urgency, String location, String phone,
-		TicketStatus status, TicketPriority priority, Instant createdAt, String assigneeId) {
+		TicketStatus status, TicketPriority priority, Instant createdAt, ResponseDeadline responseDeadline,
+		String assigneeId) {
 
 	private static final StatusTransitionRule RULE = new StatusTransitionRule();
+
+	public Ticket {
+		Objects.requireNonNull(responseDeadline);
+	}
+
+	/** Initializes the first cycle. Use the constructor that accepts the deadline when restoring an existing cycle. */
+	public Ticket(UUID id, String requesterId, String title, String description,
+			TicketCategory category, TicketImpact impact, TicketUrgency urgency, String location, String phone,
+			TicketStatus status, TicketPriority priority, Instant createdAt) {
+		this(id, requesterId, title, description, category, impact, urgency, location, phone, status, priority,
+				createdAt, ResponseDeadline.start(createdAt, priority));
+	}
+
+	/** Restores a ticket with its response cycle and no assignee (the assignee is not stored yet). */
+	public Ticket(UUID id, String requesterId, String title, String description,
+			TicketCategory category, TicketImpact impact, TicketUrgency urgency, String location, String phone,
+			TicketStatus status, TicketPriority priority, Instant createdAt, ResponseDeadline responseDeadline) {
+		this(id, requesterId, title, description, category, impact, urgency, location, phone, status, priority,
+				createdAt, responseDeadline, null);
+	}
 
 	public static Ticket create(UUID id, String requesterId, String title, String description,
 			TicketCategory category, TicketImpact impact, TicketUrgency urgency, String location, String phone,
@@ -22,7 +44,7 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 			requireText("location", location);
 		}
 		return new Ticket(id, requesterId, title, description, category, impact, urgency, location, phone,
-				TicketStatus.OPEN, TicketPriority.from(impact, urgency), createdAt, null);
+				TicketStatus.OPEN, TicketPriority.from(impact, urgency), createdAt);
 	}
 
 	/** Moves the ticket to another status if the decision table allows it (SR-05, SR-15, HD-7). */
@@ -40,10 +62,15 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 				.with(TicketStatus.ASSIGNED, technicianId);
 	}
 
+	public Ticket withResponseDeadline(ResponseDeadline deadline) {
+		return new Ticket(id, requesterId, title, description, category, impact, urgency, location, phone, status,
+				priority, createdAt, deadline, assigneeId);
+	}
+
 	/** Copy with a new status and assignee; the one place that lists every field of an existing ticket. */
 	private Ticket with(TicketStatus newStatus, String newAssigneeId) {
 		return new Ticket(id, requesterId, title, description, category, impact, urgency, location, phone,
-				newStatus, priority, createdAt, newAssigneeId);
+				newStatus, priority, createdAt, responseDeadline, newAssigneeId);
 	}
 
 	private static void requireText(String field, String value) {

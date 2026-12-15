@@ -3,6 +3,7 @@ package com.ithelpdesk.repository;
 import java.time.Instant;
 import java.util.UUID;
 
+import com.ithelpdesk.domain.ResponseDeadline;
 import com.ithelpdesk.domain.Ticket;
 import com.ithelpdesk.domain.TicketCategory;
 import com.ithelpdesk.domain.TicketImpact;
@@ -60,6 +61,10 @@ class TicketEntity {
 	@Column(nullable = false)
 	private Instant createdAt;
 
+	private Instant responseCycleStartedAt;
+	private Instant responseDeadlineAt;
+	private Boolean responseRecorded;
+
 	protected TicketEntity() {
 	}
 
@@ -73,8 +78,25 @@ class TicketEntity {
 		urgency = ticket.urgency();
 		location = ticket.location();
 		phone = ticket.phone();
-		status = ticket.status();
 		priority = ticket.priority();
 		createdAt = ticket.createdAt();
+		updateLifecycle(ticket);
+	}
+
+	Ticket toDomain() {
+		// Rows created before V3, including demo seeds, have their initial cycle at creation.
+		var deadline = responseCycleStartedAt == null
+				? ResponseDeadline.start(createdAt, priority)
+				: ResponseDeadline.restore(responseCycleStartedAt, priority, responseDeadlineAt, responseRecorded);
+		return new Ticket(id, requesterId, title, description, category, impact, urgency, location, phone,
+				status, priority, createdAt, deadline);
+	}
+
+	void updateLifecycle(Ticket ticket) {
+		var deadline = ticket.responseDeadline();
+		status = ticket.status();
+		responseCycleStartedAt = deadline.cycleStartedAt();
+		responseDeadlineAt = deadline.deadlineAt();
+		responseRecorded = deadline.responded();
 	}
 }

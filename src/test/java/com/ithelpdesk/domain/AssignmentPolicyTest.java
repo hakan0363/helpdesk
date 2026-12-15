@@ -150,10 +150,12 @@ class AssignmentPolicyTest {
 		assertThat(reassigned.status()).isEqualTo(TicketStatus.ASSIGNED);
 	}
 
+	private static final Instant CREATED_AT = Instant.parse("2026-12-07T10:00:00Z");
+
 	private static Ticket ticketHeldBy(String technicianId, TicketStatus status) {
 		return new Ticket(UUID.randomUUID(), "requester-1", "Cannot connect", "The connection drops every minute.",
 				TicketCategory.NETWORK, TicketImpact.SINGLE_USER, TicketUrgency.HIGH, "Room B-104", null,
-				status, TicketPriority.P3, Instant.parse("2026-12-07T10:00:00Z"), technicianId);
+				status, TicketPriority.P3, CREATED_AT, ResponseDeadline.start(CREATED_AT, TicketPriority.P3), technicianId);
 	}
 
 	private static Ticket openTicket(TicketCategory category) {

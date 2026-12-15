@@ -31,12 +31,21 @@ public final class ResponseDeadline {
 		return new ResponseDeadline(cycleStartedAt, priority, deadlineAt, false);
 	}
 
+	public static ResponseDeadline restore(Instant cycleStartedAt, TicketPriority priority, Instant deadlineAt,
+			boolean responded) {
+		return new ResponseDeadline(cycleStartedAt, priority, deadlineAt, responded);
+	}
+
 	public boolean isOverdue(Clock clock) {
 		return !responded && clock.instant().isAfter(deadlineAt);
 	}
 
-	Instant cycleStartedAt() {
+	public Instant cycleStartedAt() {
 		return cycleStartedAt;
+	}
+
+	public boolean responded() {
+		return responded;
 	}
 
 	public Instant deadlineAt() {
@@ -58,5 +67,19 @@ public final class ResponseDeadline {
 	/** Start a fresh cycle after a successful reopen. */
 	public ResponseDeadline restartOnReopen(Instant reopenedAt) {
 		return start(reopenedAt, priority);
+	}
+
+	@Override
+	public boolean equals(Object other) {
+		return other instanceof ResponseDeadline deadline
+				&& cycleStartedAt.equals(deadline.cycleStartedAt)
+				&& priority == deadline.priority
+				&& deadlineAt.equals(deadline.deadlineAt)
+				&& responded == deadline.responded;
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(cycleStartedAt, priority, deadlineAt, responded);
 	}
 }
