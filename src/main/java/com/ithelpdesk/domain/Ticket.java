@@ -58,6 +58,7 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 
 	/** Gives the ticket to a technician and moves it to ASSIGNED (SR-05, SR-10, HD-46). */
 	public Ticket assignTo(String technicianId) {
+		requireText("technicianId", technicianId);
 		return changeStatus(TicketStatus.ASSIGNED, TransitionReason.STANDARD)
 				.with(TicketStatus.ASSIGNED, technicianId);
 	}
