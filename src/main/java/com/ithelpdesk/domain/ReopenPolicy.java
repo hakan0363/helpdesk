@@ -15,7 +15,7 @@ public final class ReopenPolicy {
 	static final Duration CLOSED_REOPEN_WINDOW = Duration.ofHours(240);
 
 	public ReopenResult reopen(Ticket ticket, ReopenHistory history, Clock clock) {
-		Ticket reopened = ticket.changeStatus(TicketStatus.REOPENED, TransitionReason.STANDARD);
+		Ticket reopened = ticket.changeStatus(TicketStatus.REOPENED, TransitionReason.STANDARD).unassigned();
 		if (limitReached(history)) {
 			throw new ReopenRejectedException(ReopenRejection.LIMIT_REACHED);
 		}
