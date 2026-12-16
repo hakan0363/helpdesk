@@ -35,8 +35,8 @@ public final class ReopenPolicy {
 				&& clock.instant().isAfter(history.closedAt().plus(CLOSED_REOPEN_WINDOW));
 	}
 
-	/** One more reopen; the ticket is no longer closed and has no assignee. */
+	/** One more reopen; the ticket is no longer closed. */
 	private static ReopenHistory afterReopen(ReopenHistory history) {
-		return new ReopenHistory(history.reopenCount() + 1, null, null);
+		return new ReopenHistory(history.reopenCount() + 1, null);
 	}
 }
