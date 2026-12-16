@@ -27,6 +27,7 @@ rectangle "IT Help Desk System" {
   ' --- 2. Classification and priority ---
   usecase "Derive priority from\nimpact and urgency\n(SR-03)" as UC02
   usecase "Override priority\nwith reason\n(SR-04)" as UC03
+  usecase "Change ticket category\nwith reason\n(SR-15)" as UC17
 
   ' --- 3. Assignment ---
   usecase "Assign ticket\n(UR-03, SR-10)" as UC04
@@ -67,6 +68,7 @@ Technician --> UC16
 Manager --> UC03
 Manager --> UC04
 Manager --> UC05
+Manager --> UC17
 Manager --> UC13
 Manager --> UC14
 Manager --> UC16
@@ -86,6 +88,8 @@ UC08 ..> UC12 : <<include>>
 UC09 ..> UC12 : <<include>>
 UC10 ..> UC12 : <<include>>
 UC11 ..> UC12 : <<include>>
+UC17 ..> UC06 : <<include>>
+UC17 ..> UC12 : <<include>>
 
 note as NoteVisibility
   <b>View tickets and history</b>
@@ -93,6 +97,19 @@ note as NoteVisibility
   Requester: own tickets only
   Technician: currently assigned only
   IT Manager: all tickets
+end note
+
+note as NoteCategory
+  <b>Change ticket category</b>
+  SR-15: only OPEN, ASSIGNED, IN_PROGRESS
+  or REOPENED tickets; a reason is required
+  and stored in the history (SR-09).
+  Hardware and Printer need a location,
+  otherwise the change is rejected.
+  If the assigned technician is not qualified
+  for the new category (UC06), the assignment
+  is removed and the ticket returns to OPEN.
+  The response deadline is not restarted.
 end note
 
 note as NoteComment

@@ -9,7 +9,7 @@ Files: `use-case-diagram.puml` (source), `use-case-diagram.svg` and `use-case-di
 |---|---|---|
 | Requester | Submits, follows, closes and reopens own tickets | Stakeholders, UR-01/02/05 |
 | Technician | Starts and resolves assigned tickets | Stakeholders, UR-04, SR-06 |
-| IT Manager | Assigns/reassigns, overrides priority, dashboard | Stakeholders, UR-03/06, SR-04/10 |
+| IT Manager | Assigns/reassigns, overrides priority, changes category, dashboard | Stakeholders, UR-03/06, SR-04/10/15 |
 | SYSTEM (time-based) | Auto-close after 120 h; overdue marking | SR-08 (actor named in SR-06), SR-07 |
 | *Department Head* | **Not in the diagram:** does not use the system (stakeholder table) | Stakeholders |
 
@@ -33,14 +33,18 @@ Files: `use-case-diagram.puml` (source), `use-case-diagram.svg` and `use-case-di
 | UC14 | View service dashboard | IT Manager | UR-06, SR-12 | 5 | backlog candidate |
 | UC15 | Mark overdue tickets | SYSTEM | SR-07 | 5 | HD-9 |
 | UC16 | Add comment (add and view) | Requester, Technician (currently assigned, pending Q12), IT Manager | SR-14 | (MVP, follow-up 3) | HD-20 |
+| UC17 | Change ticket category with reason (includes UC06 and UC12) | IT Manager | SR-15, SR-09, SR-05 | 2 Classification/priority | HD-34 |
 
-Every UR (01–06) and every functional SR (01–14) appears at least once. SR-14 enters the register via HD-20 (PR #11), which is merged before this diagram.
+Every UR (01–06) and every functional SR (01–15) appears at least once (SR-15 since HD-47). SR-14 enters the register via HD-20 (PR #11), which is merged before this diagram.
 
 ## Design choices
 1. **Role checks are not separate use cases.** "Who may do it" (SR-06, HD-8, NFR-03) is shown by which actor is connected; rejected attempts belong in sequence diagram 2 (week 2).
 2. **UC12 as a shared include** so that transition validation (İsmail, SR-05) and history (SR-09) are visible once instead of on every arrow.
 3. **SYSTEM marks overdue (UC15).** SR-07 does not name an actor; we model it as time-based system behaviour. Alternative: no actor, only visible through the dashboard.
 4. **One "View tickets and history" use case** for all actors with a visibility note (SR-11) instead of three near-identical use cases.
+
+## Change log
+- 2026-12-16 (HD-47): added UC17 "Change ticket category with reason" (SR-15) for the IT Manager. It includes UC06 (eligibility of the assigned technician for the new category) and UC12 (the ticket returns to OPEN through the SR-05 transitions ASSIGNED→OPEN or IN_PROGRESS→OPEN, and the change is recorded, SR-09). The note lists the limits of SR-15: only OPEN, ASSIGNED, IN_PROGRESS or REOPENED tickets; reason required; Hardware and Printer need a location; the response deadline is not restarted. Source: `docs/requirements/requirements-register.md` on `main` @ `76079b2`.
 
 ## Not in the diagram (on purpose)
 - Escalation: enters as CR-01 in week 3 → diagram update then (A10).
