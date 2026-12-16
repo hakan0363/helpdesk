@@ -2,12 +2,12 @@
 
 | | |
 | --- | --- |
-| Card | HD-26 (part 1); HD-27 and HD-28 follow |
+| Card | HD-26 (part 1), HD-27 (section 5); HD-28 follows |
 | Owner | Mehmet Balcı (Service Request Manager) |
-| Version | 0.1 |
+| Version | 0.2 |
 | Status | Draft |
-| Basis | Requirements baseline v0.2 (`requirements-register.md`, approved in HD-32, CR-00) |
-| Date | 2026-12-08 |
+| Basis | Requirements baseline v0.2 ([`requirements-register.md`](requirements-register.md), approved in HD-32, CR-00) |
+| Date | 2026-12-16 |
 
 The structure follows the requirements document structure of Sommerville, *Software Engineering*, chapter 4. Requirement IDs and values come from `requirements-register.md`; if this document and the register differ, the register is correct and this document must be fixed.
 
@@ -54,11 +54,11 @@ The full stakeholder table (goals, conflicts, decision authority, contact) is in
 
 ### 1.5 References
 
-- `client-and-stakeholders.md` (v0.2)
-- `requirements-register.md` (v0.2), `ready-stories.md`, `change-log.md`
-- `../uml/use-case-diagram.md`, `../uml/class-diagram.md`
-- `../architecture/technology-stack.md`
-- `../meetings/2026-12-07-customer-review-1.md`
+- [Client and stakeholders](client-and-stakeholders.md) (v0.2)
+- [Requirements register](requirements-register.md) (v0.2), [ready stories](ready-stories.md), [change log](change-log.md)
+- [Use case diagram](../uml/use-case-diagram.md), [class diagram](../uml/class-diagram.md), [state diagram](../uml/state-diagram.md)
+- [Technology stack](../architecture/technology-stack.md), [status transition decision table](../architecture/status-transition-decision-table.md)
+- [Customer review 1](../meetings/2026-12-07-customer-review-1.md)
 
 ## 2. Glossary
 
@@ -103,13 +103,234 @@ Copied from `requirements-register.md` v0.2. All are Approved, v0.2.
 
 To be completed. Current references:
 
-- Technology stack and reasons: `../architecture/technology-stack.md` (HD-17)
-- Use case diagram: `../uml/use-case-diagram.md` (HD-18)
-- Domain class diagram: `../uml/class-diagram.md` (HD-19)
+- Technology stack and reasons: [technology-stack.md](../architecture/technology-stack.md) (HD-17)
+- Use case diagram: [use-case-diagram.md](../uml/use-case-diagram.md) (HD-18)
+- Domain class diagram: [class-diagram.md](../uml/class-diagram.md) (HD-19)
 
 ## 5. Functional system requirements
 
-To be written in HD-27 (SR-01 to SR-15).
+### 5.1 How to read this section
+
+This section lists the system requirements SR-01 to SR-15 of [requirements register v0.2](requirements-register.md) (approved in HD-32, CR-00). Statement, priority, dependencies, verification method and source are copied from the register without change; if this section and the register differ, the register is correct and this section must be fixed.
+
+**Cards** and **Tests** show the state of `main` on 2026-12-16. A card that is not Done shows its status. The full trace with design and CI evidence is in the [traceability matrix](traceability-matrix.md).
+
+### 5.2 SR-01 Create a ticket with the required fields
+
+| | |
+| --- | --- |
+| Statement | The system shall create a ticket only when title, description, category, impact and urgency are provided, and also location when the category is Hardware or Printer. Phone is optional. Invalid input shall produce a field-level error and create no record. |
+| Priority | Must |
+| Depends on | UR-01 |
+| Verification | Unit + API test |
+| Source | UIUC required fields; Interview 01 (answer 3, F2) |
+| Cards | HD-5 |
+| Tests | [`TicketCreationTests`](../../src/test/java/com/ithelpdesk/TicketCreationTests.java): required fields, optional phone, Hardware/Printer location, field-level errors with no insert. [`TicketTest`](../../src/test/java/com/ithelpdesk/domain/TicketTest.java): blank description |
+
+### 5.3 SR-02 Ticket ID, status and creation data
+
+| | |
+| --- | --- |
+| Statement | On creation the system shall assign a unique ticket ID, set status OPEN and record the requester and creation time. |
+| Priority | Must |
+| Depends on | SR-01 |
+| Verification | Unit test |
+| Source | UIUC |
+| Cards | HD-5 |
+| Tests | [`TicketCreationTests`](../../src/test/java/com/ithelpdesk/TicketCreationTests.java): `createsOpenP3TicketAndStoresRequesterAndTime` |
+
+### 5.4 SR-03 Derive the priority
+
+| | |
+| --- | --- |
+| Statement | The system shall derive priority P1–P4 from impact and urgency using the priority decision table below. |
+| Priority | Must |
+| Depends on | SR-01 |
+| Verification | Decision-table test (all 9 cells) |
+| Source | Duke, Alaska; Interview 01 (F6) |
+| Cards | HD-5 |
+| Tests | [`TicketCreationTests`](../../src/test/java/com/ithelpdesk/TicketCreationTests.java): `derivesPriorityFromTheDecisionTable` (all 9 combinations) |
+
+Priority decision table:
+
+| Impact \ Urgency | High | Medium | Low |
+| --- | --- | --- | --- |
+| Many users (department, lab) | P1 | P2 | P3 |
+| Group (several users) | P2 | P3 | P3 |
+| Single user | P3 | P4 | P4 |
+
+All 9 cells confirmed by the role-player (Interview 01, F6).
+
+### 5.5 SR-04 Override the priority
+
+| | |
+| --- | --- |
+| Statement | Only the IT manager shall override a derived priority, and the override shall require a non-empty reason stored in the ticket history. |
+| Priority | Should |
+| Depends on | SR-03, SR-09 |
+| Verification | Unit test |
+| Source | Duke; Interview 01 (answer 7) |
+| Cards | HD-50 (Backlog) |
+| Tests | not yet |
+
+### 5.6 SR-05 Allowed status transitions
+
+| | |
+| --- | --- |
+| Statement | The system shall allow only these transitions: OPEN→ASSIGNED, ASSIGNED→ASSIGNED (reassignment), ASSIGNED→IN_PROGRESS, IN_PROGRESS→ASSIGNED (reassignment), IN_PROGRESS→RESOLVED, RESOLVED→CLOSED, RESOLVED→REOPENED, CLOSED→REOPENED, REOPENED→ASSIGNED, ASSIGNED→OPEN and IN_PROGRESS→OPEN. ASSIGNED→OPEN and IN_PROGRESS→OPEN are allowed only as the result of a category change under SR-15. Any other transition shall be rejected and the status shall stay unchanged. |
+| Priority | Must |
+| Depends on | SR-02, SR-15 |
+| Verification | Unit test per transition |
+| Source | Domain; Interview 01 (F1); Customer review 1 (follow-up round 1, item 1) |
+| Cards | HD-7, HD-34 (Backlog) |
+| Tests | [`StatusTransitionRuleTest`](../../src/test/java/com/ithelpdesk/domain/StatusTransitionRuleTest.java): all 36 status pairs, the two returns to OPEN only with a category change. [`TicketStatusChangeTest`](../../src/test/java/com/ithelpdesk/domain/TicketStatusChangeTest.java): a rejected change throws and the status stays unchanged |
+
+Allowed transitions (11; every other combination is rejected and the status stays unchanged):
+
+| # | From | To | Condition | Who may do it (SR-06) |
+| --- | --- | --- | --- | --- |
+| 1 | OPEN | ASSIGNED | – | IT manager |
+| 2 | ASSIGNED | ASSIGNED | Reassignment | IT manager |
+| 3 | ASSIGNED | IN_PROGRESS | – | Assigned technician |
+| 4 | IN_PROGRESS | ASSIGNED | Reassignment | IT manager |
+| 5 | IN_PROGRESS | RESOLVED | – | Assigned technician |
+| 6 | RESOLVED | CLOSED | – | Original requester; SYSTEM auto-close (SR-08) |
+| 7 | RESOLVED | REOPENED | – | Original requester |
+| 8 | CLOSED | REOPENED | – | Original requester |
+| 9 | REOPENED | ASSIGNED | – | IT manager |
+| 10 | ASSIGNED | OPEN | Only as the result of a category change (SR-15) | IT manager |
+| 11 | IN_PROGRESS | OPEN | Only as the result of a category change (SR-15) | IT manager |
+
+The full 6 × 6 matrix is in the [status transition decision table](../architecture/status-transition-decision-table.md); the [state diagram](../uml/state-diagram.md) shows the same transitions.
+
+### 5.7 SR-06 Who may change the status
+
+| | |
+| --- | --- |
+| Statement | Only the assigned technician shall move a ticket to IN_PROGRESS or RESOLVED. Only the original requester shall manually close a RESOLVED ticket or reopen a RESOLVED or CLOSED ticket. Only the IT manager shall assign or reassign tickets, and only the IT manager shall move a ticket back to OPEN, through a category change under SR-15. SYSTEM may auto-close under SR-08. Unauthorized attempts shall leave state unchanged. |
+| Priority | Must |
+| Depends on | SR-05, SR-10, SR-15 |
+| Verification | Unit test + NFR-03 |
+| Source | Domain; Interview 01 (answers 8, 11, F1); Customer review 1 (follow-up round 1, item 1) |
+| Cards | HD-8 (Review, PR #35) |
+| Tests | not yet in `main` (`StatusChangePermissionTest` in PR #35) |
+
+### 5.8 SR-07 Response deadline, overdue and SLA breach records
+
+| | |
+| --- | --- |
+| Statement | The system shall set the response deadline from creation time, or from the latest reopen time, by priority: P1 1 h, P2 6 h, P3 24 h, P4 72 h (calendar hours). If the ticket has not entered IN_PROGRESS in the current response cycle and the current time is strictly after the deadline, it shall be marked overdue. When the priority is overridden before the first response of the cycle, the deadline shall be recalculated with the new priority's target from the same start time; after a response, an override shall not restart the deadline. A category change shall not restart the deadline. When a ticket enters IN_PROGRESS it shall no longer be overdue. If the deadline of a response cycle was missed, the system shall store one SLA breach record for that cycle (at most one per cycle); a reopen starts a new cycle that can get its own breach record, and earlier breach records shall be kept. |
+| Priority | Must |
+| Depends on | SR-02, SR-03, SR-04 |
+| Verification | Unit test with controlled clock (boundary ±1 s) |
+| Source | Alaska; Interview 01 (answer 14, F4); Customer review 1 (answers 3, 13, 24, follow-up round 1, item 3) |
+| Cards | HD-9, HD-35, HD-41, HD-37 (Backlog) |
+| Tests | [`ResponseDeadlineTest`](../../src/test/java/com/ithelpdesk/domain/ResponseDeadlineTest.java): priority targets, overdue boundary, priority override and reopen. [`SlaBreachTest`](../../src/test/java/com/ithelpdesk/domain/SlaBreachTest.java) and [`SlaBreachPersistenceTests`](../../src/test/java/com/ithelpdesk/SlaBreachPersistenceTests.java): one breach record per cycle, kept after reopen. [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): deadline and breach through the ticket lifecycle. [`TicketCreationTests`](../../src/test/java/com/ithelpdesk/TicketCreationTests.java): `exposesTheFirstResponseDeadlineForANewP2Ticket` |
+
+### 5.9 SR-08 Automatic close after 120 hours
+
+| | |
+| --- | --- |
+| Statement | A RESOLVED ticket with no requester action for 120 hours, counted from the time it entered RESOLVED, shall be closed automatically when 120 hours have passed, with SYSTEM recorded as actor. |
+| Priority | Could |
+| Depends on | SR-05 |
+| Verification | Unit test with controlled clock (119:59:59, 120:00:00) |
+| Source | Duke (10-day practice); Interview 01 (answer 13, F3); Customer review 1 (answer 20) |
+| Cards | HD-51 (Backlog) |
+| Tests | not yet |
+
+### 5.10 SR-09 Ticket history
+
+| | |
+| --- | --- |
+| Statement | Every status, priority, category and assignment change shall be stored in the ticket history with old value, new value, actor and timestamp, and with the reason for a priority override or category change. |
+| Priority | Must |
+| Depends on | SR-05 |
+| Verification | Integration test |
+| Source | UIUC; Customer review 1 (answer 17) |
+| Cards | HD-45 (Ready), HD-34 (Backlog) |
+| Tests | not yet |
+
+### 5.11 SR-10 Assignment and reassignment
+
+| | |
+| --- | --- |
+| Statement | Only the IT manager shall assign or reassign tickets, and only to a technician qualified for the ticket's category who holds fewer than four active tickets (ASSIGNED or IN_PROGRESS). Unassigned REOPENED tickets do not count. A technician may be qualified for more than one category. Technicians shall not assign tickets to themselves (role check, see SR-06 and HD-8). A reassignment to the technician who already holds the ticket shall be rejected with no change to status, assignee or assignment history; it is not counted as a capacity breach. |
+| Priority | Must |
+| Depends on | SR-01, SR-05 |
+| Verification | Unit test (3, 4 active) |
+| Source | Duke, Domain; Interview 01 (answers 8–10, F1, F7) |
+| Cards | HD-6, HD-46, HD-8 (Review, PR #35) |
+| Tests | [`AssignmentPolicyTest`](../../src/test/java/com/ithelpdesk/domain/AssignmentPolicyTest.java): category qualification, 3 and 4 active tickets, configured limit, reassignment to the same technician. [`TicketTest`](../../src/test/java/com/ithelpdesk/domain/TicketTest.java): assignment without a technician ID is rejected. The IT manager role check is HD-8 |
+
+### 5.12 SR-11 Who sees which tickets
+
+| | |
+| --- | --- |
+| Statement | Requesters shall see only their own tickets; technicians shall see only tickets currently assigned to them; the IT manager shall see all tickets. A reopened, unassigned ticket shall be visible only to its requester and the IT manager. |
+| Priority | Must |
+| Depends on | UR-02 |
+| Verification | API test |
+| Source | Domain; Interview 01 (answer 17, F5) |
+| Cards | HD-49 (Backlog) |
+| Tests | not yet |
+
+### 5.13 SR-12 Dashboard
+
+| | |
+| --- | --- |
+| Statement | The dashboard shall show counts by status, tickets that are overdue now, active tickets per technician and waiting tickets with the longest waiting time first. A waiting ticket is any OPEN, ASSIGNED or REOPENED ticket, also one that was IN_PROGRESS before and returned through reassignment or a category change; its waiting time counts from creation, or from the latest reopen, and is not reset by an assignment, a priority change or a category change. This does not change the SLA rules of SR-07. As a separate SLA breach indicator it shall show the total number of SLA breach records and the list of tickets that have at least one breach record. |
+| Priority | Should |
+| Depends on | SR-07, SR-10 |
+| Verification | Acceptance test |
+| Source | UIUC reporting; Customer review 1 (answer 24, follow-up round 1, item 3; follow-up rounds 2 and 3) |
+| Cards | HD-36, HD-37 (Backlog) |
+| Tests | not yet |
+
+### 5.14 SR-13 Reopen a ticket
+
+| | |
+| --- | --- |
+| Statement | Only the original requester shall reopen a RESOLVED or CLOSED ticket, at most twice in total (reopens from RESOLVED and from CLOSED share the same limit); a CLOSED ticket may be reopened until 240 hours after closing, inclusive. On a successful reopen the system shall clear the assignee and increment the reopen count; otherwise the state shall stay unchanged. |
+| Priority | Must |
+| Depends on | SR-05, SR-06 |
+| Verification | Unit test with controlled clock (240:00:00, 240:00:01) |
+| Source | Domain; Interview 01 (answer 12, F3); Customer review 1 (answer 5) |
+| Cards | HD-10, HD-55 (Ready) |
+| Tests | [`ReopenPolicyTest`](../../src/test/java/com/ithelpdesk/domain/ReopenPolicyTest.java): limit of 2 shared by RESOLVED and CLOSED, 240 h boundary, assignee cleared. Keeping the assignee only on the ticket is HD-55 |
+
+### 5.15 SR-14 Comments
+
+| | |
+| --- | --- |
+| Statement | The requester, the currently assigned technician and the IT manager shall be able to add a comment to a ticket, and only these users shall see its comments; technicians who were assigned earlier shall not. Each comment shall store its author and creation time. A comment that is empty or contains only whitespace, or that is longer than 1000 characters, shall be rejected with an error message and not stored (1000 accepted, 1001 rejected). Adding a comment to a CLOSED ticket shall be rejected; after a reopen, comments are allowed again. Adding a comment shall not change the ticket's status or SLA deadline. Editing, deleting, private notes and attachments are out of MVP scope. |
+| Priority | Must |
+| Depends on | SR-05, SR-06, SR-07, SR-11, SR-13 |
+| Verification | Unit + API test |
+| Source | Follow-up 3 (F8, 2026-12-04); Customer review 1 (answers 21, 23, follow-up round 1, item 2) |
+| Cards | HD-33 (Backlog) |
+| Tests | not yet |
+
+### 5.16 SR-15 Change the category
+
+| | |
+| --- | --- |
+| Statement | Only the IT manager shall change the category of an OPEN, ASSIGNED, IN_PROGRESS or REOPENED ticket, and the change shall require a reason stored in the ticket history (SR-09). The category of a RESOLVED or CLOSED ticket shall not be changed. If the new category is Hardware or Printer and the ticket has no location, the change shall be rejected and the ticket shall stay unchanged. If the assigned technician is not qualified for the new category, the system shall remove the assignment and set the ticket to OPEN (SR-05). A category change shall not restart the response deadline (SR-07). |
+| Priority | Should |
+| Depends on | SR-01, SR-05, SR-06, SR-09, SR-10 |
+| Verification | Unit test |
+| Source | Customer review 1 (answer 17, follow-up round 1, item 1) |
+| Cards | HD-7, HD-8 (Review, PR #35), HD-34 (Backlog), HD-45 (Ready), HD-47 (In Progress) |
+| Tests | [`StatusTransitionRuleTest`](../../src/test/java/com/ithelpdesk/domain/StatusTransitionRuleTest.java) and [`TicketStatusChangeTest`](../../src/test/java/com/ithelpdesk/domain/TicketStatusChangeTest.java): ASSIGNED and IN_PROGRESS return to OPEN only with `CATEGORY_CHANGE`. IT manager only, reason, location and qualification checks are HD-34 |
+
+### 5.17 Open questions
+
+Questions Q1 to Q17 of the register are answered; their answers are part of the statements above. These points are still open and are not decided here:
+
+| # | Question | Affects | Next step |
+| --- | --- | --- | --- |
+| OQ-1 | SR-08 closes a RESOLVED ticket after 120 hours with "no requester action". Which requester actions count (for example a comment, or only close and reopen) is not defined in the register. | SR-08, HD-51 | Ask the role-player before HD-51 is implemented |
+| OQ-2 | Escalation (the instructor's change challenge) is not in baseline v0.2 on purpose. Its rules are not defined yet. | New requirement, CR-01 | Ask the role-player; enter it through CR-01 in the change log |
 
 ## 6. Non-functional requirements and constraints
 
@@ -119,9 +340,9 @@ To be written in HD-28 (NFR-01 to NFR-04, ODR-01).
 
 To be completed. Current models:
 
-- Use case diagram: `../uml/use-case-diagram.md`
-- Domain class diagram: `../uml/class-diagram.md`
-- State diagram: not yet in the repository (HD-38)
+- Use case diagram: [use-case-diagram.md](../uml/use-case-diagram.md)
+- Domain class diagram: [class-diagram.md](../uml/class-diagram.md)
+- State diagram: [state-diagram.md](../uml/state-diagram.md) (HD-38)
 - Sequence diagrams: not yet in the repository (HD-39)
 
 ## 8. System evolution
@@ -134,4 +355,4 @@ To be completed.
 
 ## 10. Index and traceability
 
-The traceability matrix will be in `traceability-matrix.md` (HD-42).
+[Traceability matrix](traceability-matrix.md) (v1, HD-42; v2 follows in HD-48). Section 5 lists the current cards and tests of each SR.
