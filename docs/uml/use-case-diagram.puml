@@ -28,6 +28,7 @@ rectangle "IT Help Desk System" {
   usecase "Derive priority from\nimpact and urgency\n(SR-03)" as UC02
   usecase "Override priority\nwith reason\n(SR-04)" as UC03
   usecase "Change ticket category\nwith reason\n(SR-15)" as UC17
+  usecase "Check assignee is qualified\nfor the new category\n(SR-15)" as UC18
 
   ' --- 3. Assignment ---
   usecase "Assign ticket\n(UR-03, SR-10)" as UC04
@@ -88,8 +89,8 @@ UC08 ..> UC12 : <<include>>
 UC09 ..> UC12 : <<include>>
 UC10 ..> UC12 : <<include>>
 UC11 ..> UC12 : <<include>>
-UC17 ..> UC06 : <<include>>
-UC17 ..> UC12 : <<include>>
+UC17 ..> UC18 : <<include>>
+UC12 ..> UC17 : <<extend>>\n[assignee not qualified]
 
 note as NoteVisibility
   <b>View tickets and history</b>
@@ -106,9 +107,13 @@ note as NoteCategory
   and stored in the history (SR-09).
   Hardware and Printer need a location,
   otherwise the change is rejected.
-  If the assigned technician is not qualified
-  for the new category (UC06), the assignment
-  is removed and the ticket returns to OPEN.
+  Only qualification for the new category is
+  checked (UC18), not capacity. If the assignee
+  is not qualified, the assignment is removed
+  and the ticket returns to OPEN (UC12 extends).
+  Every successful change is stored in the
+  history with its reason, also when the
+  status does not change.
   The response deadline is not restarted.
 end note
 

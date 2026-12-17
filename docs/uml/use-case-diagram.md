@@ -33,7 +33,8 @@ Files: `use-case-diagram.puml` (source), `use-case-diagram.svg` and `use-case-di
 | UC14 | View service dashboard | IT Manager | UR-06, SR-12 | 5 | backlog candidate |
 | UC15 | Mark overdue tickets | SYSTEM | SR-07 | 5 | HD-9 |
 | UC16 | Add comment (add and view) | Requester, Technician (currently assigned, pending Q12), IT Manager | SR-14 | (MVP, follow-up 3) | HD-20 |
-| UC17 | Change ticket category with reason (includes UC06 and UC12) | IT Manager | SR-15, SR-09, SR-05 | 2 Classification/priority | HD-34 |
+| UC17 | Change ticket category with reason (includes UC18; extended by UC12) | IT Manager | SR-15, SR-09, SR-05 | 2 Classification/priority | HD-34 |
+| UC18 | Check assignee is qualified for the new category (include) | — | SR-15, SR-10 (category part only) | 2 | HD-34 |
 
 Every UR (01–06) and every functional SR (01–15) appears at least once (SR-15 since HD-47). SR-14 enters the register via HD-20 (PR #11), which is merged before this diagram.
 
@@ -45,6 +46,7 @@ Every UR (01–06) and every functional SR (01–15) appears at least once (SR-1
 
 ## Change log
 - 2026-12-16 (HD-47): added UC17 "Change ticket category with reason" (SR-15) for the IT Manager. It includes UC06 (eligibility of the assigned technician for the new category) and UC12 (the ticket returns to OPEN through the SR-05 transitions ASSIGNED→OPEN or IN_PROGRESS→OPEN, and the change is recorded, SR-09). The note lists the limits of SR-15: only OPEN, ASSIGNED, IN_PROGRESS or REOPENED tickets; reason required; Hardware and Printer need a location; the response deadline is not restarted. Source: `docs/requirements/requirements-register.md` on `main` @ `76079b2`.
+- 2026-12-16 (HD-47, review of PR #34): UC17 no longer includes UC06, because UC06 also checks capacity and SR-15 checks only whether the current assignee is qualified for the new category. The new include UC18 "Check assignee is qualified for the new category" does only that check. This replaces "includes UC06" in the HD-47 acceptance criteria. UC12 now **extends** UC17 with the condition "assignee not qualified": the status change to OPEN happens only then. The note says that every successful category change is stored in the history with its reason (SR-09), also when the status does not change.
 
 ## Not in the diagram (on purpose)
 - Escalation: enters as CR-01 in week 3 → diagram update then (A10).
