@@ -105,16 +105,18 @@ package "com.ithelpdesk.domain" {
     - changedAt : Instant
   }
   note right of StatusHistory
-    SR-09: every status, priority and
-    assignment change.
-    SR-04: reason required for a
-    priority override.
+    SR-09: every status, priority,
+    category and assignment change.
+    Reason required for a priority
+    override (SR-04) and a category
+    change (SR-15).
     changedBy empty = SYSTEM (SR-08).
   end note
 
   enum ChangeType {
     STATUS
     PRIORITY
+    CATEGORY
     ASSIGNMENT
   }
 
