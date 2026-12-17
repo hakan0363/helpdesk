@@ -7,7 +7,7 @@
 | Version | 0.2 |
 | Status | Draft |
 | Basis | Requirements baseline v0.2 ([`requirements-register.md`](requirements-register.md), approved in HD-32, CR-00) |
-| Date | 2026-12-16 |
+| Date | 2026-12-17 |
 
 The structure follows the requirements document structure of Sommerville, *Software Engineering*, chapter 4. Requirement IDs and values come from `requirements-register.md`; if this document and the register differ, the register is correct and this document must be fixed.
 
@@ -113,7 +113,7 @@ To be completed. Current references:
 
 This section lists the system requirements SR-01 to SR-15 of [requirements register v0.2](requirements-register.md) (approved in HD-32, CR-00). Statement, priority, dependencies, verification method and source are copied from the register without change; if this section and the register differ, the register is correct and this section must be fixed.
 
-**Cards** and **Tests** show the state of `main` on 2026-12-16. A card that is not Done shows its status. The full trace with design and CI evidence is in the [traceability matrix](traceability-matrix.md).
+**Cards** and **Tests** show the state of `main` on 2026-12-17. A card that is not Done shows its status. The full trace with design and CI evidence is in the [traceability matrix](traceability-matrix.md).
 
 ### 5.2 SR-01 Create a ticket with the required fields
 
@@ -212,8 +212,8 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-05, SR-10, SR-15 |
 | Verification | Unit test + NFR-03 |
 | Source | Domain; Interview 01 (answers 8, 11, F1); Customer review 1 (follow-up round 1, item 1) |
-| Cards | HD-8 (Review, PR #35) |
-| Tests | not yet in `main` (`StatusChangePermissionTest` in PR #35) |
+| Cards | HD-8 |
+| Tests | [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java): who may move a ticket to each target status (assigned technician, original requester, IT manager), back to OPEN only with `CATEGORY_CHANGE`. Calling the rule from the status endpoint and the HTTP 403 response (NFR-03) are not yet in `main` |
 
 ### 5.8 SR-07 Response deadline, overdue and SLA breach records
 
@@ -260,8 +260,8 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-01, SR-05 |
 | Verification | Unit test (3, 4 active) |
 | Source | Duke, Domain; Interview 01 (answers 8–10, F1, F7) |
-| Cards | HD-6, HD-46, HD-8 (Review, PR #35) |
-| Tests | [`AssignmentPolicyTest`](../../src/test/java/com/ithelpdesk/domain/AssignmentPolicyTest.java): category qualification, 3 and 4 active tickets, configured limit, reassignment to the same technician. [`TicketTest`](../../src/test/java/com/ithelpdesk/domain/TicketTest.java): assignment without a technician ID is rejected. The IT manager role check is HD-8 |
+| Cards | HD-6, HD-46, HD-8 |
+| Tests | [`AssignmentPolicyTest`](../../src/test/java/com/ithelpdesk/domain/AssignmentPolicyTest.java): category qualification, 3 and 4 active tickets, configured limit, reassignment to the same technician. [`TicketTest`](../../src/test/java/com/ithelpdesk/domain/TicketTest.java): assignment without a technician ID is rejected. Only the IT manager assigns and reassigns: [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java) |
 
 ### 5.12 SR-11 Who sees which tickets
 
@@ -296,7 +296,7 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-05, SR-06 |
 | Verification | Unit test with controlled clock (240:00:00, 240:00:01) |
 | Source | Domain; Interview 01 (answer 12, F3); Customer review 1 (answer 5) |
-| Cards | HD-10, HD-55 (Ready) |
+| Cards | HD-10, HD-55 (Review, PR #36) |
 | Tests | [`ReopenPolicyTest`](../../src/test/java/com/ithelpdesk/domain/ReopenPolicyTest.java): limit of 2 shared by RESOLVED and CLOSED, 240 h boundary, assignee cleared. Keeping the assignee only on the ticket is HD-55 |
 
 ### 5.15 SR-14 Comments
@@ -320,8 +320,8 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-01, SR-05, SR-06, SR-09, SR-10 |
 | Verification | Unit test |
 | Source | Customer review 1 (answer 17, follow-up round 1, item 1) |
-| Cards | HD-7, HD-8 (Review, PR #35), HD-34 (Backlog), HD-45 (Ready), HD-47 (In Progress) |
-| Tests | [`StatusTransitionRuleTest`](../../src/test/java/com/ithelpdesk/domain/StatusTransitionRuleTest.java) and [`TicketStatusChangeTest`](../../src/test/java/com/ithelpdesk/domain/TicketStatusChangeTest.java): ASSIGNED and IN_PROGRESS return to OPEN only with `CATEGORY_CHANGE`. IT manager only, reason, location and qualification checks are HD-34 |
+| Cards | HD-7, HD-8, HD-34 (Backlog), HD-45 (Ready), HD-47 |
+| Tests | [`StatusTransitionRuleTest`](../../src/test/java/com/ithelpdesk/domain/StatusTransitionRuleTest.java) and [`TicketStatusChangeTest`](../../src/test/java/com/ithelpdesk/domain/TicketStatusChangeTest.java): ASSIGNED and IN_PROGRESS return to OPEN only with `CATEGORY_CHANGE`. [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java): only the IT manager moves a ticket back to OPEN. The category change itself (IT manager only, reason, location and qualification checks) is HD-34 |
 
 ### 5.17 Open questions
 
