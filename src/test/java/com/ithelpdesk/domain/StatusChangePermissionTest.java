@@ -39,6 +39,24 @@ class StatusChangePermissionTest {
 				.isTrue();
 	}
 
+	// Row 5: only the assigned technician resolves (review of PR #35).
+
+	@Test
+	void allowsTheAssignedTechnicianToResolve() {
+		Ticket ticket = ticket(TicketStatus.IN_PROGRESS, "tech-a");
+
+		assertThat(permission.allows(TECHNICIAN_A, ticket, TicketStatus.RESOLVED, TransitionReason.STANDARD))
+				.isTrue();
+	}
+
+	@Test
+	void rejectsAnotherTechnicianResolvingATicketAssignedToTechnicianA() {
+		Ticket ticket = ticket(TicketStatus.IN_PROGRESS, "tech-a");
+
+		assertThat(permission.allows(TECHNICIAN_B, ticket, TicketStatus.RESOLVED, TransitionReason.STANDARD))
+				.isFalse();
+	}
+
 	// Criterion 2, row 6: only the original requester closes a RESOLVED ticket.
 
 	@Test
@@ -145,6 +163,14 @@ class StatusChangePermissionTest {
 
 		assertThat(permission.allows(IT_MANAGER, ticket, TicketStatus.OPEN, TransitionReason.CATEGORY_CHANGE))
 				.isTrue();
+	}
+
+	@Test
+	void rejectsTheItManagerMovingAnInProgressTicketBackToOpenWithoutACategoryChange() {
+		Ticket ticket = ticket(TicketStatus.IN_PROGRESS, "tech-a");
+
+		assertThat(permission.allows(IT_MANAGER, ticket, TicketStatus.OPEN, TransitionReason.STANDARD))
+				.isFalse();
 	}
 
 	// Criterion 8, row 7: only the original requester reopens a RESOLVED ticket.
