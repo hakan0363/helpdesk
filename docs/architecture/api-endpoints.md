@@ -1,0 +1,49 @@
+# API Endpoint List
+
+| | |
+|---|---|
+| Card | HD-56 |
+| Owner | Tufan Sengel (Architecture & Design Lead) |
+| Status | Proposed, to be accepted in review |
+| Date | 2026-12-17 |
+| Code checked | `main` at `588ca33` |
+
+The REST API of the help desk. "Implemented" means the endpoint is on `main`; "Planned" means a card or a team decision exists but the code does not. A planned path is written only when the team has agreed on it; otherwise the row says "to be agreed in the card". When an endpoint is added or changed, its row is updated in the same pull request.
+
+## Common rules
+
+| Topic | Rule | Source |
+|---|---|---|
+| Base path | `/api` | – |
+| Format | JSON request and response bodies | – |
+| Actor | Ticket-changing requests send `X-Actor-Id` and `X-Actor-Role` (`REQUESTER`, `TECHNICIAN`, `IT_MANAGER`). Not implemented yet on any endpoint. | [AD-1](architecture-decisions.md) |
+| 400 | Invalid input: `{"errors": {"<field>": "<message>"}}` (`FieldErrors`). A missing actor header or an unknown role uses the same body with the header name as the field. | SR-01, AD-1 |
+| 403 | The actor's role may not do this action; nothing changes. | SR-06, NFR-03 |
+| 404 | The ticket id does not exist. | – |
+| 409 | The request is valid and allowed for the role, but a business rule rejects it (for example a forbidden transition or an assignment rule); nothing changes. | SR-05, SR-10 |
+
+## Implemented
+
+| Method | Path | Purpose | Role (SR-06) | Success | Errors | Card |
+|---|---|---|---|---|---|---|
+| `POST` | `/api/tickets` | Create a ticket; priority and response deadline are derived | Requester (taken from `requesterId` in the body today) | `201` with `id`, `status` (`OPEN`), `priority`, `createdAt`, `responseDeadlineAt` | `400` `FieldErrors` for a missing or invalid field, including an unsupported `category`, `impact` or `urgency` value | HD-5, HD-41 (SR-01, SR-02, SR-03, SR-07) |
+| `GET` | `/actuator/health` | Liveness and readiness for Docker and CI | – (not part of the business API) | `200` `{"status": "UP"}` | `503` when the application is not healthy | HD-40 (NFR-04) |
+
+Notes:
+- `POST /api/tickets` request body: `requesterId`, `title`, `description`, `category`, `impact`, `urgency`, `location` (required for Hardware and Printer), `phone` (optional).
+- `requesterId` will move from the body to the `X-Actor-Id` header (AD-1). This needs its own small card.
+- A request body that is not valid JSON gets Spring's default `400` body, not `FieldErrors`.
+
+## Planned
+
+| Method | Path | Purpose | Role (SR-06) | Success | Errors | Card |
+|---|---|---|---|---|---|---|
+| `POST` | `/api/tickets/{id}/assignment` | Assign or reassign a ticket to a technician; body `{"technicianId": "..."}` | IT manager | `200` | `400` (missing `technicianId`, actor header or role); `403` (not IT manager); `404`; `409` (technician not qualified for the category, holds four active tickets, same technician, or ticket `RESOLVED` / `CLOSED`) | Card not created yet (Week 4) (SR-10) |
+| – | to be agreed in the card | Change the status of a ticket (start work, resolve, close, reopen) | Assigned technician / requester, as in SR-06 | – | `400`, `403`, `404`, `409` (transition not allowed, SR-05; reopen limit or window, SR-13) | No card yet; domain rules in HD-7, HD-8 (SR-05, SR-06, SR-13) |
+| – | to be agreed in the card | Add a comment | Requester, assigned technician, IT manager | – | `400` (empty or over 1000 characters), `403`, `404`, `409` (ticket `CLOSED`) | HD-33 (SR-14) |
+| – | to be agreed in the card | Change the category with a reason | IT manager | – | `400` (missing reason; Hardware or Printer without location), `403`, `404`, `409` (ticket `RESOLVED` or `CLOSED`) | HD-34 (SR-15) |
+| – | to be agreed in the card | Override the derived priority with a reason | IT manager | – | `400` (missing reason), `403`, `404` | HD-50 (SR-04) |
+| `GET` | to be agreed in the card | List tickets visible to the actor | All roles, filtered by SR-11 | `200` | `400` (actor header) | HD-49 (UR-02, SR-11) |
+| `GET` | to be agreed in the card | Dashboard counts, overdue and waiting tickets, SLA breaches | IT manager | `200` | `400`, `403` | HD-36, HD-37 (SR-12) |
+
+Status codes in the planned rows follow the common rules above; each card confirms them in its acceptance criteria.
