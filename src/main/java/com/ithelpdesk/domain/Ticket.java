@@ -63,6 +63,11 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 				.with(TicketStatus.ASSIGNED, technicianId);
 	}
 
+	/** Removes the assignee and keeps the status; used by a successful reopen (SR-13, HD-55). */
+	Ticket unassigned() {
+		return with(status, null);
+	}
+
 	public Ticket withResponseDeadline(ResponseDeadline deadline) {
 		return new Ticket(id, requesterId, title, description, category, impact, urgency, location, phone, status,
 				priority, createdAt, deadline, assigneeId);
