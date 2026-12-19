@@ -19,9 +19,9 @@ Each decision has the same parts: context, decision, rejected alternative, conse
 
 ## AD-1 — Simulated identity through request headers
 
-**Context.** Many rules depend on who acts: SR-06 (who may change status), SR-10 (only the IT manager assigns), SR-11 (who sees which tickets), SR-13 (only the requester reopens), SR-14 (who may comment), SR-15 (only the IT manager changes the category). NFR-03 asks for a role check with 403 for a forbidden action. The requirements register has no login, registration or password requirement, and the course project has no identity provider. Today no endpoint receives an actor: `POST /api/tickets` takes `requesterId` from the request body.
+**Context.** Many rules depend on who acts: SR-06 (who may change status), SR-10 (only the IT manager assigns), SR-11 (who sees which tickets), SR-13 (only the requester reopens), SR-14 (who may add and see comments), SR-15 (only the IT manager changes the category). Some of these rules also apply to reading: SR-11 limits the ticket list and SR-14 limits who sees a ticket's comments, so a read request needs the actor too. NFR-03 asks for a role check with 403 for a forbidden action. The requirements register has no login, registration or password requirement, and the course project has no identity provider. Today no endpoint receives an actor: `POST /api/tickets` takes `requesterId` from the request body.
 
-**Decision.** Every request that changes a ticket sends two headers:
+**Decision.** Every request that changes a ticket, and every request that reads role-scoped data (the ticket list, SR-11; a ticket's comments, SR-14; the dashboard, UR-06), sends two headers:
 
 | Header | Value |
 |---|---|
@@ -31,6 +31,8 @@ Each decision has the same parts: context, decision, rejected alternative, conse
 - The controller builds the domain `User` from the two headers and passes it to the service; the domain rules (for example `StatusChangePermission`) decide.
 - A missing header, or a role that is not one of the three values, gives **400** with the header name as the field, in the same `FieldErrors` body as other field errors (example: `{"errors": {"X-Actor-Role": "..."}}`).
 - A valid role that is not allowed to do the action gives **403** (SR-06, NFR-03). The ticket stays unchanged.
+- A valid role can also get **403** when the actor has no access to that specific ticket: for example a technician who is not the current assignee, or a requester who did not create the ticket, asking for its comments (SR-11, SR-14).
+- A list request (SR-11) does not give 403 for tickets outside the actor's scope; those tickets are left out of the result.
 - `SYSTEM` (the actor of auto-close, SR-08, HD-51) is not a header value; it is set only inside the application.
 
 **Rejected alternative.** Real authentication with Spring Security (login form or tokens, stored users and passwords). There is no requirement for it, and it would add user management, password storage and security tests that the six-week scope cannot cover.
@@ -38,7 +40,7 @@ Each decision has the same parts: context, decision, rejected alternative, conse
 **Consequences.**
 - There is **no authentication**: any client can send any id and role. This is a stated limitation of the system and is written as such in the SRS and the final report.
 - The role checks themselves are real and tested in the domain; only the source of the identity is simulated. Replacing the headers with a real login later changes the controller, not the domain rules.
-- Each endpoint that changes a ticket must read and validate both headers (assignment, status change, comments, category change, priority override). Moving `requesterId` on `POST /api/tickets` from the body to `X-Actor-Id` is a separate small change.
+- Each endpoint that changes a ticket must read and validate both headers (assignment, status change, adding a comment, category change, priority override), and so must each role-scoped read (ticket list HD-49, reading comments HD-33, dashboard HD-36 and HD-37). Moving `requesterId` on `POST /api/tickets` from the body to `X-Actor-Id` is a separate small change.
 - Tests and the demo must send both headers.
 
 ---
