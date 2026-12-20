@@ -5,8 +5,8 @@
 | Project | Topic 4: IT Help Desk and Service Request Workflow |
 | Board | Jira, space `IT Help Desk`, key `HD` |
 | Policy owner | İsmail Esat Uluöz (Service Delivery Manager / Flow Lead) |
-| Status | **v0.5, confirmed by the team** |
-| Last updated | 2026-12-05 |
+| Status | **v0.6, confirmed by the team** |
+| Last updated | 2026-12-11 (flow review 1) |
 
 These policies describe how work flows across the board. They are explicit so that everyone applies the same rules. Items marked **TBC** are proposals that the team has not confirmed yet. Changes are recorded in the change log at the end of this file.
 
@@ -39,7 +39,8 @@ Jira shows a column limit as a visual warning only. It does not block moving a c
 ### Backlog
 
 - **Entry:** Any idea, requirement, task, or defect can be captured with a title and a short description.
-- **Exit:** The Service Request Manager orders the backlog. A card leaves Backlog for Ready only at a replenishment meeting.
+- **Exit:** The Service Request Manager orders the backlog. A card leaves Backlog for Ready only at a replenishment meeting, with one exception:
+- **Narrow Ready rule.** When Ready is empty, or a member has no card to pull, the Service Request Manager may approve a card into Ready in writing in the team chat. For the Service Request Manager's own cards, a second member also approves. The WIP limits stay the same, and the approval is recorded at the next board walk.
 
 ### Ready (limit 6)
 
@@ -69,14 +70,15 @@ Jira shows a column limit as a visual warning only. It does not block moving a c
 | Ahmet Hakan Yıldırım | İsmail Esat Uluöz |
 | İsmail Esat Uluöz | Mehmet Balcı |
 
+- **Backup reviewer.** If a PR has no review from the reviewer in the chain within 24 hours, the backup reviewer may review it. The backup is the next person in the chain after the reviewer (for example, for a PR by Mehmet Balcı the reviewer is Tufan Sengel and the backup is İbrahim As). The author is never the backup. The backup is named in the PR description when the PR is opened. When the backup takes over, who, when and why is written in the PR and in the next meeting record.
 - For paired work, a third member also reviews where team size permits. An emergency exception is documented and followed by a review.
 
 ### Done
 
-- **Entry:** The Definition of Done (section 7) is met and the PR is merged.
+- **Entry:** The Definition of Done (section 7) is met and every PR named in the card's acceptance criteria is merged. A card with more than one PR stays in Review until the last one is merged.
 - Move the card at the moment the PR is merged, not later.
 - Unfinished work is never moved to Done, not even before a checkpoint or the final presentation.
-- **Defect found in a card that is already Done:** The Done card stays in Done and keeps its cycle time. Open a new defect card, link it to the original card, and run it through the normal flow.
+- **A Done card is not moved back.** If work was forgotten, or a defect or new scope is found later, the Done card stays in Done and keeps its cycle time. Open a new card, link it to the original card, and run it through the normal flow.
 
 ## 4. Pull rules
 
@@ -161,7 +163,7 @@ Every meeting gets a record in `docs/meetings/` with date, attendees, findings, 
 
 ## 12. Decisions and open items
 
-Decided in v0.2 to v0.5 (confirmed by the team on 2026-12-05):
+Decided in v0.2 to v0.5 (confirmed by the team on 2026-12-05) and v0.6 (flow review 1, 2026-12-11):
 
 1. A defect found in a card that is already Done gets a new defect card linked to the original. The original cycle time stays unchanged (section 3, Done).
 2. PR review follows the review chain in section 3 (Review).
@@ -169,6 +171,9 @@ Decided in v0.2 to v0.5 (confirmed by the team on 2026-12-05):
 4. Until the CI pipeline (HD-13) existed, documentation-only PRs could be merged without CI with a written note from the reviewer. This exception ended when HD-13 was merged on 2026-12-04; every PR now waits for CI (section 3, In Progress).
 5. Meeting days and times are fixed in section 10.
 6. Cards that depend on an unmerged branch use stacked branches (section 4).
+7. Narrow Ready rule: the Service Request Manager may approve a card into Ready in writing when Ready is empty or a member has nothing to pull (section 3, Backlog). Flow review 1, D2.
+8. Backup reviewer after 24 hours without a review from the chain (section 3, Review). Flow review 1, D1.
+9. A card moves to Done only when all its PRs are merged, and a Done card is not moved back; missing work gets a new linked card (section 3, Done). Flow review 1, D3; the HD-44 move back to Review on 2026-12-10 is recorded as a one-time exception.
 
 Still open (TBC):
 
@@ -183,3 +188,4 @@ Still open (TBC):
 | 2026-12-03 | v0.3 CI/Review rule clarified (card stays in In Progress while CI is red), requirement-ID item added to Definition of Done, acceptance criteria must match the requirements register | Review comments on PR #1 (Mehmet Balcı) | İsmail Esat Uluöz |
 | 2026-12-04 | v0.4 temporary exception for documentation-only PRs while no CI pipeline exists (In Progress, Review, Definition of Done, decision 4) | CI pipeline (HD-13) is not ready, risk R2 happened; review comments from Mehmet Balcı | İsmail Esat Uluöz |
 | 2026-12-05 | v0.5 meeting days and times (section 10), stacked-branch rule (section 4), documentation-only CI exception removed because HD-13 is merged (In Progress, Review, pull rules, Definition of Done, decision 4) | Regular meeting rhythm; branch dependency of HD-13 and HD-15; HD-13 done. Review comments from Ahmet Hakan Yıldırım and Mehmet Balcı: Ready entry allows stacked dependencies, document-only cards go through a PR, first flow review on 2026-12-11 | Mehmet Balcı, Ahmet Hakan Yıldırım, Tufan Sengel, İbrahim As, İsmail Esat Uluöz (confirmed in the team chat on 2026-12-05) |
+| 2026-12-11 | v0.6 narrow Ready rule (section 3, Backlog), backup reviewer (section 3, Review), Done rule and no move back from Done (section 3, Done), decisions 7 to 9 | Flow review 1: the bottleneck is the Review column and the single-reviewer chain; the HD-44 move back from Done caused the Review breach of 2026-12-10 (`docs/meetings/2026-12-11-flow-review-1.md`) | Mehmet Balcı, Tufan Sengel, İbrahim As, Ahmet Hakan Yıldırım, İsmail Esat Uluöz (D3: İbrahim As preferred allowing a move back to Review with a reason) |
