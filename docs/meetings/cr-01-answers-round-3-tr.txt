@@ -1,0 +1,1 @@
+Selam Mehmet, evet doğru. Eskalasyon işareti kaldırılsın. Ticket hâlâ işleme alınmamışsa 6 saat aşıldığında tekrar gösterilsin. SLA başlangıç zamanı değişmesin ve aynı SLA döngüsünde tek eskalasyon kaydı tutulsun.
