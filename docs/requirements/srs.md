@@ -15,7 +15,7 @@ The structure follows the requirements document structure of Sommerville, *Softw
 
 ### 1.1 Purpose
 
-This document specifies the requirements of the IT Help Desk system for the IT Support Unit of a university engineering faculty (simulated client). It is based on requirements baseline v0.2. Readers: the IT Manager (role-player), the project team and the course instructor.
+This document specifies the requirements of the IT Help Desk system for the IT Support Unit of a university engineering faculty (simulated client). It is based on requirements baseline v0.3. Readers: the IT Manager (role-player), the project team and the course instructor.
 
 ### 1.2 Scope
 
@@ -55,7 +55,7 @@ The full stakeholder table (goals, conflicts, decision authority, contact) is in
 ### 1.5 References
 
 - [Client and stakeholders](client-and-stakeholders.md) (v0.2)
-- [Requirements register](requirements-register.md) (v0.2), [ready stories](ready-stories.md), [change log](change-log.md)
+- [Requirements register](requirements-register.md) (v0.3), [ready stories](ready-stories.md), [change log](change-log.md)
 - [Use case diagram](../uml/use-case-diagram.md), [class diagram](../uml/class-diagram.md), [state diagram](../uml/state-diagram.md)
 - [Technology stack](../architecture/technology-stack.md), [status transition decision table](../architecture/status-transition-decision-table.md)
 - [Customer review 1](../meetings/2026-12-07-customer-review-1.md)
@@ -327,12 +327,12 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 
 | | |
 | --- | --- |
-| Statement | A P1 or P2 ticket shall be marked as escalated while the current time is strictly after its current response deadline (SR-07) and the ticket has not entered IN_PROGRESS in the current response cycle. The system shall set and remove the mark without manager approval and shall re-evaluate it after a priority override. Escalation shall not change the priority, status, assignee, the start time of the response cycle or the response deadline. The mark shall end when the ticket enters IN_PROGRESS or no longer meets these conditions, for example after an override to P3 or P4; the escalation record shall be kept. At most one escalation record shall be stored per response cycle; a reopen starts a new cycle in which the rule applies again. The IT manager shall see escalated tickets in a separate dashboard list, P1 before P2, then the longest time past the deadline first; the assigned technician shall see the mark on their own ticket. P3 and P4 tickets stay in the overdue list of SR-12. |
+| Statement | A P1 or P2 ticket shall be marked as escalated while the current time is strictly after its current response deadline (SR-07) and the ticket has not entered IN_PROGRESS in the current response cycle. The system shall set and remove the mark without manager approval and shall re-evaluate it after a priority override. Escalation shall not change the priority, status, assignee, the start time of the response cycle or the response deadline. The mark shall end when the ticket enters IN_PROGRESS or no longer meets these conditions, for example after an override to P3 or P4; the escalation record shall be kept. At most one escalation record shall be stored per response cycle. If the deadline passed while the ticket was P1 or P2 and had not entered IN_PROGRESS, the record shall be stored even if the system did not evaluate the ticket before it entered IN_PROGRESS or its priority was changed. A reopen starts a new cycle in which the rule applies again. The IT manager shall see escalated tickets in a separate dashboard list, P1 before P2, then the longest time past the deadline first; the assigned technician shall see the mark on their own ticket. P3 and P4 tickets stay in the overdue list of SR-12. |
 | Priority | Should |
 | Depends on | SR-03, SR-04, SR-07, SR-12 |
 | Verification | Unit test with controlled clock (exactly at the deadline: not escalated; +1 s: escalated) + acceptance test (dashboard list) |
 | Source | CR-01: role-player written answers, three rounds, 2026-12-19 ([round 1](../meetings/cr-01-answers-round-1-tr.txt), [round 2](../meetings/cr-01-answers-round-2-tr.txt), [round 3](../meetings/cr-01-answers-round-3-tr.txt)); instructor's change challenge |
-| Cards | HD-58 (In Progress); implementation card opened after HD-58 (İbrahim As); acceptance criteria in [ready-stories.md](ready-stories.md) |
+| Cards | HD-58; implementation card opened after HD-58 (İbrahim As); acceptance criteria in [ready-stories.md](ready-stories.md) |
 | Tests | not yet |
 
 ### 5.18 Open questions

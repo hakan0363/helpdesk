@@ -89,6 +89,8 @@ As the IT manager, I want P1 and P2 tickets that miss their response deadline to
 - Given an escalated P2 ticket, when its priority is lowered to P3, then the mark is removed and the escalation record is kept.
 - Given a P3 ticket waiting for 10 hours, when its priority is raised to P2, then it is escalated immediately and the start of the response cycle does not change.
 - Given an escalated P1 ticket waiting for 2 hours, when its priority is lowered to P2, then the mark is removed; if it is still not IN_PROGRESS after 6 hours and 1 second from the cycle start, it is marked again and no second escalation record is stored.
+- Given a P1 ticket whose response deadline passed at 10:00:00 and that was not evaluated since, when it enters IN_PROGRESS at 10:05, then one escalation record is stored and the ticket is not marked.
+- Given an overdue P2 ticket that was not evaluated since its deadline, when its priority is lowered to P3, then one escalation record is stored and the ticket is not marked.
 - Given an escalated ticket that is resolved and reopened, when the new response deadline of the new cycle passes, then it can be escalated again and a new record is stored; earlier records are kept.
 - Given several escalated tickets, when the IT manager opens the escalated list, then P1 tickets come before P2 tickets, and within each priority the ticket longest past its deadline comes first.
 - Given an escalated ticket, when its assigned technician views it, then the escalation mark is shown.
