@@ -9,6 +9,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 import com.ithelpdesk.domain.InvalidStatusTransitionException;
+import com.ithelpdesk.domain.Role;
+import com.ithelpdesk.domain.User;
 import com.ithelpdesk.domain.SlaTracker.Breach;
 import com.ithelpdesk.domain.Ticket;
 import com.ithelpdesk.domain.TicketCategory;
@@ -104,6 +106,26 @@ class TicketResponseLifecycleTests {
 		assertThat(database.queryForObject("select response_recorded from tickets where id = ?",
 				Boolean.class, ticketId)).isFalse();
 		assertThat(sla.getBreachesFor(ticketId)).isEmpty();
+	}
+
+	@Test
+	void recordsTheStatusChangeAndItsActorAtTheSharedClockTime() {
+		var id = createTicket();
+		var manager = new User("manager-1", Role.IT_MANAGER);
+		when(clock.instant()).thenReturn(DEADLINE);
+		statuses.changeStatus(id, TicketStatus.ASSIGNED, TransitionReason.STANDARD, manager);
+
+		var entries = database.query("""
+				select * from ticket_history where ticket_id = ?
+				""", (row, index) -> {
+			assertThat(row.getString("change_type")).isEqualTo("STATUS");
+			assertThat(row.getString("old_value")).isEqualTo("OPEN");
+			assertThat(row.getString("new_value")).isEqualTo("ASSIGNED");
+			assertThat(row.getString("actor_id")).isEqualTo(manager.id());
+			assertThat(row.getString("actor_role")).isEqualTo("IT_MANAGER");
+			return row.getTimestamp("changed_at").toInstant();
+		}, id);
+		assertThat(entries).containsExactly(DEADLINE);
 	}
 
 	private UUID createTicket() {

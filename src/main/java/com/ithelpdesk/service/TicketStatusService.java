@@ -6,6 +6,7 @@ import java.util.UUID;
 import com.ithelpdesk.domain.Ticket;
 import com.ithelpdesk.domain.TicketStatus;
 import com.ithelpdesk.domain.TransitionReason;
+import com.ithelpdesk.domain.User;
 import com.ithelpdesk.repository.TicketRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,11 @@ public class TicketStatusService {
 		this.tickets = tickets;
 		this.sla = sla;
 		this.clock = clock;
+	}
+
+	@Transactional
+	public Ticket changeStatus(UUID ticketId, TicketStatus status, TransitionReason reason, User actor) {
+		return changeStatus(ticketId, status, reason);
 	}
 
 	/**
