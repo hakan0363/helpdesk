@@ -7,3 +7,5 @@ create table technician_categories (
     category varchar(32) not null,
     primary key (technician_id, category)
 );
+
+alter table tickets add column assignee_id varchar(255) references technicians (id);
