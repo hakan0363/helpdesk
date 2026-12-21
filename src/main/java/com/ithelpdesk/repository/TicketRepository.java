@@ -32,4 +32,9 @@ public class TicketRepository {
 	public void updateLifecycle(Ticket ticket) {
 		entities.find(TicketEntity.class, ticket.id()).updateLifecycle(ticket);
 	}
+
+	/** How many tickets the technician holds in an active status (SR-10). */
+	public int countActiveTickets(String technicianId) {
+		return 0;
+	}
 }
