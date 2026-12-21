@@ -2,12 +2,12 @@
 
 | | |
 | --- | --- |
-| Card | HD-26 (part 1), HD-27 (section 5), HD-58 (CR-01); HD-28 follows |
+| Card | HD-26 (part 1), HD-27 (section 5), HD-58 (CR-01), HD-48 (cards and tests in section 5); HD-28 follows |
 | Owner | Mehmet Balcı (Service Request Manager) |
 | Version | 0.3 |
 | Status | Draft |
 | Basis | Requirements baseline v0.3 ([`requirements-register.md`](requirements-register.md); v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58) |
-| Date | 2026-12-21 |
+| Date | 2026-12-22 |
 
 The structure follows the requirements document structure of Sommerville, *Software Engineering*, chapter 4. Requirement IDs and values come from `requirements-register.md`; if this document and the register differ, the register is correct and this document must be fixed.
 
@@ -113,7 +113,7 @@ To be completed. Current references:
 
 This section lists the system requirements SR-01 to SR-16 of [requirements register v0.3](requirements-register.md) (v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58). Statement, priority, dependencies, verification method and source are copied from the register without change; if this section and the register differ, the register is correct and this section must be fixed.
 
-**Cards** and **Tests** show the state of `main` on 2026-12-17 (SR-08 and SR-16: 2026-12-21). A card that is not Done shows its status. The full trace with design and CI evidence is in the [traceability matrix](traceability-matrix.md).
+**Cards** and **Tests** show the state of `main` on 2026-12-22. A card that is not Done shows its status. The full trace with design and CI evidence is in the [traceability matrix](traceability-matrix.md).
 
 ### 5.2 SR-01 Create a ticket with the required fields
 
@@ -170,7 +170,7 @@ All 9 cells confirmed by the role-player (Interview 01, F6).
 | Depends on | SR-03, SR-09 |
 | Verification | Unit test |
 | Source | Duke; Interview 01 (answer 7) |
-| Cards | HD-50 (Backlog) |
+| Cards | HD-50 (Backlog, out of scope for this release) |
 | Tests | not yet |
 
 ### 5.6 SR-05 Allowed status transitions
@@ -182,8 +182,8 @@ All 9 cells confirmed by the role-player (Interview 01, F6).
 | Depends on | SR-02, SR-15 |
 | Verification | Unit test per transition |
 | Source | Domain; Interview 01 (F1); Customer review 1 (follow-up round 1, item 1) |
-| Cards | HD-7, HD-34 (Backlog) |
-| Tests | [`StatusTransitionRuleTest`](../../src/test/java/com/ithelpdesk/domain/StatusTransitionRuleTest.java): all 36 status pairs, the two returns to OPEN only with a category change. [`TicketStatusChangeTest`](../../src/test/java/com/ithelpdesk/domain/TicketStatusChangeTest.java): a rejected change throws and the status stays unchanged |
+| Cards | HD-7, HD-46, HD-57 (Backlog), HD-62 (Backlog), HD-34 (Backlog, out of scope for this release) |
+| Tests | [`StatusTransitionRuleTest`](../../src/test/java/com/ithelpdesk/domain/StatusTransitionRuleTest.java): all 36 status pairs, the two returns to OPEN only with a category change. [`TicketStatusChangeTest`](../../src/test/java/com/ithelpdesk/domain/TicketStatusChangeTest.java): a rejected change throws and the status stays unchanged. [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): a rejected transition is not stored. The status endpoint (HD-57) is not yet in `main` |
 
 Allowed transitions (11; every other combination is rejected and the status stays unchanged):
 
@@ -212,8 +212,8 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-05, SR-10, SR-15 |
 | Verification | Unit test + NFR-03 |
 | Source | Domain; Interview 01 (answers 8, 11, F1); Customer review 1 (follow-up round 1, item 1) |
-| Cards | HD-8 |
-| Tests | [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java): who may move a ticket to each target status (assigned technician, original requester, IT manager), back to OPEN only with `CATEGORY_CHANGE`. Calling the rule from the status endpoint and the HTTP 403 response (NFR-03) are not yet in `main` |
+| Cards | HD-8, HD-57 (Backlog), HD-62 (Backlog) |
+| Tests | [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java): who may move a ticket to each target status (assigned technician, original requester, IT manager), back to OPEN only with `CATEGORY_CHANGE`. [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): the service rejects another technician. The endpoints that pass the actor (HD-57, HD-62) and the HTTP 403 response (NFR-03) are not yet in `main` |
 
 ### 5.8 SR-07 Response deadline, overdue and SLA breach records
 
@@ -224,8 +224,8 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-02, SR-03, SR-04 |
 | Verification | Unit test with controlled clock (boundary ±1 s) |
 | Source | Alaska; Interview 01 (answer 14, F4); Customer review 1 (answers 3, 13, 24, follow-up round 1, item 3) |
-| Cards | HD-9, HD-35, HD-41, HD-37 (Backlog) |
-| Tests | [`ResponseDeadlineTest`](../../src/test/java/com/ithelpdesk/domain/ResponseDeadlineTest.java): priority targets, overdue boundary, priority override and reopen. [`SlaBreachTest`](../../src/test/java/com/ithelpdesk/domain/SlaBreachTest.java) and [`SlaBreachPersistenceTests`](../../src/test/java/com/ithelpdesk/SlaBreachPersistenceTests.java): one breach record per cycle, kept after reopen. [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): deadline and breach through the ticket lifecycle. [`TicketCreationTests`](../../src/test/java/com/ithelpdesk/TicketCreationTests.java): `exposesTheFirstResponseDeadlineForANewP2Ticket` |
+| Cards | HD-9, HD-35, HD-41, HD-37 (Backlog, out of scope for this release) |
+| Tests | [`ResponseDeadlineTest`](../../src/test/java/com/ithelpdesk/domain/ResponseDeadlineTest.java): priority targets, overdue boundary, priority override and reopen. [`SlaBreachTest`](../../src/test/java/com/ithelpdesk/domain/SlaBreachTest.java) and [`SlaBreachPersistenceTests`](../../src/test/java/com/ithelpdesk/SlaBreachPersistenceTests.java): one breach record per cycle, kept after reopen. [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): deadline and breach through the ticket lifecycle, stored in the same transaction as IN_PROGRESS. [`TicketCreationTests`](../../src/test/java/com/ithelpdesk/TicketCreationTests.java): `exposesTheFirstResponseDeadlineForANewP2Ticket` |
 
 ### 5.9 SR-08 Automatic close after 120 hours
 
@@ -236,7 +236,7 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-05 |
 | Verification | Unit test with controlled clock (119:59:59, 120:00:00) |
 | Source | Duke (10-day practice); Interview 01 (answer 13, F3); Customer review 1 (answer 20); clarification C-01 (2026-12-19) |
-| Cards | HD-51 (Backlog) |
+| Cards | HD-51 (Backlog, out of scope for this release) |
 | Tests | not yet |
 
 ### 5.10 SR-09 Ticket history
@@ -248,8 +248,8 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-05 |
 | Verification | Integration test |
 | Source | UIUC; Customer review 1 (answer 17) |
-| Cards | HD-45 (Ready), HD-34 (Backlog) |
-| Tests | not yet |
+| Cards | HD-45 (Review; merged in PR #42), HD-62 (Backlog; assignment entries), HD-34 (Backlog, out of scope for this release) |
+| Tests | [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): a status change is stored with old value, new value, actor and time; a rejected change stores nothing; a priority or category entry needs a reason. Entries for assignment (HD-62), priority (HD-50) and category changes (HD-34) are not written yet |
 
 ### 5.11 SR-10 Assignment and reassignment
 
@@ -260,8 +260,8 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-01, SR-05 |
 | Verification | Unit test (3, 4 active) |
 | Source | Duke, Domain; Interview 01 (answers 8–10, F1, F7) |
-| Cards | HD-6, HD-46, HD-8 |
-| Tests | [`AssignmentPolicyTest`](../../src/test/java/com/ithelpdesk/domain/AssignmentPolicyTest.java): category qualification, 3 and 4 active tickets, configured limit, reassignment to the same technician. [`TicketTest`](../../src/test/java/com/ithelpdesk/domain/TicketTest.java): assignment without a technician ID is rejected. Only the IT manager assigns and reassigns: [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java) |
+| Cards | HD-6, HD-46, HD-8, HD-61 (In Progress), HD-62 (Backlog) |
+| Tests | [`AssignmentPolicyTest`](../../src/test/java/com/ithelpdesk/domain/AssignmentPolicyTest.java): category qualification, 3 and 4 active tickets, configured limit, reassignment to the same technician. [`TicketTest`](../../src/test/java/com/ithelpdesk/domain/TicketTest.java): assignment without a technician ID is rejected. Only the IT manager assigns and reassigns: [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java). Counting the active tickets (HD-61) and the assignment endpoint (HD-62) are not yet in `main` |
 
 ### 5.12 SR-11 Who sees which tickets
 
@@ -284,7 +284,7 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-07, SR-10 |
 | Verification | Acceptance test |
 | Source | UIUC reporting; Customer review 1 (answer 24, follow-up round 1, item 3; follow-up rounds 2 and 3) |
-| Cards | HD-36, HD-37 (Backlog) |
+| Cards | HD-36 (Backlog), HD-37 (Backlog, out of scope for this release) |
 | Tests | not yet |
 
 ### 5.14 SR-13 Reopen a ticket
@@ -296,8 +296,8 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-05, SR-06 |
 | Verification | Unit test with controlled clock (240:00:00, 240:00:01) |
 | Source | Domain; Interview 01 (answer 12, F3); Customer review 1 (answer 5) |
-| Cards | HD-10, HD-55 (Review, PR #36) |
-| Tests | [`ReopenPolicyTest`](../../src/test/java/com/ithelpdesk/domain/ReopenPolicyTest.java): limit of 2 shared by RESOLVED and CLOSED, 240 h boundary, assignee cleared. Keeping the assignee only on the ticket is HD-55 |
+| Cards | HD-10, HD-55, HD-61 (In Progress), HD-64 (Backlog) |
+| Tests | [`ReopenPolicyTest`](../../src/test/java/com/ithelpdesk/domain/ReopenPolicyTest.java): limit of 2 shared by RESOLVED and CLOSED, 240 h boundary, assignee cleared. The reopen endpoint and the stored reopen count (HD-64) are not yet in `main` |
 
 ### 5.15 SR-14 Comments
 
@@ -320,8 +320,8 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-01, SR-05, SR-06, SR-09, SR-10 |
 | Verification | Unit test |
 | Source | Customer review 1 (answer 17, follow-up round 1, item 1) |
-| Cards | HD-7, HD-8, HD-34 (Backlog), HD-45 (Ready), HD-47 |
-| Tests | [`StatusTransitionRuleTest`](../../src/test/java/com/ithelpdesk/domain/StatusTransitionRuleTest.java) and [`TicketStatusChangeTest`](../../src/test/java/com/ithelpdesk/domain/TicketStatusChangeTest.java): ASSIGNED and IN_PROGRESS return to OPEN only with `CATEGORY_CHANGE`. [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java): only the IT manager moves a ticket back to OPEN. The category change itself (IT manager only, reason, location and qualification checks) is HD-34 |
+| Cards | HD-7, HD-8, HD-45 (Review; merged in PR #42), HD-47, HD-34 (Backlog, out of scope for this release) |
+| Tests | [`StatusTransitionRuleTest`](../../src/test/java/com/ithelpdesk/domain/StatusTransitionRuleTest.java) and [`TicketStatusChangeTest`](../../src/test/java/com/ithelpdesk/domain/TicketStatusChangeTest.java): ASSIGNED and IN_PROGRESS return to OPEN only with `CATEGORY_CHANGE`. [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java): only the IT manager moves a ticket back to OPEN. [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): the return to OPEN is stored in the history. The category change itself (IT manager only, reason, location and qualification checks) is HD-34 |
 
 ### 5.17 SR-16 Escalate overdue P1 and P2 tickets
 
@@ -332,7 +332,7 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-03, SR-04, SR-07, SR-12 |
 | Verification | Unit test with controlled clock (exactly at the deadline: not escalated; +1 s: escalated) + acceptance test (dashboard list) |
 | Source | CR-01: role-player written answers, three rounds, 2026-12-19 ([round 1](../meetings/cr-01-answers-round-1-tr.txt), [round 2](../meetings/cr-01-answers-round-2-tr.txt), [round 3](../meetings/cr-01-answers-round-3-tr.txt)); instructor's change challenge |
-| Cards | HD-58; implementation card opened after HD-58 (İbrahim As); acceptance criteria in [ready-stories.md](ready-stories.md) |
+| Cards | HD-58, HD-67 (Backlog); acceptance criteria in [ready-stories.md](ready-stories.md) |
 | Tests | not yet |
 
 ### 5.18 Open questions
@@ -367,4 +367,4 @@ To be completed.
 
 ## 10. Index and traceability
 
-[Traceability matrix](traceability-matrix.md) (v1, HD-42; v2 follows in HD-48). Section 5 lists the current cards and tests of each SR.
+[Traceability matrix](traceability-matrix.md) (v2, HD-48). Section 5 lists the current cards and tests of each SR.
