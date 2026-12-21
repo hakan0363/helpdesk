@@ -6,7 +6,7 @@
 | Board | Jira, space `IT Help Desk`, key `HD` |
 | Policy owner | İsmail Esat Uluöz (Service Delivery Manager / Flow Lead) |
 | Status | **v0.6, confirmed by the team** |
-| Last updated | 2026-12-11 (flow review 1) |
+| Last updated | 2026-12-20 (decisions of flow review 1, 2026-12-11) |
 
 These policies describe how work flows across the board. They are explicit so that everyone applies the same rules. Items marked **TBC** are proposals that the team has not confirmed yet. Changes are recorded in the change log at the end of this file.
 
@@ -175,9 +175,11 @@ Decided in v0.2 to v0.5 (confirmed by the team on 2026-12-05) and v0.6 (flow rev
 8. Backup reviewer after 24 hours without a review from the chain (section 3, Review). Flow review 1, D1.
 9. A card moves to Done only when all its PRs are merged, and a Done card is not moved back; missing work gets a new linked card (section 3, Done). Flow review 1, D3; the HD-44 move back to Review on 2026-12-10 is recorded as a one-time exception.
 
-Still open (TBC):
+Still open (TBC), to be decided at flow review 2 on 2026-12-25:
 
-- None.
+- Which requested changes send a card back to In Progress (section 3, Review). Open since flow review 1; two versions were proposed at the 2026-12-20 board walk.
+- Backup reviewer hand-over by the PR author: when 24 hours pass without a first review, the author calls the backup reviewer in the team chat and writes the hand-over in the PR (2026-12-20 board walk).
+- Ready trial from 2026-12-21: when Ready drops to 2 cards, the Service Request Manager pulls the next card from the agreed order without waiting for the weekly replenishment (2026-12-21 replenishment).
 
 ## Change log
 
