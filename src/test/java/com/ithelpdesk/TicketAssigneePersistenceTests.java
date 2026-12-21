@@ -47,6 +47,14 @@ class TicketAssigneePersistenceTests {
 		assertThat(load(ticketId).assigneeId()).isEqualTo("assigned-technician");
 	}
 
+	@Test
+	void loadsAnUnassignedTicketWithoutAnAssignee() {
+		UUID ticketId = creation.create("example-requester", "Network issue", "Synthetic ticket",
+				TicketCategory.NETWORK, TicketImpact.GROUP, TicketUrgency.HIGH, null, null).id();
+
+		assertThat(load(ticketId).assigneeId()).isNull();
+	}
+
 	private Ticket load(UUID ticketId) {
 		return new TransactionTemplate(transactions).execute(transaction -> tickets.findForUpdate(ticketId));
 	}
