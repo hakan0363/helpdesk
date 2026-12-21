@@ -116,7 +116,7 @@ Set your own `POSTGRES_PASSWORD` in `.env`. The file is ignored by Git; never co
 docker compose up -d --build --wait
 ```
 
-This builds the application image, starts PostgreSQL 17 and the application, and waits until both are healthy (NFR-04: within 60 s). Flyway creates the schema and loads 12 synthetic demo tickets from `src/main/resources/db/seed/`. The seed covers every category and every priority, and some tickets are already past their response deadline. It contains no real people or data. It is loaded only in this environment; the Maven tests do not use it, except `SeedDataTests`, which checks it against the domain rules.
+This builds the application image, starts PostgreSQL 17 and the application, and waits until both are healthy (NFR-04: within 60 s). Flyway creates the schema and loads 5 synthetic demo technicians and 15 synthetic demo tickets, three of them assigned, from `src/main/resources/db/seed/`. The seed covers every category and every priority, and some tickets are already past their response deadline. It contains no real people or data. It is loaded only in this environment; the Maven tests do not use it, except `SeedDataTests`, which checks it against the domain rules.
 
 - Health: `http://localhost:8080/actuator/health` (the only exposed Actuator endpoint)
 - API: `POST http://localhost:8080/api/tickets` (see "Create a ticket locally")
