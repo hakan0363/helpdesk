@@ -1,0 +1,7 @@
+card,first_in_progress,done,cycle_time_hours,cycle_time_days,review_hours,notes
+HD-8,2026-12-16T00:48,2026-12-17T13:00,36.2,1.51,24.4,returned from Review to In Progress once
+HD-10,2026-12-15T12:09,2026-12-15T22:01,9.87,0.41,7.23,Backlog->In Progress without Ready; In Progress->Review->In Progress in the same minute (12:32)
+HD-41,2026-12-08T16:41,2026-12-15T14:44,166.05,6.92,5.28,"started in week 2 (first In Progress 2026-12-08, moved back to Backlog the same minute); Backlog->Ready->In Progress in the same minute on 2026-12-14 22:16"
+HD-43,2026-12-10T18:03,2026-12-14T23:22,101.32,4.22,72.12,started in week 2
+HD-46,2026-12-15T01:14,2026-12-16T00:35,23.35,0.97,22.18,returned from Review to In Progress once
+HD-47,2026-12-16T09:14,2026-12-17T22:26,37.2,1.55,2.9,returned from Review to In Progress once
