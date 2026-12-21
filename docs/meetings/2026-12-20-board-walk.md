@@ -4,7 +4,7 @@
 |---|---|
 | Meeting type | Board walk (part 1: cards) and process review (part 2: week 4 plan) |
 | Date | 2026-12-20 |
-| Format | Questions from the Flow Lead asked in person; answers written by each member in the team chat |
+| Format | Questions from the Flow Lead and answers from each member, written in the team chat |
 | Record written by | İsmail Esat Uluöz, from the members' written answers |
 
 ## Attendees
@@ -36,7 +36,7 @@
 
 ### Week 3 metrics
 
-The Flow Lead presented `docs/metrics/2026-W3-summary.md`: 6 cards Done, median cycle time 36.7 h, one WIP breach (Review 3/2 on 2026-12-17 for one minute), three cards longer than 24 hours in Review (HD-43, HD-8, HD-55).
+The Flow Lead presented `docs/metrics/2026-W3-summary.md`: 6 cards Done, median cycle time 36.7 h, one WIP breach (Review 3/2 on 2026-12-17 for one minute), three cards longer than 24 hours in Review (HD-43, HD-8, HD-55). HD-8 got its first review after about 21 hours (PR opened 2026-12-16 12:27, first review 2026-12-17 09:42), so it was not a backup reviewer case; D1 is about the first review, not the total time in Review (Mehmet Balcı, review of PR #39).
 
 ### Answers
 
@@ -44,11 +44,11 @@ The Flow Lead presented `docs/metrics/2026-W3-summary.md`: 6 cards Done, median 
 |---|---|
 | Review breach of 2026-12-17 | Tufan Sengel: his move; HD-27 had entered Review and he moved HD-56 without looking at the board, then moved it back one minute later. He now checks the board right before moving a card. |
 | Backup reviewer (D1) | Ahmet Hakan Yıldırım: HD-55 passed 24 hours in Review while it was waiting for his own fixes (AI section and main merge), so it was not a backup case. Proposal from Mehmet Balcı, Ahmet Hakan Yıldırım and İbrahim As: when 24 hours pass without a first review, the PR author calls the backup reviewer in the team chat and writes the hand-over in the PR. |
-| Ready skipped (HD-10, HD-41, HD-56) | HD-10: Ahmet Hakan Yıldırım says Mehmet Balcı's D2 approval was written, but he forgot to move the card to Ready in Jira. HD-41: İbrahim As could not confirm a written approval; both moves were in the same minute on 2026-12-14 22:16. HD-56: Tufan Sengel moved it from Backlog to In Progress without an approval. All three will move cards through Ready from now on. Mehmet Balcı to confirm the approvals for HD-10 and HD-41. |
-| Changes requested in Review | Kanban policies v0.5 say the card returns to In Progress. Proposal (İsmail Esat Uluöz; agreed by Ahmet Hakan Yıldırım, İbrahim As and Mehmet Balcı): the card returns to In Progress when code, tests or document content change; changes to the PR description, links or checklist stay in Review. Mehmet Balcı: decided at flow review 2 on 2026-12-25. |
+| Ready skipped (HD-10, HD-41, HD-56) | HD-10: Ahmet Hakan Yıldırım says Mehmet Balcı's D2 approval was written, but he forgot to move the card to Ready in Jira. HD-41: İbrahim As could not confirm a written approval; both moves were in the same minute on 2026-12-14 22:16. HD-56: Tufan Sengel moved it from Backlog to In Progress without an approval. All three will move cards through Ready from now on. Mehmet Balcı (2026-12-21, review of PR #39): for HD-10 Ahmet Hakan Yıldırım's message was Mehmet Balcı's proposal of 2026-12-15, not an approval; HD-41 had no approval. HD-10, HD-41 and HD-56 are recorded as exceptions to the Ready rule. |
+| Changes requested in Review | Kanban policies v0.5 say the card returns to In Progress. Two versions: İsmail Esat Uluöz proposed that adding a missing PR description or document keeps the card in Review (Ahmet Hakan Yıldırım agreed). İbrahim As proposed the stricter version: the card returns to In Progress when code, tests or document content change; only changes to the PR description, links or checklist stay in Review. Mehmet Balcı: both versions go to flow review 2 on 2026-12-25. |
 | AD-1 (actor headers) | Tufan Sengel updated PR #38 so that read requests also use the headers: the ticket list (HD-49), reading comments and the dashboard. Approved by Mehmet Balcı, Ahmet Hakan Yıldırım, İbrahim As, Tufan Sengel and İsmail Esat Uluöz; HD-49 reads both headers and filters the list by the actor's access (İbrahim As). |
 | Review times for flow review 2 (A3) | Ahmet Hakan Yıldırım shares them on 2026-12-23. |
-| Week 4 owners | CR-01 document, acceptance criteria and traceability v2: Mehmet Balcı. CR-01 code: Tufan Sengel; İbrahim As supports the regression tests. Diagram update after escalation (A10): Tufan Sengel. Test deployment, v0.2 tag and rollback rehearsal: Ahmet Hakan Yıldırım (HD-65). İbrahim As offers to help with the test and CI evidence of traceability v2 (HD-48). |
+| Week 4 owners | CR-01 document, acceptance criteria and traceability v2: Mehmet Balcı. CR-01 code: Tufan Sengel; İbrahim As supports the regression tests. Diagram update after escalation (A10): Tufan Sengel. Test deployment, v0.2 tag and rollback rehearsal: Ahmet Hakan Yıldırım (HD-65). İbrahim As offers to help with the test and CI evidence of traceability v2 (HD-48). Note: at the 2026-12-21 replenishment the CR-01 code moved to İbrahim As, after HD-45 (Tufan Sengel and İbrahim As agreed in the team chat). |
 | Risks | Mehmet Balcı: HD-49 (requesters see their own tickets) is needed for the demo but has no owner. Ahmet Hakan Yıldırım: the test deployment uses Docker Compose with the GHCR image, and rollback means going back to the image of the previous commit SHA; there is no separate server. To be noted in R16. |
 
 ## Decisions
@@ -64,7 +64,7 @@ The Flow Lead presented `docs/metrics/2026-W3-summary.md`: 6 cards Done, median 
 
 | # | Action | Owner | Due |
 |---|---|---|---|
-| A1 | Confirm the written D2 approvals for HD-10 and HD-41. | Mehmet Balcı | next board walk |
+| A1 | Confirm the written D2 approvals for HD-10 and HD-41. | Mehmet Balcı | done 2026-12-21: no approvals, recorded as exceptions |
 | A2 | Agree the StatusHistory design for HD-45. | Tufan Sengel, İbrahim As | – |
 | A3 | Share the review times from GitHub. | Ahmet Hakan Yıldırım | 2026-12-23 |
 | A4 | Add the test deployment note to R16 in the risk register. | İsmail Esat Uluöz | – |

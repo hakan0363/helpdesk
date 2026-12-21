@@ -17,7 +17,7 @@ Prepared with AI assistance (Claude): reading the Jira history, the calculations
 ## Observations
 
 - The 85th percentile is HD-41 (166.1 h): its first move to In Progress was on 2026-12-08, when it was moved back to Backlog the same minute because it waited for HD-7. Without that first move, its cycle time would be about 16 h. HD-43 (101.3 h) started in week 2.
-- Time in Review: HD-43 72.1 h, HD-8 24.4 h, HD-46 22.2 h; the other Done cards less than 8 h. At the end of the week HD-55 had been in Review for 57.4 h and HD-27 for 48.4 h.
+- Time in Review: HD-43 72.1 h, HD-8 24.4 h, HD-46 22.2 h; the other Done cards less than 8 h. At the end of the week HD-55 had been in Review for 57.4 h and HD-27 for 25.1 h.
 - Backup reviewer rule (flow review 1, D1: backup after 24 hours): in week 3, three cards stayed in Review longer than 24 hours (HD-43, HD-8 and HD-55). This is input for flow review 2.
 - Three cards went back from Review to In Progress after review comments (HD-8, HD-46, HD-47). Whether this should be the rule is an open point from flow review 1 (Tufan Sengel).
 
