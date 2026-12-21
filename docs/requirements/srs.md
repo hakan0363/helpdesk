@@ -2,12 +2,12 @@
 
 | | |
 | --- | --- |
-| Card | HD-26 (part 1), HD-27 (section 5); HD-28 follows |
+| Card | HD-26 (part 1), HD-27 (section 5), HD-58 (CR-01); HD-28 follows |
 | Owner | Mehmet Balcı (Service Request Manager) |
-| Version | 0.2 |
+| Version | 0.3 |
 | Status | Draft |
-| Basis | Requirements baseline v0.2 ([`requirements-register.md`](requirements-register.md), approved in HD-32, CR-00) |
-| Date | 2026-12-17 |
+| Basis | Requirements baseline v0.3 ([`requirements-register.md`](requirements-register.md); v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58) |
+| Date | 2026-12-21 |
 
 The structure follows the requirements document structure of Sommerville, *Software Engineering*, chapter 4. Requirement IDs and values come from `requirements-register.md`; if this document and the register differ, the register is correct and this document must be fixed.
 
@@ -28,13 +28,13 @@ This document specifies the requirements of the IT Help Desk system for the IT S
 5. Basic service dashboard
 6. Comments on a ticket (SR-14)
 
-Category change (SR-15) is a Should requirement.
+Category change (SR-15) is a Should requirement. Escalation of overdue P1 and P2 tickets (SR-16) is also a Should requirement.
 
 | | |
 | --- | --- |
 | **Deferred** | E-mail notifications, automatic diagnosis, integration with external systems (LDAP/SSO, asset inventory) |
 | **Out of scope** | Mobile app, real university accounts or data |
-| **Not in baseline v0.2** | Escalation. It will enter as CR-01 after a new customer review. Until then the system has no escalation rule. |
+| **Added by CR-01** | Escalation of overdue P1 and P2 tickets (SR-16), agreed with the role-player on 2026-12-19 (change log CR-01). |
 
 ### 1.3 System context
 
@@ -111,9 +111,9 @@ To be completed. Current references:
 
 ### 5.1 How to read this section
 
-This section lists the system requirements SR-01 to SR-15 of [requirements register v0.2](requirements-register.md) (approved in HD-32, CR-00). Statement, priority, dependencies, verification method and source are copied from the register without change; if this section and the register differ, the register is correct and this section must be fixed.
+This section lists the system requirements SR-01 to SR-16 of [requirements register v0.3](requirements-register.md) (v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58). Statement, priority, dependencies, verification method and source are copied from the register without change; if this section and the register differ, the register is correct and this section must be fixed.
 
-**Cards** and **Tests** show the state of `main` on 2026-12-17. A card that is not Done shows its status. The full trace with design and CI evidence is in the [traceability matrix](traceability-matrix.md).
+**Cards** and **Tests** show the state of `main` on 2026-12-17 (SR-08 and SR-16: 2026-12-21). A card that is not Done shows its status. The full trace with design and CI evidence is in the [traceability matrix](traceability-matrix.md).
 
 ### 5.2 SR-01 Create a ticket with the required fields
 
@@ -231,11 +231,11 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 
 | | |
 | --- | --- |
-| Statement | A RESOLVED ticket with no requester action for 120 hours, counted from the time it entered RESOLVED, shall be closed automatically when 120 hours have passed, with SYSTEM recorded as actor. |
+| Statement | A RESOLVED ticket with no requester action for 120 hours, counted from the time it entered RESOLVED, shall be closed automatically when 120 hours have passed, with SYSTEM recorded as actor. A comment alone shall not reset or stop the 120 hours; if the resolution is not sufficient, the requester reopens the ticket (SR-13). |
 | Priority | Could |
 | Depends on | SR-05 |
 | Verification | Unit test with controlled clock (119:59:59, 120:00:00) |
-| Source | Duke (10-day practice); Interview 01 (answer 13, F3); Customer review 1 (answer 20) |
+| Source | Duke (10-day practice); Interview 01 (answer 13, F3); Customer review 1 (answer 20); clarification C-01 (2026-12-19) |
 | Cards | HD-51 (Backlog) |
 | Tests | not yet |
 
@@ -323,14 +323,26 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Cards | HD-7, HD-8, HD-34 (Backlog), HD-45 (Ready), HD-47 |
 | Tests | [`StatusTransitionRuleTest`](../../src/test/java/com/ithelpdesk/domain/StatusTransitionRuleTest.java) and [`TicketStatusChangeTest`](../../src/test/java/com/ithelpdesk/domain/TicketStatusChangeTest.java): ASSIGNED and IN_PROGRESS return to OPEN only with `CATEGORY_CHANGE`. [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java): only the IT manager moves a ticket back to OPEN. The category change itself (IT manager only, reason, location and qualification checks) is HD-34 |
 
-### 5.17 Open questions
+### 5.17 SR-16 Escalate overdue P1 and P2 tickets
 
-Questions Q1 to Q17 of the register are answered; their answers are part of the statements above. These points are still open and are not decided here:
+| | |
+| --- | --- |
+| Statement | A P1 or P2 ticket shall be marked as escalated while the current time is strictly after its current response deadline (SR-07) and the ticket has not entered IN_PROGRESS in the current response cycle. The system shall set and remove the mark without manager approval and shall re-evaluate it after a priority override. Escalation shall not change the priority, status, assignee, the start time of the response cycle or the response deadline. The mark shall end when the ticket enters IN_PROGRESS or no longer meets these conditions, for example after an override to P3 or P4; the escalation record shall be kept. At most one escalation record shall be stored per response cycle; a reopen starts a new cycle in which the rule applies again. The IT manager shall see escalated tickets in a separate dashboard list, P1 before P2, then the longest time past the deadline first; the assigned technician shall see the mark on their own ticket. P3 and P4 tickets stay in the overdue list of SR-12. |
+| Priority | Should |
+| Depends on | SR-03, SR-04, SR-07, SR-12 |
+| Verification | Unit test with controlled clock (exactly at the deadline: not escalated; +1 s: escalated) + acceptance test (dashboard list) |
+| Source | CR-01: role-player written answers, three rounds, 2026-12-19 ([round 1](../meetings/cr-01-answers-round-1-tr.txt), [round 2](../meetings/cr-01-answers-round-2-tr.txt), [round 3](../meetings/cr-01-answers-round-3-tr.txt)); instructor's change challenge |
+| Cards | HD-58 (In Progress); implementation card opened after HD-58 (İbrahim As); acceptance criteria in [ready-stories.md](ready-stories.md) |
+| Tests | not yet |
 
-| # | Question | Affects | Next step |
+### 5.18 Open questions
+
+Questions Q1 to Q17 of the register are answered; their answers are part of the statements above. The two points that were open in version 0.2 are closed:
+
+| # | Question | Affects | Status |
 | --- | --- | --- | --- |
-| OQ-1 | SR-08 closes a RESOLVED ticket after 120 hours with "no requester action". Which requester actions count (for example a comment, or only close and reopen) is not defined in the register. | SR-08, HD-51 | Ask the role-player before HD-51 is implemented |
-| OQ-2 | Escalation (the instructor's change challenge) is not in baseline v0.2 on purpose. Its rules are not defined yet. | New requirement, CR-01 | Ask the role-player; enter it through CR-01 in the change log |
+| OQ-1 | SR-08 closes a RESOLVED ticket after 120 hours with "no requester action". Which requester actions count (for example a comment, or only close and reopen) was not defined in the register. | SR-08, HD-51 | Closed: a comment does not count; the requester reopens (C-01, 2026-12-19). SR-08 updated. |
+| OQ-2 | Escalation (the instructor's change challenge) was not in baseline v0.2 on purpose. | New requirement, CR-01 | Closed: escalation agreed as SR-16 through CR-01 (2026-12-19). |
 
 ## 6. Non-functional requirements and constraints
 
