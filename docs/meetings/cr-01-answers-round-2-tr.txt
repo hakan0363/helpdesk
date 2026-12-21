@@ -1,0 +1,4 @@
+1. Evet, ek bekleme süresi olmasın. P1 için tam 1 saatte eskalasyon başlamasın, süre aşıldığı anda başlasın.
+2. P2'den P3'e düşürülürse eskalasyon işareti kaldırılsın ancak geçmiş kaydı korunsun. 10 saattir bekleyen P3, P2'ye yükseltilirse hemen eskale edilsin. SLA başlangıç zamanı değişmesin. Aynı SLA döngüsünde mükerrer eskalasyon kaydı oluşturulmasın.
+3. Önce P1, ardından P2 gösterilsin. Aynı öncelikteki talepler arasında SLA süresini en fazla aşan en üstte yer alsın.
+4. Should (olsa iyi olur) olsun. Kritik taleplerin takibini kolaylaştırıyor ancak sistemin temel işleyişi için zorunlu değil.

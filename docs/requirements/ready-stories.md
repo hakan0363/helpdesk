@@ -74,3 +74,27 @@ Copied to the Jira cards on 2026-12-07.
 - HD-10: Given a RESOLVED ticket that was never reopened, when the requester reopens it, then the status becomes REOPENED, the reopen count is 1 and the assignee is cleared. Given a ticket reopened once from RESOLVED and once from CLOSED, when the requester tries to reopen it again, then it is rejected and the status is unchanged (the limit of 2 is shared, SR-13).
 
 Later backlog cards: comments (SR-14, HD-33), category change (SR-15, HD-34), SLA breach record (SR-07, HD-35), dashboard (SR-12, HD-36 and HD-37). No card of their own yet: the 120 h auto-close (SR-08; HD-8 only names SYSTEM as the actor), scoped read access (SR-11), override history (SR-04).
+
+## Added with CR-01 (HD-58, 2026-12-21)
+
+### Escalate overdue P1 and P2 tickets · TDD: İbrahim
+**Requirements:** SR-16 (with SR-03, SR-04, SR-07, SR-12)
+As the IT manager, I want P1 and P2 tickets that miss their response deadline to be marked as escalated so that critical requests are not overlooked.
+
+- Given a P1 ticket created at 09:00 that has not entered IN_PROGRESS, when the time is exactly 10:00:00, then it is not escalated; at 10:00:01 it is escalated.
+- Given a P2 ticket that has not entered IN_PROGRESS, when 6 hours and 1 second have passed since creation, then it is escalated.
+- Given a P3 or P4 ticket past its response deadline, then it is not escalated and stays in the overdue list (SR-12).
+- Given a ticket is escalated, then its priority, status, assignee, response cycle start and response deadline are unchanged.
+- Given an escalated ticket, when it enters IN_PROGRESS, then the mark is removed and the escalation record is kept.
+- Given an escalated P2 ticket, when its priority is lowered to P3, then the mark is removed and the escalation record is kept.
+- Given a P3 ticket waiting for 10 hours, when its priority is raised to P2, then it is escalated immediately and the start of the response cycle does not change.
+- Given an escalated P1 ticket waiting for 2 hours, when its priority is lowered to P2, then the mark is removed; if it is still not IN_PROGRESS after 6 hours and 1 second from the cycle start, it is marked again and no second escalation record is stored.
+- Given a P1 ticket whose response deadline passed at 10:00:00 and that was not evaluated since, when it enters IN_PROGRESS at 10:05, then one escalation record is stored and the ticket is not marked.
+- Given an overdue P2 ticket that was not evaluated since its deadline, when its priority is lowered to P3, then one escalation record is stored and the ticket is not marked.
+- Given an escalated ticket that is resolved and reopened, when the new response deadline of the new cycle passes, then it can be escalated again and a new record is stored; earlier records are kept.
+- Given several escalated tickets, when the IT manager opens the escalated list, then P1 tickets come before P2 tickets, and within each priority the ticket longest past its deadline comes first.
+- Given an escalated ticket, when its assigned technician views it, then the escalation mark is shown.
+- Escalation is set and removed by the system, without manager approval; there is no manual escalate or cancel.
+- All time checks use the shared Clock (AD-3) and are tested with a controlled clock.
+
+Notes: Priority override has no API in this release (SR-04, HD-50 out of scope), so the override criteria are tested at domain or service level. The escalated list and the technician's view need the dashboard (HD-36) and role-scoped reads (HD-49, AD-1); if those are not merged, the service that returns the list in this order and the mark on the ticket are tested directly and the API part is recorded as a limitation.
