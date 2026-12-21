@@ -16,8 +16,8 @@ Names follow the code on `main` (HD-5): "Priority" is `TicketPriority` and "Cate
 | TicketStatus | enum: 6 statuses | SR-05 |
 | TicketPriority | enum: P1–P4, static `from(impact, urgency)` = SR-03 matrix (in code since HD-5) | SR-03, SR-07 |
 | TicketImpact / TicketUrgency | enums (3 values each) | SR-03 decision table |
-| StatusHistory | entity (part of Ticket) | SR-09, SR-04 (reason) |
-| ChangeType | enum: STATUS, PRIORITY, ASSIGNMENT | SR-09 |
+| StatusHistory | entity (part of Ticket) | SR-09, SR-04 and SR-15 (reason) |
+| ChangeType | enum: STATUS, PRIORITY, CATEGORY, ASSIGNMENT | SR-09, SR-15 |
 | Comment | entity (part of Ticket) | **SR-14** (role-player follow-up 3, HD-20) |
 | TicketStateMachine | rule | SR-05 (İsmail, HD-7) |
 | AssignmentPolicy | rule | SR-10 (Tufan, HD-6) |
@@ -50,6 +50,9 @@ Names follow the code on `main` (HD-5): "Priority" is `TicketPriority` and "Cate
 - HD-5 (PR #9) introduced `Ticket` (record), `TicketCategory`, `TicketImpact`, `TicketUrgency`, `TicketPriority` (with `from`), `TicketStatus`, `TicketValidationException`. The diagram uses these names.
 - Code today stores the requester as `requesterId : String` (no `User` class yet). The diagram keeps the target association Ticket → User (requester); `User` comes with HD-6/HD-8.
 - Not in code yet (target model): User, Role, StatusHistory, ChangeType, Comment, assignee, reopenCount, resolvedAt/closedAt, TicketStateMachine, AssignmentPolicy.
+
+## Change log
+- 2026-12-16 (HD-47): `ChangeType` has the new value `CATEGORY`; the `StatusHistory` note now says that category changes are stored and that a priority override (SR-04) and a category change (SR-15) store a reason (SR-09). `ChangeType` is not in the code yet: HD-45 (ticket history) adds it, so this diagram is the target for that card. No other changes. Source: `docs/requirements/requirements-register.md` on `main` @ `76079b2`.
 
 ## How to re-render
 
