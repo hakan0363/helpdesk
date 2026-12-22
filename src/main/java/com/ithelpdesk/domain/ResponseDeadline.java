@@ -41,7 +41,7 @@ public final class ResponseDeadline {
 	}
 
 	public boolean isEscalated(Clock clock) {
-		return false;
+		return (priority == TicketPriority.P1 || priority == TicketPriority.P2) && isOverdue(clock);
 	}
 
 	public Instant cycleStartedAt() {
