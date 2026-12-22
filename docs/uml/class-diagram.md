@@ -51,7 +51,7 @@ Names follow the code on `main` (HD-5): "Priority" is `TicketPriority` and "Cate
 - Comment edit/delete/attachments (excluded by SR-14).
 - Escalation fields (CR-01, week 3). JPA entities and mappers (repository layer, plain hand-written mappers). Dashboard read models (service layer).
 
-## Alignment with code (2026-12-22, `main` @ `09a6139`)
+## Alignment with code (2026-12-22, `main` @ `bac442c`)
 - HD-5 (PR #9) introduced `Ticket` (record), `TicketCategory`, `TicketImpact`, `TicketUrgency`, `TicketPriority` (with `from`), `TicketStatus`, `TicketValidationException`. The diagram uses these names.
 - The code stores references as ids: `requesterId` and `assigneeId` in `Ticket`. The diagram shows them as associations.
 - In code, but in another class than in the diagram: `reopenCount` and `closedAt` are in `ReopenHistory` (HD-10), and the start of the response cycle is in `ResponseDeadline` (HD-9).
@@ -59,7 +59,7 @@ Names follow the code on `main` (HD-5): "Priority" is `TicketPriority` and "Cate
 - Not in code yet (target model): Comment (HD-33), `resolvedAt` (HD-51), the `name` of a User.
 
 ## Change log
-- 2026-12-22 (HD-63): names aligned with the code: `StatusTransitionRule.allows` (was `TicketStateMachine.canTransition`), `AssignmentPolicy.decide` with `AssignmentDecision` (was `check` with `AssignmentResult`), without the set of active statuses. `Technician` is a class of its own and holds the assignee and category associations. `oldValue` and `newValue` of `StatusHistory` are optional, as in HD-45. The Comment note no longer calls Q12 pending: customer review 1 answered it. Source: `main` @ `09a6139`.
+- 2026-12-22 (HD-63): names aligned with the code: `StatusTransitionRule.allows` (was `TicketStateMachine.canTransition`), `AssignmentPolicy.decide` with `AssignmentDecision` (was `check` with `AssignmentResult`), without the set of active statuses. `Technician` is a class of its own and holds the assignee and category associations. `oldValue` and `newValue` of `StatusHistory` are optional, as in HD-45. The Comment note no longer calls Q12 pending: customer review 1 answered it. Source: `main` @ `bac442c`.
 - 2026-12-16 (HD-47): `ChangeType` has the new value `CATEGORY`; the `StatusHistory` note now says that category changes are stored and that a priority override (SR-04) and a category change (SR-15) store a reason (SR-09). `ChangeType` is not in the code yet: HD-45 (ticket history) adds it, so this diagram is the target for that card. No other changes. Source: `docs/requirements/requirements-register.md` on `main` @ `76079b2`.
 
 ## How to re-render

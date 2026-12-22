@@ -5,7 +5,7 @@
 ' Source: requirements-register-v0.2-proposed.md, ready-stories-v0.2-proposed.md (main @ c073932)
 ' 2026-12-05: names aligned with the HD-5 code on main @ 415aee9 (TicketCategory, TicketImpact,
 '             TicketUrgency, TicketPriority.from instead of a separate PriorityMatrix).
-' 2026-12-22: rule classes, Technician and optional history values aligned with main @ 09a6139 (HD-63).
+' 2026-12-22: rule classes, Technician and optional history values aligned with main @ bac442c (HD-63).
 ' Package com.ithelpdesk.domain - plain Java 21, no framework (checked by an ArchUnit test)
 
 title IT Help Desk - Domain Class Diagram (draft v0.1, HD-19)
