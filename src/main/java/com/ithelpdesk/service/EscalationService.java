@@ -44,15 +44,19 @@ public class EscalationService {
 	}
 
 	public List<Ticket> escalatedTickets() {
-		var snapshot = Clock.fixed(clock.instant(), ZoneOffset.UTC);
-		var marked = tickets.escalationCandidates().stream()
-				.filter(ticket -> ticket.responseDeadline().isEscalated(snapshot))
-				.toList();
-		records.recordIfAbsent(marked);
-		return marked.stream()
+		return evaluateAll(tickets.escalationCandidates()).stream()
 				.sorted(Comparator.comparing(Ticket::priority)
 						.thenComparing(ticket -> ticket.responseDeadline().deadlineAt()))
 				.toList();
+	}
+
+	List<Ticket> evaluateAll(List<Ticket> candidates) {
+		var snapshot = Clock.fixed(clock.instant(), ZoneOffset.UTC);
+		var marked = candidates.stream()
+				.filter(ticket -> ticket.responseDeadline().isEscalated(snapshot))
+				.toList();
+		records.recordIfAbsent(marked);
+		return marked;
 	}
 
 	/** Capture the previous deadline before either a response or a priority change can hide it. */
