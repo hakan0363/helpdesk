@@ -64,6 +64,7 @@ class TicketEntity {
 	private Instant responseCycleStartedAt;
 	private Instant responseDeadlineAt;
 	private Boolean responseRecorded;
+	private String assigneeId;
 
 	protected TicketEntity() {
 	}
@@ -89,12 +90,13 @@ class TicketEntity {
 				? ResponseDeadline.start(createdAt, priority)
 				: ResponseDeadline.restore(responseCycleStartedAt, priority, responseDeadlineAt, responseRecorded);
 		return new Ticket(id, requesterId, title, description, category, impact, urgency, location, phone,
-				status, priority, createdAt, deadline);
+				status, priority, createdAt, deadline, assigneeId);
 	}
 
 	void updateLifecycle(Ticket ticket) {
 		var deadline = ticket.responseDeadline();
 		status = ticket.status();
+		assigneeId = ticket.assigneeId();
 		responseCycleStartedAt = deadline.cycleStartedAt();
 		responseDeadlineAt = deadline.deadlineAt();
 		responseRecorded = deadline.responded();
