@@ -21,6 +21,7 @@ import com.ithelpdesk.domain.TransitionReason;
 import com.ithelpdesk.domain.User;
 import com.ithelpdesk.service.TicketCreationService;
 import com.ithelpdesk.service.TicketStatusService;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -35,7 +36,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:ticketreads;MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
+@SpringBootTest(properties = "spring.datasource.url=${TICKET_READ_TEST_URL:jdbc:h2:mem:ticketreads;MODE=PostgreSQL;DB_CLOSE_DELAY=-1}")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @Transactional
@@ -48,7 +49,7 @@ class TicketReadTests {
 	@Autowired TicketCreationService creation;
 	@Autowired TicketStatusService statuses;
 	@Autowired JdbcTemplate database;
-	@Autowired jakarta.persistence.EntityManager entities;
+	@Autowired EntityManager entities;
 	@MockitoBean Clock clock;
 
 	private Ticket assigned;
@@ -140,6 +141,22 @@ class TicketReadTests {
 		read(LIST + suffix, " ", "IT_MANAGER").andExpect(status().isBadRequest());
 		read(LIST + suffix, "alice", "ADMIN").andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.errors.X-Actor-Role").exists());
+	}
+
+	@Test
+	void rejectsAmbiguousIdentityHeaders() throws Exception {
+		mvc.perform(get(LIST).header("X-Actor-Id", "alice", "bob").header("X-Actor-Role", "REQUESTER"))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.X-Actor-Id").exists());
+		mvc.perform(get(LIST).header("X-Actor-Id", "alice").header("X-Actor-Role", "IT_MANAGER", "REQUESTER"))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.X-Actor-Role").exists());
+	}
+
+	@Test
+	void deniedReadCannotRecordAnEscalationOrExposeTicketData() throws Exception {
+		when(clock.instant()).thenReturn(START.plusSeconds(3601));
+		read(LIST + "/" + assigned.id(), "bob", "REQUESTER").andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.description").doesNotExist());
+		assertThat(database.queryForObject("select count(*) from ticket_escalations", Integer.class)).isZero();
 	}
 
 	@Test
