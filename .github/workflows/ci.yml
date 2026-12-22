@@ -115,12 +115,16 @@ jobs:
         uses: docker/build-push-action@v7
         with: *build-options
 
-      # A failed pull is retried, and the pull time does not count in the 60 s of NFR-04.
+      # A failed pull is retried. The pull time is logged separately from the start-up time (NFR-04).
       - name: Pull the PostgreSQL image (up to 3 attempts)
         run: |
           cp .env.example .env
+          start=$(date +%s)
           for attempt in 1 2 3; do
-            if docker compose pull db; then exit 0; fi
+            if docker compose pull db; then
+              echo "PostgreSQL image pulled after $(( $(date +%s) - start )) s"
+              exit 0
+            fi
             echo "Pull attempt $attempt failed"
             sleep $(( attempt * 10 ))
           done
