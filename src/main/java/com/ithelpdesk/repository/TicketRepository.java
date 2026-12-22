@@ -5,9 +5,11 @@ import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.UUID;
 
+import com.ithelpdesk.domain.Role;
 import com.ithelpdesk.domain.Ticket;
 import com.ithelpdesk.domain.TicketPriority;
 import com.ithelpdesk.domain.TicketStatus;
+import com.ithelpdesk.domain.User;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,6 +39,29 @@ public class TicketRepository {
 				""", TicketEntity.class)
 				.setParameter("priorities", List.of(TicketPriority.P1, TicketPriority.P2))
 				.getResultList().stream().map(TicketEntity::toDomain).toList();
+	}
+
+	/** Apply the same SR-11 scope to collection and single-ticket reads. */
+	public List<Ticket> findVisibleTo(User actor, UUID ticketId) {
+		String scope = switch (actor.role()) {
+			case REQUESTER -> "t.requesterId = :actorId";
+			case TECHNICIAN -> "t.assigneeId = :actorId";
+			case IT_MANAGER -> "1 = 1";
+		};
+		String filter = ticketId == null ? " order by t.createdAt desc, t.id" : " and t.id = :ticketId";
+		var query = entities.createQuery("select t from TicketEntity t where " + scope + filter, TicketEntity.class);
+		if (actor.role() != Role.IT_MANAGER) {
+			query.setParameter("actorId", actor.id());
+		}
+		if (ticketId != null) {
+			// Keep the assignment stable until the matching history has been read.
+			query.setParameter("ticketId", ticketId).setLockMode(LockModeType.PESSIMISTIC_READ);
+		}
+		return query.getResultList().stream().map(TicketEntity::toDomain).toList();
+	}
+
+	public boolean exists(UUID id) {
+		return entities.find(TicketEntity.class, id) != null;
 	}
 
 	public Ticket findForUpdate(UUID id) {
