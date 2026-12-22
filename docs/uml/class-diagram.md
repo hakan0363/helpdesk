@@ -54,9 +54,11 @@ Names follow the code on `main` (HD-5): "Priority" is `TicketPriority` and "Cate
 ## Alignment with code (2026-12-22, `main` @ `bac442c`)
 - HD-5 (PR #9) introduced `Ticket` (record), `TicketCategory`, `TicketImpact`, `TicketUrgency`, `TicketPriority` (with `from`), `TicketStatus`, `TicketValidationException`. The diagram uses these names.
 - The code stores references as ids: `requesterId` and `assigneeId` in `Ticket`. The diagram shows them as associations.
+- The diagram uses the id types `TicketId` and `UserId`; the code uses `UUID` for a ticket and `String` for a user.
 - In code, but in another class than in the diagram: `reopenCount` and `closedAt` are in `ReopenHistory` (HD-10), and the start of the response cycle is in `ResponseDeadline` (HD-9).
 - In code, but not in the diagram: `StatusChangePermission` (HD-8), `ReopenPolicy` (HD-10) and `SlaTracker` (HD-35).
 - Not in code yet (target model): Comment (HD-33), `resolvedAt` (HD-51), the `name` of a User.
+- Not in configuration yet: the limit of 4 active tickets. `AssignmentPolicy` takes it as a constructor argument; the property comes with the assignment endpoint (HD-62). The active statuses are already in `application.properties`.
 
 ## Change log
 - 2026-12-22 (HD-63): names aligned with the code: `StatusTransitionRule.allows` (was `TicketStateMachine.canTransition`), `AssignmentPolicy.decide` with `AssignmentDecision` (was `check` with `AssignmentResult`), without the set of active statuses. `Technician` is a class of its own and holds the assignee and category associations. `oldValue` and `newValue` of `StatusHistory` are optional, as in HD-45. The Comment note no longer calls Q12 pending: customer review 1 answered it. Source: `main` @ `bac442c`.
