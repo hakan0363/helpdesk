@@ -3,7 +3,6 @@ package com.ithelpdesk.service;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -43,16 +42,15 @@ public class EscalationService {
 	}
 
 	public List<Ticket> escalatedTickets() {
-		var now = clock.instant();
-		var marked = new ArrayList<Ticket>();
-		for (var ticket : tickets.escalationCandidates()) {
-			if (evaluate(ticket, now)) {
-				marked.add(ticket);
-			}
-		}
-		marked.sort(Comparator.comparing(Ticket::priority)
-				.thenComparing(ticket -> ticket.responseDeadline().deadlineAt()));
-		return marked;
+		var snapshot = Clock.fixed(clock.instant(), ZoneOffset.UTC);
+		var marked = tickets.escalationCandidates().stream()
+				.filter(ticket -> ticket.responseDeadline().isEscalated(snapshot))
+				.toList();
+		records.recordIfAbsent(marked);
+		return marked.stream()
+				.sorted(Comparator.comparing(Ticket::priority)
+						.thenComparing(ticket -> ticket.responseDeadline().deadlineAt()))
+				.toList();
 	}
 
 	/** Capture the previous deadline before either a response or a priority change can hide it. */
@@ -60,7 +58,7 @@ public class EscalationService {
 		if (!ticket.responseDeadline().isEscalated(Clock.fixed(at, ZoneOffset.UTC))) {
 			return false;
 		}
-		records.recordIfAbsent(ticket);
+		records.recordIfAbsent(List.of(ticket));
 		return true;
 	}
 

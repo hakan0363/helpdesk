@@ -19,6 +19,7 @@ import com.ithelpdesk.domain.User;
 import com.ithelpdesk.repository.TicketRepository;
 import com.ithelpdesk.service.EscalationService;
 import com.ithelpdesk.service.TicketCreationService;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -39,7 +40,7 @@ class EscalationPersistenceTests {
 	@Autowired TicketRepository tickets;
 	@Autowired EscalationService escalations;
 	@Autowired JdbcTemplate database;
-	@Autowired jakarta.persistence.EntityManager entities;
+	@Autowired EntityManager entities;
 
 	@Test
 	void ordersByPriorityThenEarliestDeadlineAndPreservesTheTicket() {
@@ -66,6 +67,9 @@ class EscalationPersistenceTests {
 		assertThat(records(ticket)).containsExactly("P2");
 		assertThat(escalations.isEscalated(ticket.id())).isFalse();
 		assertThat(reload(ticket).priority()).isEqualTo(TicketPriority.P3);
+		assertThat(database.queryForObject("""
+				select reason from ticket_history where ticket_id = ? and change_type = 'PRIORITY'
+				""", String.class, ticket.id())).isEqualTo("Reduced impact");
 	}
 
 	@Test

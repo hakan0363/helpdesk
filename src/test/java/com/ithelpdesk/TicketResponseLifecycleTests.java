@@ -17,6 +17,7 @@ import com.ithelpdesk.domain.StatusHistory;
 import com.ithelpdesk.domain.Ticket;
 import com.ithelpdesk.domain.TicketCategory;
 import com.ithelpdesk.domain.TicketImpact;
+import com.ithelpdesk.domain.TicketPriority;
 import com.ithelpdesk.domain.TicketStatus;
 import com.ithelpdesk.domain.TicketUrgency;
 import com.ithelpdesk.domain.TransitionReason;
@@ -210,6 +211,17 @@ class TicketResponseLifecycleTests {
 	void requiresAReason(ChangeType type) {
 		assertThatThrownBy(() -> new StatusHistory(type, "old", "new", MANAGER, CREATED, "  "))
 				.isInstanceOf(IllegalArgumentException.class);
+	}
+
+	@Test
+	void capturesAnUnobservedP1EscalationFiveMinutesAfterTheDeadline() {
+		var id = createTicket();
+		escalations.overridePriority(id, TicketPriority.P1, MANAGER, "Network outage");
+		transition(id, TicketStatus.ASSIGNED);
+		when(clock.instant()).thenReturn(CREATED.plusSeconds(3900));
+		transition(id, TicketStatus.IN_PROGRESS);
+		assertThat(escalationStarts(id)).containsExactly(CREATED);
+		assertThat(escalations.isEscalated(id)).isFalse();
 	}
 
 	private java.util.List<Instant> escalationStarts(UUID id) {
