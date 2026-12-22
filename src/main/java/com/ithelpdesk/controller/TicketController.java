@@ -1,10 +1,14 @@
 package com.ithelpdesk.controller;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import com.ithelpdesk.domain.StatusHistory;
 import com.ithelpdesk.domain.TicketCategory;
 import com.ithelpdesk.domain.TicketImpact;
 import com.ithelpdesk.domain.TicketPriority;
@@ -12,19 +16,48 @@ import com.ithelpdesk.domain.TicketStatus;
 import com.ithelpdesk.domain.TicketUrgency;
 import com.ithelpdesk.domain.TicketValidationException;
 import com.ithelpdesk.service.TicketCreationService;
+import com.ithelpdesk.service.TicketReadService;
+import com.ithelpdesk.service.TicketReadService.Summary;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class TicketController {
 	private final TicketCreationService ticketCreation;
+	private final TicketReadService ticketReads;
 
-	public TicketController(TicketCreationService ticketCreation) {
+	public TicketController(TicketCreationService ticketCreation, TicketReadService ticketReads) {
 		this.ticketCreation = ticketCreation;
+		this.ticketReads = ticketReads;
+	}
+
+	@GetMapping("/api/tickets")
+	List<Summary> list(@RequestHeader HttpHeaders headers) {
+		return ticketReads.list(ActorHeaders.read(headers));
+	}
+
+	@GetMapping("/api/tickets/{id}")
+	TicketDetails get(@PathVariable UUID id, @RequestHeader HttpHeaders headers) {
+		var details = ticketReads.get(ActorHeaders.read(headers), id);
+		return new TicketDetails(details.summary(), details.description(), details.history());
+	}
+
+	@ExceptionHandler(SecurityException.class)
+	@ResponseStatus(HttpStatus.FORBIDDEN)
+	void forbidden() {
+	}
+
+	@ExceptionHandler(NoSuchElementException.class)
+	@ResponseStatus(HttpStatus.NOT_FOUND)
+	void notFound() {
 	}
 
 	@PostMapping("/api/tickets")
@@ -62,6 +95,9 @@ public class TicketController {
 
 	record TicketCreated(UUID id, TicketStatus status, TicketPriority priority, Instant createdAt,
 			Instant responseDeadlineAt) {
+	}
+
+	record TicketDetails(@JsonUnwrapped Summary summary, String description, List<StatusHistory> history) {
 	}
 
 	record FieldErrors(Map<String, String> errors) {
