@@ -23,6 +23,7 @@ import com.ithelpdesk.domain.TransitionReason;
 import com.ithelpdesk.domain.User;
 import com.ithelpdesk.repository.TicketHistoryRepository;
 import com.ithelpdesk.repository.TicketRepository;
+import com.ithelpdesk.service.EscalationService;
 import com.ithelpdesk.service.SlaBreachService;
 import com.ithelpdesk.service.TicketCreationService;
 import com.ithelpdesk.service.TicketStatusService;
@@ -54,6 +55,7 @@ class TicketResponseLifecycleTests {
 	@MockitoBean Clock clock;
 	@Autowired TicketCreationService creation;
 	@Autowired TicketStatusService statuses;
+	@Autowired EscalationService escalations;
 	@Autowired SlaBreachService sla;
 	@Autowired JdbcTemplate database;
 	@Autowired PlatformTransactionManager transactions;
@@ -66,6 +68,8 @@ class TicketResponseLifecycleTests {
 		when(clock.instant()).thenReturn(late);
 		var answered = transition(ticketId, TicketStatus.IN_PROGRESS);
 		assertThat(answered.responseDeadline().responded()).isTrue();
+		assertThat(escalationStarts(ticketId)).containsExactly(CREATED);
+		assertThat(escalations.isEscalated(ticketId)).isFalse();
 		assertThat(sla.getBreachesFor(ticketId)).hasSize(1);
 
 		transition(ticketId, TicketStatus.RESOLVED);
@@ -76,7 +80,10 @@ class TicketResponseLifecycleTests {
 		assertThat(reopened.responseDeadline().deadlineAt()).isEqualTo(reopenedAt.plusSeconds(6 * 3600));
 		transition(ticketId, TicketStatus.ASSIGNED);
 		when(clock.instant()).thenReturn(reopened.responseDeadline().deadlineAt().plusSeconds(1));
+		assertThat(escalations.isEscalated(ticketId)).isTrue();
 		transition(ticketId, TicketStatus.IN_PROGRESS);
+		assertThat(escalations.isEscalated(ticketId)).isFalse();
+		assertThat(escalationStarts(ticketId)).containsExactly(CREATED, reopenedAt);
 
 		assertThat(sla.getBreachesFor(ticketId)).extracting(Breach::cycleStartedAt)
 				.containsExactly(CREATED, reopenedAt);
@@ -114,8 +121,10 @@ class TicketResponseLifecycleTests {
 			transition(ticketId, TicketStatus.IN_PROGRESS);
 			assertThat(sla.getBreachesFor(ticketId)).hasSize(1);
 			assertThat(statusChanges(ticketId)).containsExactly("ASSIGNED", "IN_PROGRESS");
+			assertThat(escalationStarts(ticketId)).containsExactly(CREATED);
 			transaction.setRollbackOnly();
 		});
+		assertThat(escalationStarts(ticketId)).isEmpty();
 		assertThat(statusChanges(ticketId)).containsExactly("ASSIGNED");
 
 		assertThat(database.queryForObject("select status from tickets where id = ?", String.class, ticketId))
@@ -201,6 +210,12 @@ class TicketResponseLifecycleTests {
 	void requiresAReason(ChangeType type) {
 		assertThatThrownBy(() -> new StatusHistory(type, "old", "new", MANAGER, CREATED, "  "))
 				.isInstanceOf(IllegalArgumentException.class);
+	}
+
+	private java.util.List<Instant> escalationStarts(UUID id) {
+		return database.query("""
+				select cycle_started_at from ticket_escalations where ticket_id = ? order by cycle_started_at
+				""", (row, index) -> row.getTimestamp(1).toInstant(), id);
 	}
 
 	private java.util.List<String> statusChanges(UUID id) {
