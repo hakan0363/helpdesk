@@ -219,7 +219,7 @@ class TicketResponseLifecycleTests {
 			case CLOSED, REOPENED -> REQUESTER;
 			case ASSIGNED, OPEN -> MANAGER;
 		};
-		var changed = statuses.changeStatus(ticketId, status, TransitionReason.STANDARD, actor);
+		Ticket changed = statuses.changeStatus(ticketId, status, TransitionReason.STANDARD, actor);
 		if (status == TicketStatus.ASSIGNED) {
 			// The assignment endpoint (HD-62) will store the technician; until then the test stores it.
 			database.update("update tickets set assignee_id = ? where id = ?", TECHNICIAN.id(), ticketId);
