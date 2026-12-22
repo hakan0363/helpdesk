@@ -79,7 +79,6 @@ class TicketEntity {
 		urgency = ticket.urgency();
 		location = ticket.location();
 		phone = ticket.phone();
-		priority = ticket.priority();
 		createdAt = ticket.createdAt();
 		updateLifecycle(ticket);
 	}
@@ -95,6 +94,7 @@ class TicketEntity {
 
 	void updateLifecycle(Ticket ticket) {
 		var deadline = ticket.responseDeadline();
+		priority = ticket.priority();
 		status = ticket.status();
 		assigneeId = ticket.assigneeId();
 		responseCycleStartedAt = deadline.cycleStartedAt();
