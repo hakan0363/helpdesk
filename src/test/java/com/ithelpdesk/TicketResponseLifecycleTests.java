@@ -2,7 +2,6 @@ package com.ithelpdesk;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 
 import java.time.Clock;
@@ -23,7 +22,6 @@ import com.ithelpdesk.domain.TicketUrgency;
 import com.ithelpdesk.domain.TransitionReason;
 import com.ithelpdesk.domain.User;
 import com.ithelpdesk.repository.TicketHistoryRepository;
-import com.ithelpdesk.repository.TicketRepository;
 import com.ithelpdesk.service.EscalationService;
 import com.ithelpdesk.service.SlaBreachService;
 import com.ithelpdesk.service.TicketCreationService;
@@ -36,7 +34,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -51,7 +48,6 @@ class TicketResponseLifecycleTests {
 	private static final User TECHNICIAN = new User("tech-1", Role.TECHNICIAN);
 	private static final User REQUESTER = new User("example-requester", Role.REQUESTER);
 
-	@MockitoSpyBean TicketRepository tickets;
 	@Autowired TicketHistoryRepository history;
 	@MockitoBean Clock clock;
 	@Autowired TicketCreationService creation;
@@ -238,18 +234,9 @@ class TicketResponseLifecycleTests {
 
 	private UUID createTicket() {
 		when(clock.instant()).thenReturn(CREATED);
+		database.update("insert into technicians (id) values (?) on conflict do nothing", TECHNICIAN.id());
 		var id = creation.create(REQUESTER.id(), "Network issue", "Synthetic ticket",
 				TicketCategory.NETWORK, TicketImpact.MANY_USERS, TicketUrgency.MEDIUM, null, null).id();
-		// Until HD-61 persists the assignee, supply only that field after the real locking read.
-		doAnswer(call -> {
-			Ticket t = (Ticket) call.callRealMethod();
-			if (t.status() != TicketStatus.ASSIGNED && t.status() != TicketStatus.IN_PROGRESS) {
-				return t;
-			}
-			return new Ticket(t.id(), t.requesterId(), t.title(), t.description(), t.category(), t.impact(),
-					t.urgency(), t.location(), t.phone(), t.status(), t.priority(), t.createdAt(),
-					t.responseDeadline(), TECHNICIAN.id());
-		}).when(tickets).findForUpdate(id);
 		return id;
 	}
 
@@ -259,6 +246,11 @@ class TicketResponseLifecycleTests {
 			case CLOSED, REOPENED -> REQUESTER;
 			case ASSIGNED, OPEN -> MANAGER;
 		};
-		return statuses.changeStatus(ticketId, status, TransitionReason.STANDARD, actor);
+		Ticket changed = statuses.changeStatus(ticketId, status, TransitionReason.STANDARD, actor);
+		if (status == TicketStatus.ASSIGNED) {
+			// The assignment endpoint (HD-62) will store the technician; until then the test stores it.
+			database.update("update tickets set assignee_id = ? where id = ?", TECHNICIAN.id(), ticketId);
+		}
+		return changed;
 	}
 }
