@@ -40,6 +40,10 @@ public final class ResponseDeadline {
 		return !responded && clock.instant().isAfter(deadlineAt);
 	}
 
+	public boolean isEscalated(Clock clock) {
+		return false;
+	}
+
 	public Instant cycleStartedAt() {
 		return cycleStartedAt;
 	}
