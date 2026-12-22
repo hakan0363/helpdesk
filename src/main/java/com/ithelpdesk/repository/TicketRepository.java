@@ -1,10 +1,12 @@
 package com.ithelpdesk.repository;
 
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.UUID;
 
 import com.ithelpdesk.domain.Ticket;
+import com.ithelpdesk.domain.TicketPriority;
 import com.ithelpdesk.domain.TicketStatus;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
@@ -24,6 +26,17 @@ public class TicketRepository {
 
 	public void insert(Ticket ticket) {
 		entities.persist(new TicketEntity(ticket));
+	}
+
+	/** Include legacy rows: toDomain reconstructs the initial deadline when the cycle is null. */
+	public List<Ticket> escalationCandidates() {
+		return entities.createQuery("""
+				select t from TicketEntity t
+				where t.priority in :priorities and (t.responseRecorded = false or t.responseRecorded is null)
+				order by t.id
+				""", TicketEntity.class)
+				.setParameter("priorities", List.of(TicketPriority.P1, TicketPriority.P2))
+				.getResultList().stream().map(TicketEntity::toDomain).toList();
 	}
 
 	public Ticket findForUpdate(UUID id) {

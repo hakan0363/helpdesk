@@ -40,6 +40,10 @@ public final class ResponseDeadline {
 		return !responded && clock.instant().isAfter(deadlineAt);
 	}
 
+	public boolean isEscalated(Clock clock) {
+		return (priority == TicketPriority.P1 || priority == TicketPriority.P2) && isOverdue(clock);
+	}
+
 	public Instant cycleStartedAt() {
 		return cycleStartedAt;
 	}
