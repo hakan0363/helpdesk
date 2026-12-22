@@ -26,13 +26,15 @@ public class EscalationService {
 	private final TicketRepository tickets;
 	private final EscalationRepository records;
 	private final TicketHistoryRepository history;
+	private final SlaBreachService sla;
 	private final Clock clock;
 
 	public EscalationService(TicketRepository tickets, EscalationRepository records,
-			TicketHistoryRepository history, Clock clock) {
+			TicketHistoryRepository history, SlaBreachService sla, Clock clock) {
 		this.tickets = tickets;
 		this.records = records;
 		this.history = history;
+		this.sla = sla;
 		this.clock = clock;
 	}
 
@@ -71,6 +73,8 @@ public class EscalationService {
 		var now = clock.instant();
 		var entry = new StatusHistory(ChangeType.PRIORITY, current.priority().name(), priority.name(),
 				actor, now, reason);
+		// An override can move a missed deadline into the future, even for P3 and P4.
+		sla.evaluate(ticketId, current.responseDeadline(), now);
 		evaluate(current, now);
 		if (current.priority() == priority) {
 			return;
