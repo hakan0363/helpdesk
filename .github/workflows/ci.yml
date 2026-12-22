@@ -27,8 +27,14 @@ jobs:
           java-version: '21'
           cache: maven
 
+      # A Turkish locale changes upper/lower case rules (i/I), see HD-44.
+      - name: Test under the tr-TR locale
+        env:
+          JAVA_TOOL_OPTIONS: -Duser.language=tr -Duser.country=TR
+        run: ./mvnw -B test
+
       - name: Build and test
-        run: ./mvnw -B verify
+        run: ./mvnw -B clean verify
 
       - name: Publish test results
         if: always()
@@ -69,12 +75,29 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # Buildx uses this local copy if its own pull fails.
+      - name: Pull the BuildKit image (up to 3 attempts)
+        run: |
+          for attempt in 1 2 3; do
+            if docker pull moby/buildkit:buildx-stable-1; then exit 0; fi
+            echo "Pull attempt $attempt failed"
+            sleep $(( attempt * 10 ))
+          done
+          exit 1
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
+        with:
+          # Pull the base images through a mirror first; Docker Hub is the fallback.
+          buildkitd-config-inline: |
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
 
       - name: Build image tagged with the commit SHA
+        id: build
+        continue-on-error: true
         uses: docker/build-push-action@v7
-        with:
+        with: &build-options
           context: .
           load: true
           tags: |
@@ -86,9 +109,25 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Smoke test with Docker Compose (NFR-04)
+      # A temporary error while pulling the base images does not fail the run.
+      - name: Build image, second attempt
+        if: steps.build.outcome == 'failure'
+        uses: docker/build-push-action@v7
+        with: *build-options
+
+      # A failed pull is retried, and the pull time does not count in the 60 s of NFR-04.
+      - name: Pull the PostgreSQL image (up to 3 attempts)
         run: |
           cp .env.example .env
+          for attempt in 1 2 3; do
+            if docker compose pull db; then exit 0; fi
+            echo "Pull attempt $attempt failed"
+            sleep $(( attempt * 10 ))
+          done
+          exit 1
+
+      - name: Smoke test with Docker Compose (NFR-04)
+        run: |
           start=$(date +%s)
           docker compose up -d --no-build --wait --wait-timeout 60
           echo "Healthy after $(( $(date +%s) - start )) s"
