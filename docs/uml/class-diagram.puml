@@ -5,6 +5,7 @@
 ' Source: requirements-register-v0.2-proposed.md, ready-stories-v0.2-proposed.md (main @ c073932)
 ' 2026-12-05: names aligned with the HD-5 code on main @ 415aee9 (TicketCategory, TicketImpact,
 '             TicketUrgency, TicketPriority.from instead of a separate PriorityMatrix).
+' 2026-12-22: rule classes, Technician and optional history values aligned with main @ 09a6139 (HD-63).
 ' Package com.ithelpdesk.domain - plain Java 21, no framework (checked by an ArchUnit test)
 
 title IT Help Desk - Domain Class Diagram (draft v0.1, HD-19)
@@ -48,6 +49,15 @@ package "com.ithelpdesk.domain" {
     - name : String
     - role : Role
   }
+
+  class Technician {
+    - id : String
+    + isQualifiedFor(category : TicketCategory) : boolean
+  }
+  note bottom of Technician
+    Same id as the User with
+    role TECHNICIAN.
+  end note
 
   enum Role {
     REQUESTER
@@ -99,8 +109,8 @@ package "com.ithelpdesk.domain" {
 
   class StatusHistory {
     - changeType : ChangeType
-    - oldValue : String
-    - newValue : String
+    - oldValue : String [0..1]
+    - newValue : String [0..1]
     - reason : String [0..1]
     - changedAt : Instant
   }
@@ -111,6 +121,8 @@ package "com.ithelpdesk.domain" {
     override (SR-04) and a category
     change (SR-15).
     changedBy empty = SYSTEM (SR-08).
+    First assignment: no oldValue.
+    Assignee cleared: no newValue.
   end note
 
   enum ChangeType {
@@ -136,34 +148,50 @@ package "com.ithelpdesk.domain" {
     again after a reopen.
     No effect on status or SLA.
     No edit, delete or attachments.
-    "Currently assigned technician" is
-    pending confirmation (Q12).
+    Technicians who were assigned earlier
+    have no access (Q12).
   end note
 
   ' --- Rules used by the TDD cards ---
-  class TicketStateMachine <<rule>> {
-    + canTransition(from : TicketStatus, to : TicketStatus) : boolean
+  class StatusTransitionRule <<rule>> {
+    + allows(from : TicketStatus, to : TicketStatus, reason : TransitionReason) : boolean
+  }
+
+  enum TransitionReason {
+    STANDARD
+    CATEGORY_CHANGE
   }
 
   class AssignmentPolicy <<rule>> {
     - maxActiveTickets : int
-    - activeStatuses : Set<TicketStatus>
-    + check(ticket : Ticket, technician : User, activeCount : int) : AssignmentResult
+    + decide(ticket : Ticket, candidate : Technician, candidateActiveTickets : int) : AssignmentDecision
+  }
+
+  class AssignmentDecision {
+    - accepted : boolean
+    - rejection : AssignmentRejection [0..1]
+  }
+
+  enum AssignmentRejection {
+    NOT_QUALIFIED
+    CAPACITY_REACHED
+    SAME_TECHNICIAN
   }
   note bottom of AssignmentPolicy
-    SR-10 (HD-6, Tufan).
-    maxActiveTickets = 4 and
-    activeStatuses = {ASSIGNED, IN_PROGRESS}
-    come from configuration, not hard-coded.
+    SR-10 (HD-6, HD-46, Tufan).
+    maxActiveTickets = 4 comes from
+    configuration, not hard-coded.
+    The caller counts the active tickets
+    (ASSIGNED, IN_PROGRESS).
   end note
 }
 
 ' --- Associations with multiplicities ---
-Ticket "0..*" -down-> "0..1    " User : assignee >
+Ticket "0..*" -down-> "0..1    " Technician : assignee >
 Ticket "0..*" -down-> "1" User : requester >
 Ticket "0..*" -left-> "1" TicketCategory : category >
 User "0..*" -down-> "1" Role : role >
-TicketCategory "0..*" -down- "0..*" User : qualifiedFor\n{only role = TECHNICIAN}
+Technician "0..*" -up-> "0..*" TicketCategory : categories >
 
 Ticket "1" *-left- "0..*" StatusHistory : history >
 StatusHistory "0..*" -down-> "0..1    " User : changedBy >
@@ -172,13 +200,16 @@ StatusHistory -down-> "1" ChangeType
 Ticket "1" *-right- "0..*" Comment : comments >
 User "1" <-right- "0..*" Comment : < author
 
-Ticket .up.> TicketStatus
-Ticket .up.> TicketPriority
-Ticket .up.> TicketImpact
 Ticket .up.> TicketUrgency
+Ticket .up.> TicketImpact
+Ticket .up.> TicketPriority
+Ticket .up.> TicketStatus
 
-TicketStateMachine .left.> TicketStatus : SR-05
+StatusTransitionRule .left.> TicketStatus : SR-05
+StatusTransitionRule .down.> TransitionReason
 AssignmentPolicy .down.> Ticket
-AssignmentPolicy .down.> User
+AssignmentPolicy .down.> Technician
+AssignmentPolicy .right.> AssignmentDecision
+AssignmentDecision .right.> AssignmentRejection
 
 @enduml
