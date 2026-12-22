@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.ithelpdesk.domain.Role;
+import com.ithelpdesk.domain.SlaTracker.Breach;
 import com.ithelpdesk.domain.Ticket;
 import com.ithelpdesk.domain.TicketCategory;
 import com.ithelpdesk.domain.TicketImpact;
@@ -18,9 +19,12 @@ import com.ithelpdesk.domain.TicketUrgency;
 import com.ithelpdesk.domain.User;
 import com.ithelpdesk.repository.TicketRepository;
 import com.ithelpdesk.service.EscalationService;
+import com.ithelpdesk.service.SlaBreachService;
 import com.ithelpdesk.service.TicketCreationService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -39,8 +43,35 @@ class EscalationPersistenceTests {
 	@Autowired TicketCreationService creation;
 	@Autowired TicketRepository tickets;
 	@Autowired EscalationService escalations;
+	@Autowired SlaBreachService sla;
 	@Autowired JdbcTemplate database;
 	@Autowired EntityManager entities;
+
+	@ParameterizedTest
+	@CsvSource({
+			"MANY_USERS, HIGH,   1, P3",
+			"MANY_USERS, MEDIUM, 6, P3",
+			"MANY_USERS, LOW,   24, P4",
+			"SINGLE_USER, LOW,  72, P3"
+	})
+	void lateOverrideKeepsExactlyOneBreachOfTheOriginalDeadline(TicketImpact impact,
+			TicketUrgency urgency, int deadlineHours, TicketPriority target) {
+		when(clock.instant()).thenReturn(START);
+		var ticket = creation.create("requester-1", "Network issue", "Synthetic ticket",
+				TicketCategory.NETWORK, impact, urgency, null, null);
+		entities.flush();
+		var originalDeadline = START.plusSeconds(deadlineHours * 3600L);
+		when(clock.instant()).thenReturn(originalDeadline.plusSeconds(3600));
+
+		escalations.overridePriority(ticket.id(), target, MANAGER, "Reassessed impact");
+
+		assertThat(sla.getBreachesFor(ticket.id())).containsExactly(new Breach(START, originalDeadline));
+		if (deadlineHours <= 6) {
+			assertThat(records(ticket)).containsExactly(ticket.priority().name());
+		} else {
+			assertThat(records(ticket)).isEmpty();
+		}
+	}
 
 	@Test
 	void ordersByPriorityThenEarliestDeadlineAndPreservesTheTicket() {
