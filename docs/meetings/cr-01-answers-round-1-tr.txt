@@ -1,0 +1,13 @@
+Selam Mehmet,
+
+1. Evet, faydalı olur. Özellikle kritik taleplerin gecikme durumunda gözden kaçmasını önler.
+2. P1 ve P2 için geçerli olsun. P3 ve P4 mevcut gecikmiş listesinde takip edilsin.
+3. Yanıt süresi aşıldığında devreye girsin. P1 için 1 saat, P2 için 6 saat aşıldığında eskalasyon gerçekleşsin.
+4. Ticket eskale edilmiş olarak işaretlensin ve dashboard'da öncelikli gösterilsin. Ticket'ın önceliği, durumu ve ataması otomatik değişmesin.
+5. Sistem otomatik gerçekleştirsin, yönetici onayı gerekmesin. Şimdilik manuel başlatma veya iptal etme özelliğine gerek yok.
+6. IT Manager dashboard'da eskale edilmiş talepleri ayrı bir listede görsün. Atanmış teknisyen de kendi ticket'ındaki eskalasyon işaretini görebilsin.
+7. Her SLA döngüsünde bir eskalasyon yeterli.
+8. Ticket IN_PROGRESS durumuna geçtiğinde eskalasyon sona ersin ancak geçmiş kaydı korunsun. Reopen gerçekleştiğinde yeni SLA döngüsüyle birlikte eskalasyon kuralı tekrar uygulanabilsin.
+9. Mevcut yanıt süreleri aynı kalsın. Öncelik değişikliklerinde daha önce kararlaştırdığımız SLA hesaplama kuralı geçerli olsun.
+
+Otomatik kapanma: Yorum yazmak tek başına süreyi sıfırlamasın. Talep sahibi çözümü yeterli bulmuyorsa ticket'ı yeniden açsın. Otomatik kapanma süresi RESOLVED durumuna geçişten itibaren 120 saat olarak kalsın.
