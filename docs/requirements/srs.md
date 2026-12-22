@@ -182,7 +182,7 @@ All 9 cells confirmed by the role-player (Interview 01, F6).
 | Depends on | SR-02, SR-15 |
 | Verification | Unit test per transition |
 | Source | Domain; Interview 01 (F1); Customer review 1 (follow-up round 1, item 1) |
-| Cards | HD-7, HD-46, HD-57 (Ready), HD-62 (Ready), HD-34 (Backlog, out of scope for this release) |
+| Cards | HD-7, HD-46, HD-57 (Ready), HD-62 (In Progress), HD-34 (Backlog, out of scope for this release) |
 | Tests | [`StatusTransitionRuleTest`](../../src/test/java/com/ithelpdesk/domain/StatusTransitionRuleTest.java): all 36 status pairs, the two returns to OPEN only with a category change. [`TicketStatusChangeTest`](../../src/test/java/com/ithelpdesk/domain/TicketStatusChangeTest.java): a rejected change throws and the status stays unchanged. [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): a rejected transition is not stored. The status endpoint (HD-57) is not yet in `main` |
 
 Allowed transitions (11; every other combination is rejected and the status stays unchanged):
@@ -212,7 +212,7 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-05, SR-10, SR-15 |
 | Verification | Unit test + NFR-03 |
 | Source | Domain; Interview 01 (answers 8, 11, F1); Customer review 1 (follow-up round 1, item 1) |
-| Cards | HD-8, HD-57 (Ready), HD-62 (Ready) |
+| Cards | HD-8, HD-57 (Ready), HD-62 (In Progress) |
 | Tests | [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java): who may move a ticket to each target status (assigned technician, original requester, IT manager), back to OPEN only with `CATEGORY_CHANGE`. [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): the service rejects another technician. The endpoints that pass the actor (HD-57, HD-62) and the HTTP 403 response (NFR-03) are not yet in `main` |
 
 ### 5.8 SR-07 Response deadline, overdue and SLA breach records
@@ -248,7 +248,7 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-05 |
 | Verification | Integration test |
 | Source | UIUC; Customer review 1 (answer 17) |
-| Cards | HD-45, HD-67 (priority entries), HD-62 (Ready; assignment entries), HD-34 (Backlog, out of scope for this release) |
+| Cards | HD-45, HD-67 (priority entries), HD-62 (In Progress; assignment entries), HD-34 (Backlog, out of scope for this release) |
 | Tests | [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): a status change is stored with old value, new value, actor and time; a rejected change stores nothing; a priority or category entry needs a reason. [`EscalationPersistenceTests`](../../src/test/java/com/ithelpdesk/EscalationPersistenceTests.java): a priority override is stored with its reason. Entries for assignment (HD-62) and category changes (HD-34) are not written yet |
 
 ### 5.11 SR-10 Assignment and reassignment
@@ -260,7 +260,7 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-01, SR-05 |
 | Verification | Unit test (3, 4 active) |
 | Source | Duke, Domain; Interview 01 (answers 8–10, F1, F7) |
-| Cards | HD-6, HD-46, HD-8, HD-61, HD-62 (Ready) |
+| Cards | HD-6, HD-46, HD-8, HD-61, HD-62 (In Progress) |
 | Tests | [`AssignmentPolicyTest`](../../src/test/java/com/ithelpdesk/domain/AssignmentPolicyTest.java): category qualification, 3 and 4 active tickets, configured limit, reassignment to the same technician. [`TicketTest`](../../src/test/java/com/ithelpdesk/domain/TicketTest.java): assignment without a technician ID is rejected. Only the IT manager assigns and reassigns: [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java). [`ActiveTicketCountTests`](../../src/test/java/com/ithelpdesk/ActiveTicketCountTests.java), [`TechnicianPersistenceTests`](../../src/test/java/com/ithelpdesk/TechnicianPersistenceTests.java) and [`TicketAssigneePersistenceTests`](../../src/test/java/com/ithelpdesk/TicketAssigneePersistenceTests.java): active tickets, technician categories and assignee from the database. The assignment endpoint (HD-62) is not yet in `main` |
 
 ### 5.12 SR-11 Who sees which tickets
@@ -272,7 +272,7 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | UR-02 |
 | Verification | API test |
 | Source | Domain; Interview 01 (answer 17, F5) |
-| Cards | HD-49 (Backlog) |
+| Cards | HD-49 (In Progress) |
 | Tests | not yet |
 
 ### 5.13 SR-12 Dashboard
