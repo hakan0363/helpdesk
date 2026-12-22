@@ -60,6 +60,11 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 		return with(status, null);
 	}
 
+	public Ticket withPriority(TicketPriority newPriority) {
+		return new Ticket(id, requesterId, title, description, category, impact, urgency, location, phone,
+				status, newPriority, createdAt, responseDeadline.changePriority(newPriority), assigneeId);
+	}
+
 	public Ticket withResponseDeadline(ResponseDeadline deadline) {
 		return new Ticket(id, requesterId, title, description, category, impact, urgency, location, phone, status,
 				priority, createdAt, deadline, assigneeId);
