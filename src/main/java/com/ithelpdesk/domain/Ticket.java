@@ -15,20 +15,12 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 		Objects.requireNonNull(responseDeadline);
 	}
 
-	/** Initializes the first cycle. Use the constructor that accepts the deadline when restoring an existing cycle. */
+	/** Initializes the first cycle with no assignee. Restore an existing ticket with the full constructor. */
 	public Ticket(UUID id, String requesterId, String title, String description,
 			TicketCategory category, TicketImpact impact, TicketUrgency urgency, String location, String phone,
 			TicketStatus status, TicketPriority priority, Instant createdAt) {
 		this(id, requesterId, title, description, category, impact, urgency, location, phone, status, priority,
-				createdAt, ResponseDeadline.start(createdAt, priority));
-	}
-
-	/** Restores a ticket with its response cycle and no assignee (the assignee is not stored yet). */
-	public Ticket(UUID id, String requesterId, String title, String description,
-			TicketCategory category, TicketImpact impact, TicketUrgency urgency, String location, String phone,
-			TicketStatus status, TicketPriority priority, Instant createdAt, ResponseDeadline responseDeadline) {
-		this(id, requesterId, title, description, category, impact, urgency, location, phone, status, priority,
-				createdAt, responseDeadline, null);
+				createdAt, ResponseDeadline.start(createdAt, priority), null);
 	}
 
 	public static Ticket create(UUID id, String requesterId, String title, String description,
@@ -66,6 +58,11 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 	/** Removes the assignee and keeps the status; used by a successful reopen (SR-13, HD-55). */
 	Ticket unassigned() {
 		return with(status, null);
+	}
+
+	public Ticket withPriority(TicketPriority newPriority) {
+		return new Ticket(id, requesterId, title, description, category, impact, urgency, location, phone,
+				status, newPriority, createdAt, responseDeadline.changePriority(newPriority), assigneeId);
 	}
 
 	public Ticket withResponseDeadline(ResponseDeadline deadline) {

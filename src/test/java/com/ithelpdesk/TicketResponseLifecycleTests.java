@@ -2,7 +2,6 @@ package com.ithelpdesk;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 
 import java.time.Clock;
@@ -17,12 +16,13 @@ import com.ithelpdesk.domain.StatusHistory;
 import com.ithelpdesk.domain.Ticket;
 import com.ithelpdesk.domain.TicketCategory;
 import com.ithelpdesk.domain.TicketImpact;
+import com.ithelpdesk.domain.TicketPriority;
 import com.ithelpdesk.domain.TicketStatus;
 import com.ithelpdesk.domain.TicketUrgency;
 import com.ithelpdesk.domain.TransitionReason;
 import com.ithelpdesk.domain.User;
 import com.ithelpdesk.repository.TicketHistoryRepository;
-import com.ithelpdesk.repository.TicketRepository;
+import com.ithelpdesk.service.EscalationService;
 import com.ithelpdesk.service.SlaBreachService;
 import com.ithelpdesk.service.TicketCreationService;
 import com.ithelpdesk.service.TicketStatusService;
@@ -34,7 +34,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -49,11 +48,11 @@ class TicketResponseLifecycleTests {
 	private static final User TECHNICIAN = new User("tech-1", Role.TECHNICIAN);
 	private static final User REQUESTER = new User("example-requester", Role.REQUESTER);
 
-	@MockitoSpyBean TicketRepository tickets;
 	@Autowired TicketHistoryRepository history;
 	@MockitoBean Clock clock;
 	@Autowired TicketCreationService creation;
 	@Autowired TicketStatusService statuses;
+	@Autowired EscalationService escalations;
 	@Autowired SlaBreachService sla;
 	@Autowired JdbcTemplate database;
 	@Autowired PlatformTransactionManager transactions;
@@ -66,6 +65,8 @@ class TicketResponseLifecycleTests {
 		when(clock.instant()).thenReturn(late);
 		var answered = transition(ticketId, TicketStatus.IN_PROGRESS);
 		assertThat(answered.responseDeadline().responded()).isTrue();
+		assertThat(escalationStarts(ticketId)).containsExactly(CREATED);
+		assertThat(escalations.isEscalated(ticketId)).isFalse();
 		assertThat(sla.getBreachesFor(ticketId)).hasSize(1);
 
 		transition(ticketId, TicketStatus.RESOLVED);
@@ -76,7 +77,10 @@ class TicketResponseLifecycleTests {
 		assertThat(reopened.responseDeadline().deadlineAt()).isEqualTo(reopenedAt.plusSeconds(6 * 3600));
 		transition(ticketId, TicketStatus.ASSIGNED);
 		when(clock.instant()).thenReturn(reopened.responseDeadline().deadlineAt().plusSeconds(1));
+		assertThat(escalations.isEscalated(ticketId)).isTrue();
 		transition(ticketId, TicketStatus.IN_PROGRESS);
+		assertThat(escalations.isEscalated(ticketId)).isFalse();
+		assertThat(escalationStarts(ticketId)).containsExactly(CREATED, reopenedAt);
 
 		assertThat(sla.getBreachesFor(ticketId)).extracting(Breach::cycleStartedAt)
 				.containsExactly(CREATED, reopenedAt);
@@ -114,8 +118,10 @@ class TicketResponseLifecycleTests {
 			transition(ticketId, TicketStatus.IN_PROGRESS);
 			assertThat(sla.getBreachesFor(ticketId)).hasSize(1);
 			assertThat(statusChanges(ticketId)).containsExactly("ASSIGNED", "IN_PROGRESS");
+			assertThat(escalationStarts(ticketId)).containsExactly(CREATED);
 			transaction.setRollbackOnly();
 		});
+		assertThat(escalationStarts(ticketId)).isEmpty();
 		assertThat(statusChanges(ticketId)).containsExactly("ASSIGNED");
 
 		assertThat(database.queryForObject("select status from tickets where id = ?", String.class, ticketId))
@@ -203,6 +209,23 @@ class TicketResponseLifecycleTests {
 				.isInstanceOf(IllegalArgumentException.class);
 	}
 
+	@Test
+	void capturesAnUnobservedP1EscalationFiveMinutesAfterTheDeadline() {
+		var id = createTicket();
+		escalations.overridePriority(id, TicketPriority.P1, MANAGER, "Network outage");
+		transition(id, TicketStatus.ASSIGNED);
+		when(clock.instant()).thenReturn(CREATED.plusSeconds(3900));
+		transition(id, TicketStatus.IN_PROGRESS);
+		assertThat(escalationStarts(id)).containsExactly(CREATED);
+		assertThat(escalations.isEscalated(id)).isFalse();
+	}
+
+	private java.util.List<Instant> escalationStarts(UUID id) {
+		return database.query("""
+				select cycle_started_at from ticket_escalations where ticket_id = ? order by cycle_started_at
+				""", (row, index) -> row.getTimestamp(1).toInstant(), id);
+	}
+
 	private java.util.List<String> statusChanges(UUID id) {
 		return database.queryForList("""
 				select new_value from ticket_history where ticket_id = ? and change_type = 'STATUS' order by id
@@ -211,18 +234,9 @@ class TicketResponseLifecycleTests {
 
 	private UUID createTicket() {
 		when(clock.instant()).thenReturn(CREATED);
+		database.update("insert into technicians (id) values (?) on conflict do nothing", TECHNICIAN.id());
 		var id = creation.create(REQUESTER.id(), "Network issue", "Synthetic ticket",
 				TicketCategory.NETWORK, TicketImpact.MANY_USERS, TicketUrgency.MEDIUM, null, null).id();
-		// Until HD-61 persists the assignee, supply only that field after the real locking read.
-		doAnswer(call -> {
-			Ticket t = (Ticket) call.callRealMethod();
-			if (t.status() != TicketStatus.ASSIGNED && t.status() != TicketStatus.IN_PROGRESS) {
-				return t;
-			}
-			return new Ticket(t.id(), t.requesterId(), t.title(), t.description(), t.category(), t.impact(),
-					t.urgency(), t.location(), t.phone(), t.status(), t.priority(), t.createdAt(),
-					t.responseDeadline(), TECHNICIAN.id());
-		}).when(tickets).findForUpdate(id);
 		return id;
 	}
 
@@ -232,6 +246,11 @@ class TicketResponseLifecycleTests {
 			case CLOSED, REOPENED -> REQUESTER;
 			case ASSIGNED, OPEN -> MANAGER;
 		};
-		return statuses.changeStatus(ticketId, status, TransitionReason.STANDARD, actor);
+		Ticket changed = statuses.changeStatus(ticketId, status, TransitionReason.STANDARD, actor);
+		if (status == TicketStatus.ASSIGNED) {
+			// The assignment endpoint (HD-62) will store the technician; until then the test stores it.
+			database.update("update tickets set assignee_id = ? where id = ?", TECHNICIAN.id(), ticketId);
+		}
+		return changed;
 	}
 }

@@ -19,12 +19,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class TicketStatusService {
 	private final StatusChangePermission permission = new StatusChangePermission();
 	private final TicketHistoryRepository history;
+	private final EscalationService escalations;
 	private final TicketRepository tickets;
 	private final SlaBreachService sla;
 	private final Clock clock;
 
 	public TicketStatusService(TicketRepository tickets, SlaBreachService sla, Clock clock,
-			TicketHistoryRepository history) {
+			TicketHistoryRepository history, EscalationService escalations) {
+		this.escalations = escalations;
 		this.history = history;
 		this.tickets = tickets;
 		this.sla = sla;
@@ -42,7 +44,10 @@ public class TicketStatusService {
 		var now = clock.instant();
 		var deadline = ticket.responseDeadline();
 		var updated = switch (ticket.status()) {
-			case IN_PROGRESS -> ticket.withResponseDeadline(sla.recordFirstResponse(ticketId, deadline, now));
+			case IN_PROGRESS -> {
+				escalations.evaluate(current, now);
+				yield ticket.withResponseDeadline(sla.recordFirstResponse(ticketId, deadline, now));
+			}
 			case REOPENED -> ticket.withResponseDeadline(deadline.restartOnReopen(now));
 			default -> ticket;
 		};
