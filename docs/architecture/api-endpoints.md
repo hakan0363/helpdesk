@@ -20,7 +20,7 @@ The REST API of the help desk. "Implemented" means the endpoint is on `main`; "P
 | 400 | Invalid input: `{"errors": {"<field>": "<message>"}}` (`FieldErrors`). A missing actor header or an unknown role uses the same body with the header name as the field. | SR-01, AD-1 |
 | 403 | The actor's role may not do this action, or the role is valid but the actor has no access to this ticket (not its requester, not its current technician); nothing changes. A list request leaves such tickets out instead. | SR-06, SR-11, SR-14, NFR-03 |
 | 404 | The ticket id does not exist. | – |
-| 409 | The request is valid and allowed for the role, but a business rule rejects it (for example a forbidden transition or an assignment rule); nothing changes. | SR-05, SR-10 |
+| 409 | The request is valid and allowed for the role, but a business rule rejects it (for example a forbidden transition or an assignment rule); nothing changes. The body names the rule: `{"reason": "<REASON>"}`. | SR-05, SR-10 |
 
 ## Implemented
 
@@ -29,6 +29,7 @@ The REST API of the help desk. "Implemented" means the endpoint is on `main`; "P
 | `POST` | `/api/tickets` | Create a ticket; priority and response deadline are derived | Requester (taken from `requesterId` in the body today) | `201` with `id`, `status` (`OPEN`), `priority`, `createdAt`, `responseDeadlineAt` | `400` `FieldErrors` for a missing or invalid field, including an unsupported `category`, `impact` or `urgency` value | HD-5, HD-41 (SR-01, SR-02, SR-03, SR-07) |
 | `GET` | `/api/tickets` | List visible tickets, newest first | Requester owns the ticket, technician currently assigned, IT manager sees all | `200` JSON array of summaries, empty when none are visible | `400` invalid actor headers | HD-49 (SR-11, SR-16) |
 | `GET` | `/api/tickets/{id}` | Read one ticket and its history | Same scope as the list | `200` summary fields plus `description` and `history` in chronological order | `400` invalid headers or UUID, `403` outside scope, `404` unknown ticket | HD-49 (UR-02, SR-09, SR-11, SR-16) |
+| `POST` | `/api/tickets/{id}/status` | Start work, resolve or close a ticket; body `{"status": "IN_PROGRESS"}`, `RESOLVED` or `CLOSED` | Assigned technician starts and resolves, original requester closes | `200` with `id` and `status`; closing stores the closing time | `400` (missing, unknown or other `status`, actor headers); `403` (not permitted by SR-06); `404`; `409` `{"reason": "INVALID_STATUS_TRANSITION"}` (transition not allowed) | HD-57 (SR-05, SR-06, NFR-03) |
 | `GET` | `/actuator/health` | Liveness and readiness for Docker and CI | – (not part of the business API) | `200` `{"status": "UP"}` | `503` when the application is not healthy | HD-40 (NFR-04) |
 
 Notes:
@@ -43,7 +44,7 @@ Notes:
 | Method | Path | Purpose | Role (SR-06) | Success | Errors | Card |
 |---|---|---|---|---|---|---|
 | `POST` | `/api/tickets/{id}/assignment` | Assign or reassign a ticket to a technician; body `{"technicianId": "..."}` | IT manager | `200` | `400` (missing `technicianId`, actor header or role); `403` (not IT manager); `404`; `409` (technician not qualified for the category, holds four active tickets, same technician, or ticket `RESOLVED` / `CLOSED`) | Card not created yet (Week 4) (SR-10) |
-| – | to be agreed in the card | Change the status of a ticket (start work, resolve, close, reopen) | Assigned technician / requester, as in SR-06 | – | `400`, `403`, `404`, `409` (transition not allowed, SR-05; reopen limit or window, SR-13) | No card yet; domain rules in HD-7, HD-8 (SR-05, SR-06, SR-13) |
+| – | to be agreed in the card | Reopen a ticket | Original requester | – | `400`, `403`, `404`, `409` (transition not allowed, SR-05; reopen limit or window, SR-13) | HD-64 (SR-05, SR-06, SR-13) |
 | – | to be agreed in the card | Add a comment | Requester, assigned technician, IT manager | – | `400` (empty or over 1000 characters), `403`, `404`, `409` (ticket `CLOSED`) | HD-33 (SR-14) |
 | `GET` | to be agreed in the card | Read the comments of a ticket | Requester of this ticket, its current technician, IT manager | `200` | `400` (actor header), `403` (no access to this ticket, for example an earlier technician or another requester), `404` | HD-33 (SR-14) |
 | – | to be agreed in the card | Change the category with a reason | IT manager | – | `400` (missing reason; Hardware or Printer without location), `403`, `404`, `409` (ticket `RESOLVED` or `CLOSED`) | HD-34 (SR-15) |
