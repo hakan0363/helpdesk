@@ -52,6 +52,9 @@ public class TicketStatusService {
 			default -> ticket;
 		};
 		tickets.updateLifecycle(updated);
+		if (updated.status() == TicketStatus.CLOSED) {
+			tickets.recordClosing(ticketId, now);
+		}
 		if (current.status() != updated.status()) {
 			history.append(ticketId, new StatusHistory(ChangeType.STATUS, current.status().name(),
 					updated.status().name(), actor, now, null));
