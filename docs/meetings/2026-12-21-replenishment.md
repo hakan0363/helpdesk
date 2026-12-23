@@ -47,7 +47,7 @@
 | D1 | Into Ready: HD-58, HD-61, HD-65, HD-48 and HD-63 (moved by Mehmet Balcı on 2026-12-21 at 14:34). HD-61 starts first. | Mehmet Balcı |
 | D2 | The CR-01 code goes to İbrahim As, after HD-45 (Tufan Sengel and İbrahim As agreed). The card is opened when HD-58 is merged. | İbrahim As |
 | D3 | Code freeze on 2026-12-29; after that only bug fixes go into `main`. v1.0 tag and final deployment evidence from the frozen `main` on 2026-12-29 to 2026-12-30. | Ahmet Hakan Yıldırım |
-| D4 | The scope is reduced; cards left out are written as "not done" in the final report with the reason (list: see the notes). HD-33 is assessed separately. | Mehmet Balcı |
+| D4 | The scope is reduced: HD-34, HD-37, HD-50, HD-51, HD-52 and HD-53 are left out and written as "not done" in the final report with the reason. HD-33 is assessed separately. | Mehmet Balcı |
 | D5 | NFR-04, measured by the smoke test in every CI run, is shown in the final report as an NFR check; which other NFR check is done, and by whom, goes to flow review 2. | Ahmet Hakan Yıldırım |
 | D6 | Trial until flow review 2: when Ready drops to 2 cards, Mehmet Balcı pulls the next card from the agreed order and writes it in the team chat; the owner is told when a card enters Ready. His own cards still need a second approver. | Mehmet Balcı |
 
@@ -61,5 +61,5 @@
 
 ## Notes
 
-- The proposal listed nine cards to be left out. Mehmet Balcı's later message in the team chat lists six: HD-34, HD-37, HD-50, HD-51, HD-52 and HD-53. HD-29, HD-30 and HD-39 are still in the Backlog.
+- The proposal listed nine cards to be left out; six are left out (D4). HD-29, HD-30 and HD-39 stay in scope because the course asks for two form-based specifications, three usage scenarios and two sequence diagrams (Mehmet Balcı, review of PR #49).
 - After the meeting (Jira): the CR-01 code card is HD-67 (İbrahim As, Done); HD-49 was taken by İbrahim As (Done).
