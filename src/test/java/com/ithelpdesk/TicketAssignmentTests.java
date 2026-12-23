@@ -26,6 +26,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -35,6 +37,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -185,6 +188,42 @@ class TicketAssignmentTests {
 		assignAsManager(UUID.randomUUID(), networkTechnician()).andExpect(status().isNotFound());
 	}
 
+	@ParameterizedTest
+	@ValueSource(strings = {"{}", "{\"technicianId\": \"\"}", "{\"technicianId\": \"   \"}"})
+	void requiresATechnicianId(String body) throws Exception {
+		assertBadRequestWithoutChanges(body, MANAGER, "IT_MANAGER", "technicianId");
+	}
+
+	@Test
+	void checksTheRequestBeforeTheTicket() throws Exception {
+		mvc.perform(assignmentRequest(UUID.randomUUID(), "{}", MANAGER, "IT_MANAGER"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void requiresTheActorId() throws Exception {
+		assertBadRequestWithoutChanges(bodyFor(networkTechnician()), null, "IT_MANAGER", "X-Actor-Id");
+	}
+
+	@ParameterizedTest
+	@NullSource
+	@ValueSource(strings = "ADMIN")
+	void requiresAKnownActorRole(String role) throws Exception {
+		assertBadRequestWithoutChanges(bodyFor(networkTechnician()), MANAGER, role, "X-Actor-Role");
+	}
+
+	private void assertBadRequestWithoutChanges(String body, String actorId, String role, String field)
+			throws Exception {
+		UUID ticketId = openTicket();
+		Map<String, Object> before = storedTicket(ticketId);
+
+		mvc.perform(assignmentRequest(ticketId, body, actorId, role))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.errors['" + field + "']").isNotEmpty());
+
+		assertUnchanged(ticketId, before);
+	}
+
 	private void assertForbiddenWithoutChanges(String actorId, Role role, String technicianId) throws Exception {
 		UUID ticketId = openTicket();
 		Map<String, Object> before = storedTicket(ticketId);
@@ -218,12 +257,26 @@ class TicketAssignmentTests {
 	}
 
 	private ResultActions assignAs(String actorId, Role role, UUID ticketId, String technicianId) throws Exception {
+		return mvc.perform(assignmentRequest(ticketId, bodyFor(technicianId), actorId, role.name()));
+	}
+
+	/** Leaves out an actor header when its value is null. */
+	private MockHttpServletRequestBuilder assignmentRequest(UUID ticketId, String body, String actorId, String role) {
 		when(clock.instant()).thenReturn(ASSIGNED_AT);
-		return mvc.perform(post("/api/tickets/{id}/assignment", ticketId)
-				.header("X-Actor-Id", actorId)
-				.header("X-Actor-Role", role.name())
+		MockHttpServletRequestBuilder request = post("/api/tickets/{id}/assignment", ticketId)
 				.contentType(MediaType.APPLICATION_JSON)
-				.content(json.writeValueAsString(Map.of("technicianId", technicianId))));
+				.content(body);
+		if (actorId != null) {
+			request.header("X-Actor-Id", actorId);
+		}
+		if (role != null) {
+			request.header("X-Actor-Role", role);
+		}
+		return request;
+	}
+
+	private String bodyFor(String technicianId) throws Exception {
+		return json.writeValueAsString(Map.of("technicianId", technicianId));
 	}
 
 	/** The test classes share one database, so every technician gets its own id. */
