@@ -8,6 +8,7 @@ import java.util.NoSuchElementException;
 import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import com.ithelpdesk.domain.InvalidStatusTransitionException;
 import com.ithelpdesk.domain.StatusHistory;
 import com.ithelpdesk.domain.Ticket;
 import com.ithelpdesk.domain.TicketCategory;
@@ -16,6 +17,7 @@ import com.ithelpdesk.domain.TicketPriority;
 import com.ithelpdesk.domain.TicketStatus;
 import com.ithelpdesk.domain.TicketUrgency;
 import com.ithelpdesk.domain.TicketValidationException;
+import com.ithelpdesk.service.AssignmentRejectedException;
 import com.ithelpdesk.service.TicketAssignmentService;
 import com.ithelpdesk.service.TicketCreationService;
 import com.ithelpdesk.service.TicketReadService;
@@ -84,6 +86,18 @@ public class TicketController {
 		return new TicketAssigned(ticket.id(), ticket.status(), ticket.assigneeId());
 	}
 
+	@ExceptionHandler(AssignmentRejectedException.class)
+	@ResponseStatus(HttpStatus.CONFLICT)
+	Rejection rejectedAssignment(AssignmentRejectedException error) {
+		return new Rejection(error.reason().name());
+	}
+
+	@ExceptionHandler(InvalidStatusTransitionException.class)
+	@ResponseStatus(HttpStatus.CONFLICT)
+	Rejection invalidTransition() {
+		return new Rejection("INVALID_STATUS_TRANSITION");
+	}
+
 	@ExceptionHandler(TicketValidationException.class)
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	FieldErrors invalidTicket(TicketValidationException error) {
@@ -116,6 +130,10 @@ public class TicketController {
 	}
 
 	record TicketDetails(@JsonUnwrapped Summary summary, String description, List<StatusHistory> history) {
+	}
+
+	/** Body of every 409: the business rule that rejected the request. */
+	record Rejection(String reason) {
 	}
 
 	record FieldErrors(Map<String, String> errors) {
