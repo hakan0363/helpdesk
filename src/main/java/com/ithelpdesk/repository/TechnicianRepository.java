@@ -19,7 +19,16 @@ public class TechnicianRepository {
 
 	/** Empty when the id is unknown; a known technician without categories loads with an empty set. */
 	public Optional<Technician> findById(String id) {
-		List<String> ids = database.queryForList("select id from technicians where id = ?", String.class, id);
+		return load("select id from technicians where id = ?", id);
+	}
+
+	/** Like findById, but locks the technician until the transaction ends. */
+	public Optional<Technician> findForUpdate(String id) {
+		return load("select id from technicians where id = ? for update", id);
+	}
+
+	private Optional<Technician> load(String query, String id) {
+		List<String> ids = database.queryForList(query, String.class, id);
 		return ids.stream().findFirst().map(found -> new Technician(found, new HashSet<>(categoriesOf(found))));
 	}
 

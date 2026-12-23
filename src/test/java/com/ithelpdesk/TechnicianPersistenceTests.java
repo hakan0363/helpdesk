@@ -38,4 +38,9 @@ class TechnicianPersistenceTests {
 		assertThat(loaded).contains(new Technician("example-technician",
 				Set.of(TicketCategory.NETWORK, TicketCategory.HARDWARE)));
 	}
+
+	@Test
+	void findsNothingForAnUnknownTechnician() {
+		assertThat(technicians.findById("unknown-technician")).isEmpty();
+	}
 }
