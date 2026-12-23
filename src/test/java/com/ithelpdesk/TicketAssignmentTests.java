@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ithelpdesk.domain.Role;
 import com.ithelpdesk.domain.Ticket;
 import com.ithelpdesk.domain.TicketCategory;
 import com.ithelpdesk.domain.TicketImpact;
@@ -45,6 +46,7 @@ class TicketAssignmentTests {
 	private static final Instant CREATED_AT = Instant.parse("2026-12-22T09:00:00Z");
 	private static final Instant ASSIGNED_AT = Instant.parse("2026-12-22T10:30:00Z");
 	private static final String MANAGER = "example-manager";
+	private static final String REQUESTER = "example-requester";
 
 	@Autowired MockMvc mvc;
 	@Autowired ObjectMapper json;
@@ -145,6 +147,53 @@ class TicketAssignmentTests {
 		assertRejectedWithoutChanges(ticketId, technician, "INVALID_STATUS_TRANSITION");
 	}
 
+	@Test
+	void forbidsTheRequesterToAssignTheirOwnTicket() throws Exception {
+		assertForbiddenWithoutChanges(REQUESTER, Role.REQUESTER, networkTechnician());
+	}
+
+	@Test
+	void forbidsATechnicianToAssignATicketToAnotherTechnician() throws Exception {
+		assertForbiddenWithoutChanges(networkTechnician(), Role.TECHNICIAN, networkTechnician());
+	}
+
+	@Test
+	void forbidsATechnicianToTakeATicketThemselves() throws Exception {
+		String technician = networkTechnician();
+
+		assertForbiddenWithoutChanges(technician, Role.TECHNICIAN, technician);
+	}
+
+	/** A forbidden actor learns nothing about which technicians exist: the role is checked first. */
+	@Test
+	void checksTheRoleBeforeTheTechnician() throws Exception {
+		assertForbiddenWithoutChanges(REQUESTER, Role.REQUESTER, "unknown-technician");
+	}
+
+	@Test
+	void reportsAnUnknownTechnicianAsNotFound() throws Exception {
+		UUID ticketId = openTicket();
+		Map<String, Object> before = storedTicket(ticketId);
+
+		assignAsManager(ticketId, "unknown-technician").andExpect(status().isNotFound());
+
+		assertUnchanged(ticketId, before);
+	}
+
+	@Test
+	void reportsAnUnknownTicketAsNotFound() throws Exception {
+		assignAsManager(UUID.randomUUID(), networkTechnician()).andExpect(status().isNotFound());
+	}
+
+	private void assertForbiddenWithoutChanges(String actorId, Role role, String technicianId) throws Exception {
+		UUID ticketId = openTicket();
+		Map<String, Object> before = storedTicket(ticketId);
+
+		assignAs(actorId, role, ticketId, technicianId).andExpect(status().isForbidden());
+
+		assertUnchanged(ticketId, before);
+	}
+
 	private void assertRejectedWithoutChanges(UUID ticketId, String technicianId, String reason) throws Exception {
 		Map<String, Object> before = storedTicket(ticketId);
 
@@ -152,6 +201,10 @@ class TicketAssignmentTests {
 				.andExpect(status().isConflict())
 				.andExpect(jsonPath("$.reason").value(reason));
 
+		assertUnchanged(ticketId, before);
+	}
+
+	private void assertUnchanged(UUID ticketId, Map<String, Object> before) {
 		assertThat(storedTicket(ticketId)).isEqualTo(before);
 		assertThat(historyOf(ticketId)).isEmpty();
 	}
@@ -161,10 +214,14 @@ class TicketAssignmentTests {
 	}
 
 	private ResultActions assignAsManager(UUID ticketId, String technicianId) throws Exception {
+		return assignAs(MANAGER, Role.IT_MANAGER, ticketId, technicianId);
+	}
+
+	private ResultActions assignAs(String actorId, Role role, UUID ticketId, String technicianId) throws Exception {
 		when(clock.instant()).thenReturn(ASSIGNED_AT);
 		return mvc.perform(post("/api/tickets/{id}/assignment", ticketId)
-				.header("X-Actor-Id", MANAGER)
-				.header("X-Actor-Role", "IT_MANAGER")
+				.header("X-Actor-Id", actorId)
+				.header("X-Actor-Role", role.name())
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(json.writeValueAsString(Map.of("technicianId", technicianId))));
 	}
@@ -183,7 +240,7 @@ class TicketAssignmentTests {
 	}
 
 	private UUID openTicket() {
-		return creation.create("example-requester", "Network issue", "Synthetic ticket",
+		return creation.create(REQUESTER, "Network issue", "Synthetic ticket",
 				TicketCategory.NETWORK, TicketImpact.GROUP, TicketUrgency.HIGH, null, null).id();
 	}
 
