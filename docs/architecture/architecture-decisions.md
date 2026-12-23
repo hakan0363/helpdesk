@@ -11,7 +11,7 @@ Each decision has the same parts: context, decision, rejected alternative, conse
 
 | ID | Decision | Status |
 |---|---|---|
-| AD-1 | Simulated identity through request headers | Agreed by the team (2026-12-17); not yet in the code |
+| AD-1 | Simulated identity through request headers | Agreed by the team (2026-12-17). In the code (`ActorHeaders`): ticket reads, status change and assignment |
 | AD-2 | Business rules in a plain Java domain, outer layers depend on it | In the code; checked by `DomainPurityTest` |
 | AD-3 | One shared `Clock` for every time-based rule | In the code (`ClockConfig`) |
 
