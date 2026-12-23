@@ -23,6 +23,8 @@ import com.ithelpdesk.repository.TicketRepository;
 import com.ithelpdesk.service.TicketCreationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -106,6 +108,58 @@ class TicketAssignmentTests {
 		assertThat(historyOf(ticketId)).containsExactly(managerEntry("ASSIGNMENT", previous, next));
 	}
 
+	@Test
+	void rejectsATechnicianWithFourActiveTickets() throws Exception {
+		String technician = networkTechnician();
+		for (int count = 0; count < 3; count++) {
+			ticketAssignedTo(technician);
+		}
+		ticketAssignedTo(technician, TicketStatus.IN_PROGRESS);
+
+		assertRejectedWithoutChanges(openTicket(), technician, "CAPACITY_REACHED");
+	}
+
+	@Test
+	void rejectsATechnicianWhoIsNotQualifiedForTheCategory() throws Exception {
+		String printerTechnician = technicianQualifiedFor(TicketCategory.PRINTER);
+
+		assertRejectedWithoutChanges(openTicket(), printerTechnician, "NOT_QUALIFIED");
+	}
+
+	@Test
+	void rejectsReassignmentToTheSameTechnician() throws Exception {
+		String technician = networkTechnician();
+
+		assertRejectedWithoutChanges(ticketAssignedTo(technician), technician, "SAME_TECHNICIAN");
+	}
+
+	/** The current technician is used again on purpose: the status is checked before the assignment rule. */
+	@ParameterizedTest
+	@EnumSource(value = TicketStatus.class, names = {"RESOLVED", "CLOSED"})
+	void rejectsAnAssignmentOfAFinishedTicket(TicketStatus finished) throws Exception {
+		String technician = networkTechnician();
+		UUID ticketId = finished == TicketStatus.CLOSED
+				? ticketAssignedTo(technician, TicketStatus.IN_PROGRESS, TicketStatus.RESOLVED, TicketStatus.CLOSED)
+				: ticketAssignedTo(technician, TicketStatus.IN_PROGRESS, TicketStatus.RESOLVED);
+
+		assertRejectedWithoutChanges(ticketId, technician, "INVALID_STATUS_TRANSITION");
+	}
+
+	private void assertRejectedWithoutChanges(UUID ticketId, String technicianId, String reason) throws Exception {
+		Map<String, Object> before = storedTicket(ticketId);
+
+		assignAsManager(ticketId, technicianId)
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.reason").value(reason));
+
+		assertThat(storedTicket(ticketId)).isEqualTo(before);
+		assertThat(historyOf(ticketId)).isEmpty();
+	}
+
+	private Map<String, Object> storedTicket(UUID ticketId) {
+		return database.queryForMap("select * from tickets where id = ?", ticketId);
+	}
+
 	private ResultActions assignAsManager(UUID ticketId, String technicianId) throws Exception {
 		when(clock.instant()).thenReturn(ASSIGNED_AT);
 		return mvc.perform(post("/api/tickets/{id}/assignment", ticketId)
@@ -116,11 +170,16 @@ class TicketAssignmentTests {
 	}
 
 	/** The test classes share one database, so every technician gets its own id. */
-	private String networkTechnician() {
+	private String technicianQualifiedFor(TicketCategory category) {
 		String id = "technician-" + UUID.randomUUID();
 		database.update("insert into technicians (id) values (?)", id);
-		database.update("insert into technician_categories (technician_id, category) values (?, 'NETWORK')", id);
+		database.update("insert into technician_categories (technician_id, category) values (?, ?)", id,
+				category.name());
 		return id;
+	}
+
+	private String networkTechnician() {
+		return technicianQualifiedFor(TicketCategory.NETWORK);
 	}
 
 	private UUID openTicket() {
