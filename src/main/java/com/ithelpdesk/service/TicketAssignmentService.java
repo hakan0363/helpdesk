@@ -48,7 +48,8 @@ public class TicketAssignmentService {
 		if (!permission.allows(actor, current, TicketStatus.ASSIGNED, TransitionReason.STANDARD)) {
 			throw new SecurityException("Actor cannot assign this ticket");
 		}
-		Technician technician = technicians.findById(technicianId)
+		// The lock makes assignments to one technician wait for each other, so the count below stays correct.
+		Technician technician = technicians.findForUpdate(technicianId)
 				.orElseThrow(() -> new NoSuchElementException("Technician not found: " + technicianId));
 		// The status rule comes first: a finished ticket is rejected before the technician is judged.
 		Ticket assigned = current.assignTo(technician.id());
