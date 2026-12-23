@@ -182,8 +182,8 @@ All 9 cells confirmed by the role-player (Interview 01, F6).
 | Depends on | SR-02, SR-15 |
 | Verification | Unit test per transition |
 | Source | Domain; Interview 01 (F1); Customer review 1 (follow-up round 1, item 1) |
-| Cards | HD-7, HD-46, HD-57 (Ready), HD-62 (In Progress), HD-34 (Backlog, out of scope for this release) |
-| Tests | [`StatusTransitionRuleTest`](../../src/test/java/com/ithelpdesk/domain/StatusTransitionRuleTest.java): all 36 status pairs, the two returns to OPEN only with a category change. [`TicketStatusChangeTest`](../../src/test/java/com/ithelpdesk/domain/TicketStatusChangeTest.java): a rejected change throws and the status stays unchanged. [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): a rejected transition is not stored. The status endpoint (HD-57) is not yet in `main` |
+| Cards | HD-7, HD-46, HD-57 (In Progress), HD-62 (In Progress), HD-64 (Backlog), HD-34 (Backlog, out of scope for this release) |
+| Tests | [`StatusTransitionRuleTest`](../../src/test/java/com/ithelpdesk/domain/StatusTransitionRuleTest.java): all 36 status pairs, the two returns to OPEN only with a category change. [`TicketStatusChangeTest`](../../src/test/java/com/ithelpdesk/domain/TicketStatusChangeTest.java): a rejected change throws and the status stays unchanged. [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): a rejected transition is not stored. The status endpoint (HD-57) and the reopen endpoint (HD-64) are not yet in `main` |
 
 Allowed transitions (11; every other combination is rejected and the status stays unchanged):
 
@@ -212,8 +212,8 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-05, SR-10, SR-15 |
 | Verification | Unit test + NFR-03 |
 | Source | Domain; Interview 01 (answers 8, 11, F1); Customer review 1 (follow-up round 1, item 1) |
-| Cards | HD-8, HD-57 (Ready), HD-62 (In Progress) |
-| Tests | [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java): who may move a ticket to each target status (assigned technician, original requester, IT manager), back to OPEN only with `CATEGORY_CHANGE`. [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): the service rejects another technician. The endpoints that pass the actor (HD-57, HD-62) and the HTTP 403 response for ticket changes (NFR-03) are not yet in `main` |
+| Cards | HD-8, HD-57 (In Progress), HD-62 (In Progress), HD-64 (Backlog) |
+| Tests | [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java): who may move a ticket to each target status (assigned technician, original requester, IT manager), back to OPEN only with `CATEGORY_CHANGE`. [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): the service rejects another technician. The endpoints that pass the actor (HD-57, HD-62, HD-64) and the HTTP 403 response for ticket changes (NFR-03) are not yet in `main` |
 
 ### 5.8 SR-07 Response deadline, overdue and SLA breach records
 
@@ -332,7 +332,7 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-03, SR-04, SR-07, SR-12 |
 | Verification | Unit test with controlled clock (exactly at the deadline: not escalated; +1 s: escalated) + acceptance test (dashboard list) |
 | Source | CR-01: role-player written answers, three rounds, 2026-12-19 ([round 1](../meetings/cr-01-answers-round-1-tr.txt), [round 2](../meetings/cr-01-answers-round-2-tr.txt), [round 3](../meetings/cr-01-answers-round-3-tr.txt)); instructor's change challenge |
-| Cards | HD-58, HD-67, HD-49 (technician view), HD-36 (Ready; dashboard list), HD-68 (Backlog); acceptance criteria in [ready-stories.md](ready-stories.md) |
+| Cards | HD-58, HD-67, HD-49 (technician view), HD-36 (Ready; dashboard list), HD-68 (Ready); acceptance criteria in [ready-stories.md](ready-stories.md) |
 | Tests | [`EscalationTest`](../../src/test/java/com/ithelpdesk/domain/EscalationTest.java): P1 and P2 escalate strictly after the deadline and until the first response; P3 and P4 do not. [`EscalationPersistenceTests`](../../src/test/java/com/ithelpdesk/EscalationPersistenceTests.java): list order, one record per cycle, late check before a priority override, mark removed and set again. [`TicketReadTests`](../../src/test/java/com/ithelpdesk/TicketReadTests.java): the assigned technician sees the mark after the deadline. The dashboard list (HD-36) is not yet in `main` |
 
 ### 5.18 Open questions
