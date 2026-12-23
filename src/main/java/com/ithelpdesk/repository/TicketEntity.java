@@ -65,6 +65,7 @@ class TicketEntity {
 	private Instant responseDeadlineAt;
 	private Boolean responseRecorded;
 	private String assigneeId;
+	private Instant closedAt;
 
 	protected TicketEntity() {
 	}
@@ -100,5 +101,9 @@ class TicketEntity {
 		responseCycleStartedAt = deadline.cycleStartedAt();
 		responseDeadlineAt = deadline.deadlineAt();
 		responseRecorded = deadline.responded();
+	}
+
+	void closeAt(Instant at) {
+		closedAt = at;
 	}
 }
