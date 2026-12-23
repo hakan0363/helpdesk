@@ -5,9 +5,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.NoSuchElementException;
+import java.util.Set;
 import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import com.ithelpdesk.domain.InvalidStatusTransitionException;
 import com.ithelpdesk.domain.StatusHistory;
 import com.ithelpdesk.domain.TicketCategory;
 import com.ithelpdesk.domain.TicketImpact;
@@ -15,9 +17,11 @@ import com.ithelpdesk.domain.TicketPriority;
 import com.ithelpdesk.domain.TicketStatus;
 import com.ithelpdesk.domain.TicketUrgency;
 import com.ithelpdesk.domain.TicketValidationException;
+import com.ithelpdesk.domain.TransitionReason;
 import com.ithelpdesk.service.TicketCreationService;
 import com.ithelpdesk.service.TicketReadService;
 import com.ithelpdesk.service.TicketReadService.Summary;
+import com.ithelpdesk.service.TicketStatusService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -31,12 +35,19 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 public class TicketController {
+	/** The other statuses have their own endpoint: assigning (HD-62), reopening (HD-64), category change (HD-34). */
+	private static final Set<TicketStatus> STATUS_TARGETS =
+			Set.of(TicketStatus.IN_PROGRESS, TicketStatus.RESOLVED, TicketStatus.CLOSED);
+
 	private final TicketCreationService ticketCreation;
 	private final TicketReadService ticketReads;
+	private final TicketStatusService ticketStatuses;
 
-	public TicketController(TicketCreationService ticketCreation, TicketReadService ticketReads) {
+	public TicketController(TicketCreationService ticketCreation, TicketReadService ticketReads,
+			TicketStatusService ticketStatuses) {
 		this.ticketCreation = ticketCreation;
 		this.ticketReads = ticketReads;
+		this.ticketStatuses = ticketStatuses;
 	}
 
 	@GetMapping("/api/tickets")
@@ -48,6 +59,24 @@ public class TicketController {
 	TicketDetails get(@PathVariable UUID id, @RequestHeader HttpHeaders headers) {
 		var details = ticketReads.get(ActorHeaders.read(headers), id);
 		return new TicketDetails(details.summary(), details.description(), details.history());
+	}
+
+	@PostMapping("/api/tickets/{id}/status")
+	StatusChanged changeStatus(@PathVariable UUID id, @RequestHeader HttpHeaders headers,
+			@RequestBody ChangeStatusRequest request) {
+		var actor = ActorHeaders.read(headers);
+		var target = parseChoice("status", request.status(), TicketStatus.class);
+		if (target == null || !STATUS_TARGETS.contains(target)) {
+			throw new TicketValidationException("status", "Must be IN_PROGRESS, RESOLVED or CLOSED.");
+		}
+		var ticket = ticketStatuses.changeStatus(id, target, TransitionReason.STANDARD, actor);
+		return new StatusChanged(ticket.id(), ticket.status());
+	}
+
+	@ExceptionHandler(InvalidStatusTransitionException.class)
+	@ResponseStatus(HttpStatus.CONFLICT)
+	Rejection invalidTransition() {
+		return new Rejection("INVALID_STATUS_TRANSITION");
 	}
 
 	@ExceptionHandler(SecurityException.class)
@@ -98,6 +127,16 @@ public class TicketController {
 	}
 
 	record TicketDetails(@JsonUnwrapped Summary summary, String description, List<StatusHistory> history) {
+	}
+
+	record ChangeStatusRequest(String status) {
+	}
+
+	record StatusChanged(UUID id, TicketStatus status) {
+	}
+
+	/** Body of a 409: the business rule that rejected a valid request. */
+	record Rejection(String reason) {
 	}
 
 	record FieldErrors(Map<String, String> errors) {
