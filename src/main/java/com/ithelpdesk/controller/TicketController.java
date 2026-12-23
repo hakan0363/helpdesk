@@ -11,6 +11,7 @@ import java.util.UUID;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import com.ithelpdesk.domain.InvalidStatusTransitionException;
 import com.ithelpdesk.domain.StatusHistory;
+import com.ithelpdesk.domain.Ticket;
 import com.ithelpdesk.domain.TicketCategory;
 import com.ithelpdesk.domain.TicketImpact;
 import com.ithelpdesk.domain.TicketPriority;
@@ -18,6 +19,9 @@ import com.ithelpdesk.domain.TicketStatus;
 import com.ithelpdesk.domain.TicketUrgency;
 import com.ithelpdesk.domain.TicketValidationException;
 import com.ithelpdesk.domain.TransitionReason;
+import com.ithelpdesk.domain.User;
+import com.ithelpdesk.service.AssignmentRejectedException;
+import com.ithelpdesk.service.TicketAssignmentService;
 import com.ithelpdesk.service.TicketCreationService;
 import com.ithelpdesk.service.TicketReadService;
 import com.ithelpdesk.service.TicketReadService.Summary;
@@ -42,12 +46,14 @@ public class TicketController {
 	private final TicketCreationService ticketCreation;
 	private final TicketReadService ticketReads;
 	private final TicketStatusService ticketStatuses;
+	private final TicketAssignmentService ticketAssignment;
 
 	public TicketController(TicketCreationService ticketCreation, TicketReadService ticketReads,
-			TicketStatusService ticketStatuses) {
+			TicketStatusService ticketStatuses, TicketAssignmentService ticketAssignment) {
 		this.ticketCreation = ticketCreation;
 		this.ticketReads = ticketReads;
 		this.ticketStatuses = ticketStatuses;
+		this.ticketAssignment = ticketAssignment;
 	}
 
 	@GetMapping("/api/tickets")
@@ -101,6 +107,24 @@ public class TicketController {
 				ticket.responseDeadline().deadlineAt());
 	}
 
+	@PostMapping("/api/tickets/{id}/assignment")
+	TicketAssigned assign(@PathVariable UUID id, @RequestBody AssignTicketRequest request,
+			@RequestHeader HttpHeaders headers) {
+		User actor = ActorHeaders.read(headers);
+		String technicianId = request.technicianId();
+		if (technicianId == null || technicianId.isBlank()) {
+			throw new TicketValidationException("technicianId", "Must not be blank.");
+		}
+		Ticket ticket = ticketAssignment.assign(id, technicianId, actor);
+		return new TicketAssigned(ticket.id(), ticket.status(), ticket.assigneeId());
+	}
+
+	@ExceptionHandler(AssignmentRejectedException.class)
+	@ResponseStatus(HttpStatus.CONFLICT)
+	Rejection rejectedAssignment(AssignmentRejectedException error) {
+		return new Rejection(error.reason().name());
+	}
+
 	@ExceptionHandler(TicketValidationException.class)
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	FieldErrors invalidTicket(TicketValidationException error) {
@@ -124,6 +148,12 @@ public class TicketController {
 
 	record TicketCreated(UUID id, TicketStatus status, TicketPriority priority, Instant createdAt,
 			Instant responseDeadlineAt) {
+	}
+
+	record AssignTicketRequest(String technicianId) {
+	}
+
+	record TicketAssigned(UUID id, TicketStatus status, String assigneeId) {
 	}
 
 	record TicketDetails(@JsonUnwrapped Summary summary, String description, List<StatusHistory> history) {
