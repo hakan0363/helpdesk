@@ -138,6 +138,14 @@ class TicketAssignmentTests {
 		assertRejectedWithoutChanges(ticketAssignedTo(technician), technician, "SAME_TECHNICIAN");
 	}
 
+	@Test
+	void rejectsReassignmentOfATicketInProgressToTheSameTechnician() throws Exception {
+		String technician = networkTechnician();
+		UUID ticketId = ticketAssignedTo(technician, TicketStatus.IN_PROGRESS);
+
+		assertRejectedWithoutChanges(ticketId, technician, "SAME_TECHNICIAN");
+	}
+
 	/** The current technician is used again on purpose: the status is checked before the assignment rule. */
 	@ParameterizedTest
 	@EnumSource(value = TicketStatus.class, names = {"RESOLVED", "CLOSED"})
