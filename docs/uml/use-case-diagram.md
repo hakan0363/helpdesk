@@ -10,7 +10,7 @@ Files: `use-case-diagram.puml` (source), `use-case-diagram.svg` and `use-case-di
 | Requester | Submits, follows, closes and reopens own tickets | Stakeholders, UR-01/02/05 |
 | Technician | Starts and resolves assigned tickets | Stakeholders, UR-04, SR-06 |
 | IT Manager | Assigns/reassigns, overrides priority, changes category, dashboard | Stakeholders, UR-03/06, SR-04/10/15 |
-| SYSTEM (time-based) | Auto-close after 120 h; overdue marking | SR-08 (actor named in SR-06), SR-07 |
+| SYSTEM (time-based) | Auto-close after 120 h; overdue marking; escalation | SR-08 (actor named in SR-06), SR-07, SR-16 |
 | *Department Head* | **Not in the diagram:** does not use the system (stakeholder table) | Stakeholders |
 
 ## Use cases and requirement coverage
@@ -32,24 +32,37 @@ Files: `use-case-diagram.puml` (source), `use-case-diagram.svg` and `use-case-di
 | UC13 | View tickets and history | all three | UR-02, SR-11 | 5 Dashboard/visibility | backlog candidate |
 | UC14 | View service dashboard | IT Manager | UR-06, SR-12 | 5 | backlog candidate |
 | UC15 | Mark overdue tickets | SYSTEM | SR-07 | 5 | HD-9 |
-| UC16 | Add comment (add and view) | Requester, Technician (currently assigned, pending Q12), IT Manager | SR-14 | (MVP, follow-up 3) | HD-20 |
+| UC16 | Add comment (add and view) | Requester, Technician (currently assigned only), IT Manager | SR-14 | (MVP, follow-up 3) | HD-20 |
 | UC17 | Change ticket category with reason (includes UC18; extended by UC12) | IT Manager | SR-15, SR-09, SR-05 | 2 Classification/priority | HD-34 |
 | UC18 | Check assignee is qualified for the new category (include) | — | SR-15, SR-10 (category part only) | 2 | HD-34 |
+| UC19 | Escalate overdue P1 or P2 ticket (extends UC15) | SYSTEM | SR-16 (list on the dashboard of SR-12) | 5 | HD-67, HD-36 (dashboard list) |
 
-Every UR (01–06) and every functional SR (01–15) appears at least once (SR-15 since HD-47). SR-14 enters the register via HD-20 (PR #11), which is merged before this diagram.
+Every UR (01–06) and every functional SR (01–16) appears at least once (SR-15 since HD-47, SR-16 since HD-68). SR-14 enters the register via HD-20 (PR #11), which is merged before this diagram.
 
 ## Design choices
 1. **Role checks are not separate use cases.** "Who may do it" (SR-06, HD-8, NFR-03) is shown by which actor is connected; rejected attempts belong in sequence diagram 2 (week 2).
 2. **UC12 as a shared include** so that transition validation (İsmail, SR-05) and history (SR-09) are visible once instead of on every arrow.
 3. **SYSTEM marks overdue (UC15).** SR-07 does not name an actor; we model it as time-based system behaviour. Alternative: no actor, only visible through the dashboard.
 4. **One "View tickets and history" use case** for all actors with a visibility note (SR-11) instead of three near-identical use cases.
+5. **Escalation (UC19) extends UC15.** Every overdue ticket is marked; only a P1 or P2 ticket is escalated as well, so the priority is the condition of the extension. The dashboard (UC14) only shows the result, so there is no arrow between UC14 and UC19; the note names the connection.
+
+## What changed and why (CR-01)
+
+| | Before CR-01 | After CR-01 |
+|---|---|---|
+| Overdue P1 or P2 ticket | Only marked as overdue (UC15), like every other ticket | Also escalated by SYSTEM (UC19) |
+| IT Manager | Sees overdue tickets on the dashboard (UC14) | Also sees a separate list of escalated tickets there |
+| Technician | No special mark | Sees the mark on the own ticket (UC13) |
+
+- **Reason:** critical tickets that miss the response deadline must not go unnoticed (CR-01 in `docs/requirements/change-log.md`, SR-16).
+- **What stays the same:** the actors and all earlier use cases. Escalation does not change the priority, status, assignee or response deadline of a ticket, so the state diagram is unchanged.
 
 ## Change log
+- 2026-12-23 (HD-68): added UC19 "Escalate overdue P1 or P2 ticket" (SR-16, CR-01) for SYSTEM; it extends UC15. UC16 no longer calls Q12 pending: only the currently assigned technician can add and view comments (customer review 1, answer 21). Source: `main` @ `5bd1b56`.
 - 2026-12-16 (HD-47): added UC17 "Change ticket category with reason" (SR-15) for the IT Manager. It includes UC06 (eligibility of the assigned technician for the new category) and UC12 (the ticket returns to OPEN through the SR-05 transitions ASSIGNED→OPEN or IN_PROGRESS→OPEN, and the change is recorded, SR-09). The note lists the limits of SR-15: only OPEN, ASSIGNED, IN_PROGRESS or REOPENED tickets; reason required; Hardware and Printer need a location; the response deadline is not restarted. Source: `docs/requirements/requirements-register.md` on `main` @ `76079b2`.
 - 2026-12-16 (HD-47, review of PR #34): UC17 no longer includes UC06, because UC06 also checks capacity and SR-15 checks only whether the current assignee is qualified for the new category. The new include UC18 "Check assignee is qualified for the new category" does only that check. This replaces "includes UC06" in the HD-47 acceptance criteria. UC12 now **extends** UC17 with the condition "assignee not qualified": the status change to OPEN happens only then. The note says that every successful category change is stored in the history with its reason (SR-09), also when the status does not change.
 
 ## Not in the diagram (on purpose)
-- Escalation: enters as CR-01 in week 3 → diagram update then (A10).
 - E-mail, LDAP/SSO, asset inventory: deferred / out of scope.
 
 ## How to re-render
