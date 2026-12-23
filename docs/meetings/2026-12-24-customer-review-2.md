@@ -27,16 +27,18 @@ All data is synthetic demo data. The status after each step is the expected resu
 | 2 | A Printer ticket without a location | rejected, the error names the location | SR-01 |
 | 3 | The ticket list as requester, technician and IT manager | own tickets; currently assigned tickets; all tickets | SR-11 |
 | 4 | An overdue P2 ticket in the IT manager's list | marked as escalated | SR-16 (CR-01) |
-| 5 | Another technician tries to start an assigned ticket | rejected (403), nothing changes | SR-06, NFR-03 |
-| 6 | The assigned technician tries to resolve it before starting | rejected (409), nothing changes | SR-05 |
-| 7 | The assigned technician starts and resolves it, the requester closes it | IN_PROGRESS, RESOLVED, CLOSED | SR-05, SR-06 |
-| 8 | The requester opens the ticket | the status and every status change with user and time | UR-02, SR-09 |
+| 5 | The IT manager assigns the new Network ticket to a technician who is not qualified for Network | rejected (409, NOT_QUALIFIED), nothing changes | SR-10 |
+| 6 | The IT manager assigns it to a technician who is qualified for Network | ASSIGNED | SR-05, SR-10 |
+| 7 | Another technician tries to start it | rejected (403), nothing changes | SR-06, NFR-03 |
+| 8 | The assigned technician tries to resolve it before starting | rejected (409), nothing changes | SR-05 |
+| 9 | The assigned technician starts and resolves it, the requester closes it | IN_PROGRESS, RESOLVED, CLOSED | SR-05, SR-06 |
+| 10 | The requester opens the ticket | the status, the assignment and every status change with user and time | UR-02, SR-09 |
 
 ## 3. Not ready and left out
 
 | Group | Functions |
 | --- | --- |
-| In work for this release | Assigning a ticket (SR-10), reopening (SR-13), dashboard (SR-12, SR-16 list) |
+| In work for this release | Reopening (SR-13), dashboard (SR-12, SR-16 list) |
 | Not decided yet | Comments (SR-14) |
 | Left out of this release (team decision of 2026-12-21) | Priority override through the API (SR-04), automatic closing (SR-08), category change (SR-15), SLA breach list on the dashboard (SR-12), usability check (NFR-02) |
 
