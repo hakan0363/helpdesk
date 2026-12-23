@@ -17,6 +17,7 @@ import com.ithelpdesk.domain.TicketPriority;
 import com.ithelpdesk.domain.TicketStatus;
 import com.ithelpdesk.domain.TicketUrgency;
 import com.ithelpdesk.domain.TicketValidationException;
+import com.ithelpdesk.domain.User;
 import com.ithelpdesk.service.AssignmentRejectedException;
 import com.ithelpdesk.service.TicketAssignmentService;
 import com.ithelpdesk.service.TicketCreationService;
@@ -82,7 +83,12 @@ public class TicketController {
 	@PostMapping("/api/tickets/{id}/assignment")
 	TicketAssigned assign(@PathVariable UUID id, @RequestBody AssignTicketRequest request,
 			@RequestHeader HttpHeaders headers) {
-		Ticket ticket = ticketAssignment.assign(id, request.technicianId(), ActorHeaders.read(headers));
+		User actor = ActorHeaders.read(headers);
+		String technicianId = request.technicianId();
+		if (technicianId == null || technicianId.isBlank()) {
+			throw new TicketValidationException("technicianId", "Must not be blank.");
+		}
+		Ticket ticket = ticketAssignment.assign(id, technicianId, actor);
 		return new TicketAssigned(ticket.id(), ticket.status(), ticket.assigneeId());
 	}
 
