@@ -8,9 +8,12 @@ import java.util.UUID;
 import com.ithelpdesk.domain.AssignmentDecision;
 import com.ithelpdesk.domain.AssignmentPolicy;
 import com.ithelpdesk.domain.ChangeType;
+import com.ithelpdesk.domain.StatusChangePermission;
 import com.ithelpdesk.domain.StatusHistory;
 import com.ithelpdesk.domain.Technician;
 import com.ithelpdesk.domain.Ticket;
+import com.ithelpdesk.domain.TicketStatus;
+import com.ithelpdesk.domain.TransitionReason;
 import com.ithelpdesk.domain.User;
 import com.ithelpdesk.repository.TechnicianRepository;
 import com.ithelpdesk.repository.TicketHistoryRepository;
@@ -22,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** Assigns and reassigns tickets; the ticket and its history change in one transaction (SR-10, SR-09). */
 @Service
 public class TicketAssignmentService {
+	private final StatusChangePermission permission = new StatusChangePermission();
 	private final AssignmentPolicy policy;
 	private final TicketRepository tickets;
 	private final TechnicianRepository technicians;
@@ -41,6 +45,9 @@ public class TicketAssignmentService {
 	@Transactional
 	public Ticket assign(UUID ticketId, String technicianId, User actor) {
 		Ticket current = tickets.findForUpdate(ticketId);
+		if (!permission.allows(actor, current, TicketStatus.ASSIGNED, TransitionReason.STANDARD)) {
+			throw new SecurityException("Actor cannot assign this ticket");
+		}
 		Technician technician = technicians.findById(technicianId)
 				.orElseThrow(() -> new NoSuchElementException("Technician not found: " + technicianId));
 		// The status rule comes first: a finished ticket is rejected before the technician is judged.
