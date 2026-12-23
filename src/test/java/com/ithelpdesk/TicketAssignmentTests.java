@@ -142,9 +142,9 @@ class TicketAssignmentTests {
 	}
 
 	private void assertStoredAsAssignedTo(UUID ticketId, String technicianId) {
-		Map<String, Object> stored = database.queryForMap(
-				"select status, assignee_id from tickets where id = ?", ticketId);
-		assertThat(stored).containsEntry("status", "ASSIGNED").containsEntry("assignee_id", technicianId);
+		String stored = database.queryForObject("select status, assignee_id from tickets where id = ?",
+				(row, index) -> row.getString("status") + " " + row.getString("assignee_id"), ticketId);
+		assertThat(stored).isEqualTo("ASSIGNED " + technicianId);
 	}
 
 	private List<HistoryEntry> historyOf(UUID ticketId) {
