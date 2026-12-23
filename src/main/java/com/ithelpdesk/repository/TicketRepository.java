@@ -1,5 +1,6 @@
 package com.ithelpdesk.repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Set;
@@ -75,6 +76,11 @@ public class TicketRepository {
 	/** Update the managed entity loaded by findForUpdate in the same transaction. */
 	public void updateLifecycle(Ticket ticket) {
 		entities.find(TicketEntity.class, ticket.id()).updateLifecycle(ticket);
+	}
+
+	/** Store when the ticket was closed (SR-13 counts the reopen window from this time). */
+	public void recordClosing(UUID id, Instant closedAt) {
+		entities.find(TicketEntity.class, id).closeAt(closedAt);
 	}
 
 	/** How many tickets the technician holds in an active status (SR-10). */
