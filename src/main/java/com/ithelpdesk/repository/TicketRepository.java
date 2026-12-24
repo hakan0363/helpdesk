@@ -91,6 +91,11 @@ public class TicketRepository {
 		entities.find(TicketEntity.class, id).closeAt(closedAt);
 	}
 
+	/** Apply the same configured status set to tickets already loaded for the dashboard. */
+	public boolean isActive(TicketStatus status) {
+		return activeStatuses.contains(status);
+	}
+
 	/** How many tickets the technician holds in an active status (SR-10). */
 	public int countActiveTickets(String technicianId) {
 		return entities.createQuery("""
