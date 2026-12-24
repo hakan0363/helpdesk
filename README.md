@@ -129,6 +129,18 @@ docker compose down -v            # stop and delete the database volume
 
 In Windows PowerShell 5.1, call the API with `Invoke-RestMethod` instead of `curl.exe`, because PowerShell breaks the quotes in the JSON body.
 
+## Ticket workspace (HD-71)
+
+Open [the ticket page](http://localhost:8080/) after starting Compose. Use your configured port if it differs.
+The top-right user switcher sends the selected ID and role with each API request. These are simulated identities for local testing only.
+
+1. Switch to Requester (`demo-requester-01`) and create a Network ticket.
+2. Switch to IT manager (`demo-manager`), select the ticket and assign `demo-technician-01`.
+3. Switch to Technician (`demo-technician-01`), start work and resolve the ticket.
+4. Return to the original requester to close the ticket and check its history.
+
+The API controls visibility and reports errors. The page searches and filters the full list returned for the selected identity.
+
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs on every push and on every PR to `main`.
@@ -137,6 +149,11 @@ In Windows PowerShell 5.1, call the API with `Invoke-RestMethod` instead of `cur
 | --- | --- |
 | `build-and-test` | Runs the tests under the `tr-TR` locale, then `./mvnw -B clean verify` with JDK 21, and publishes the JUnit results and the JaCoCo report as artifacts. Required by branch protection. |
 | `docker-image` | Runs only if `build-and-test` passed. Builds the Docker image tagged with the commit SHA (label `org.opencontainers.image.revision`), starts it with Docker Compose, and checks that the health endpoint is UP within 60 s and that the seed data is loaded. Docker Hub pulls are retried. On `main` it pushes the image to `ghcr.io/hakan0363/helpdesk:<commit SHA>`. |
+
+## Release and deployment
+
+A release is a tagged `main` commit whose GHCR image was deployed and checked. The steps, the rollback and the results are in [docs/release-and-deployment.md](docs/release-and-deployment.md); the script is `deploy/deploy.ps1`.
+
 ## Project structure
 
 Base package: `com.ithelpdesk`. Layers: `controller → service → domain ← repository`.
