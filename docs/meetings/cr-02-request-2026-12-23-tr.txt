@@ -1,0 +1,5 @@
+Selam Mehmet, talep sahipleri kendi adlarına ticket açabilsin. Telefonla veya yüz yüze gelen taleplerde ise IT Manager kullanıcı adına ticket oluşturabilsin.
+
+Talep sahibi gerçek kullanıcı olarak kaydedilsin, kaydı oluşturan yöneticinin bilgisi de geçmişte tutulsun. Teknisyenlere başkası adına ticket açma yetkisi vermeyelim. Mevcut zorunlu alanlar ve SLA kuralları aynen geçerli olsun.
+
+Yarın görüşme için 13.00 bana uyar.
