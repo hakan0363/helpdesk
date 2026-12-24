@@ -44,14 +44,24 @@ public class EscalationService {
 	}
 
 	public List<Ticket> escalatedTickets() {
-		return evaluateAll(tickets.escalationCandidates()).stream()
+		return escalatedTickets(tickets.escalationCandidates(), clock.instant());
+	}
+
+	/** Use the same ticket snapshot and instant as the dashboard's overdue list. */
+	List<Ticket> escalatedTickets(List<Ticket> candidates, Instant at) {
+		return evaluateAll(candidates, at).stream()
 				.sorted(Comparator.comparing(Ticket::priority)
-						.thenComparing(ticket -> ticket.responseDeadline().deadlineAt()))
+						.thenComparing(ticket -> ticket.responseDeadline().deadlineAt())
+						.thenComparing(Ticket::id))
 				.toList();
 	}
 
 	List<Ticket> evaluateAll(List<Ticket> candidates) {
-		var snapshot = Clock.fixed(clock.instant(), ZoneOffset.UTC);
+		return evaluateAll(candidates, clock.instant());
+	}
+
+	private List<Ticket> evaluateAll(List<Ticket> candidates, Instant at) {
+		var snapshot = Clock.fixed(at, ZoneOffset.UTC);
 		var marked = candidates.stream()
 				.filter(ticket -> ticket.responseDeadline().isEscalated(snapshot))
 				.toList();
