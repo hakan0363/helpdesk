@@ -1,0 +1,1 @@
+Selam Mehmet, evet, altı maddeyi de doğru anlamışsın. Hepsini onaylıyorum. Kullanıcı adına ticket açma özelliğinin önceliği Should olsun. Bu durumda kapatma ve yeniden açma yetkisi gerçek talep sahibinde kalsın.

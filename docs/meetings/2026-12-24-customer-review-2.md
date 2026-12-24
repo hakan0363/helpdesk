@@ -8,7 +8,7 @@
 | Participants | Mehmet Balcı (Service Request Manager, moderator), role-player (IT Manager; student from another project team) |
 | Purpose | Show the functions that work on `main` and answer the open points of CR-02 |
 | Inputs | Requirements register v0.3; the role-player's message of 2026-12-23 (`cr-02-request-2026-12-23-tr.txt`, stored as received) |
-| Status | **Answers received (`customer-review-02-answers-tr.txt`, stored as received); findings in section 6. The read-back is open.** |
+| Status | **Done. Answers and read-back received; findings in section 6, read-back in section 7.** |
 
 ## 1. Agenda
 
@@ -83,4 +83,17 @@ Source: the role-player's written answers of 2026-12-24 (`customer-review-02-ans
 
 ## 7. Read-back
 
-Open. The summary of F15 to F19 is sent back to the role-player for confirmation.
+2026-12-24, in writing (`customer-review-02-readback-tr.txt`, stored as received). The summary below was sent back to the role-player.
+
+| # | Point | Result |
+| --- | --- | --- |
+| 1 | A technician may create a ticket for a problem of their own, as its requester. It cannot be assigned to this technician, also not by a later reassignment (F15) | Confirmed |
+| 2 | The IT manager may create a ticket for themselves or for a user. For their own ticket they assign a suitable technician and close it as the requester (F16) | Confirmed |
+| 3 | A technician may not create a ticket for another user (message of 2026-12-23) | Confirmed |
+| 4 | The requester and the creator are stored separately; the requester, the assigned technician and the IT manager see both (F17) | Confirmed |
+| 5 | The first entry in the history of every ticket shows when and by whom it was created (F19) | Confirmed |
+| 6 | The priority is Should (F18) | Confirmed |
+
+The role-player added one point: when the IT manager creates a ticket for a user, the right to close and to reopen it stays with the real requester. This is the rule of SR-06 and SR-13, so it needs no new value; it is named in CR-02.
+
+Result: read-back confirmed. Open points for the team: the breach list (HD-37, F20) and comments (HD-33, F21).
