@@ -98,3 +98,22 @@ As the IT manager, I want P1 and P2 tickets that miss their response deadline to
 - All time checks use the shared Clock (AD-3) and are tested with a controlled clock.
 
 Notes: Priority override has no API in this release (SR-04, HD-50 out of scope), so the override criteria are tested at domain or service level. The escalated list and the technician's view need the dashboard (HD-36) and role-scoped reads (HD-49, AD-1); if those are not merged, the service that returns the list in this order and the mark on the ticket are tested directly and the API part is recorded as a limitation.
+
+## Added with CR-02 (HD-72, 2026-12-24)
+
+### Create a ticket for another user
+**Requirements:** SR-17 (with UR-02, SR-02, SR-06, SR-09, SR-10, SR-11, NFR-03)
+As the IT manager, I want to create a ticket for a user who calls or comes in person so that the request is not lost.
+
+- Given a requester, a technician or the IT manager, when they create a ticket for themselves, then they are stored as the requester and as the creator.
+- Given the IT manager, when they create a ticket for user X, then X is stored as the requester and the IT manager as the creator; the status is OPEN and the priority and the response deadline follow the same rules as for every ticket.
+- Given the IT manager creates a ticket for user X without a mandatory field, then it is rejected with an error on that field and no ticket is stored.
+- Given a requester or a technician, when they try to create a ticket for another user, then the request is rejected with HTTP 403 and no ticket is stored.
+- Given a new ticket, when its requester, its assigned technician or the IT manager opens it, then they see the requester and the creator, and the first history entry shows when and by whom it was created.
+- Given an OPEN ticket whose requester is technician A, who is qualified and has fewer than four active tickets, when the IT manager assigns it to A, then it is rejected and the ticket stays OPEN and unassigned.
+- Given an ASSIGNED or IN_PROGRESS ticket of technician B whose requester is technician A, when the IT manager reassigns it to A, then it is rejected and the status, the assignee and the history are unchanged.
+- Given a ticket whose requester is technician A and that is assigned to technician B, when A lists or opens their tickets, then A sees this ticket.
+- Given a RESOLVED ticket that the IT manager created for user X, when the IT manager tries to close or reopen it, then it is rejected and the status is unchanged; when X closes it, then it becomes CLOSED.
+- Given a RESOLVED ticket whose requester is a technician or the IT manager, when this user closes it as its requester, then it becomes CLOSED.
+
+Open technical points, to be decided in the code card: how the creation entry is stored in the history, what is shown as the creator of tickets that were created before this change, the `reason` value of the rejected assignment, and which role a technician or the IT manager sends in `X-Actor-Role` when they act as a requester (today only the role `REQUESTER` may close a ticket).
