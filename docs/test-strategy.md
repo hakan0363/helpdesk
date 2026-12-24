@@ -50,7 +50,7 @@ The current GitHub Actions workflow runs Maven verification and publishes JUnit 
 
 The target is **at least 80% JaCoCo line coverage in `com.ithelpdesk.domain`**. Controllers, services, repositories, configuration, and test sources are outside that measurement scope. No production domain classes are excluded in this draft. Report the measured percentage and any agreed exclusions once [HD-22](https://ithelpdesk-proje.atlassian.net/browse/HD-22) configures report generation and CI publication. Review critical behavior and assertion quality alongside the percentage.
 
-Record NFR measurements against the approved thresholds and conditions. The NFR-01 dataset size is still open. The proposed register uses 10,000 tickets, and the team plan gives 1,000 as an example. Agree on the dataset size before writing the timing test. The register also specifies first-time user tasks for submission usability, forbidden mutations for authorization, and a clean Docker Compose startup for the health check. Keep the environment, dataset, method, and observed result together.
+Record NFR measurements against the approved thresholds and conditions. For NFR-01, use the agreed 10,000 tickets in Docker Compose. Measure 100 sequential manager requests to `GET /api/tickets?status=OPEN` (50 tickets per response). The nearest-rank p95 must be at most 500 ms. See [HD-52 measurement and procedure](nfr-01-queue.md). The register also specifies first-time user tasks for submission usability, forbidden mutations for authorization, and a clean Docker Compose startup for the health check. Keep the environment, dataset, method, and observed result together.
 
 ## Evidence and defect learning
 

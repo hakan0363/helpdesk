@@ -13,6 +13,7 @@ import com.ithelpdesk.domain.TicketStatus;
 import com.ithelpdesk.domain.User;
 import com.ithelpdesk.repository.TicketHistoryRepository;
 import com.ithelpdesk.repository.TicketRepository;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,14 +30,14 @@ public class TicketReadService {
 		this.escalations = escalations;
 	}
 
-	public List<Summary> list(User actor) {
-		var visible = tickets.findVisibleTo(actor, null);
+	public List<Summary> list(User actor, TicketStatus status, Pageable page) {
+		var visible = tickets.findVisibleTo(actor, null, status, page);
 		var marked = escalations.evaluateAll(visible).stream().map(Ticket::id).collect(Collectors.toSet());
 		return visible.stream().map(ticket -> new Summary(ticket, marked.contains(ticket.id()))).toList();
 	}
 
 	public Details get(User actor, UUID id) {
-		var visible = tickets.findVisibleTo(actor, id);
+		var visible = tickets.findVisibleTo(actor, id, null, Pageable.unpaged());
 		if (visible.isEmpty()) {
 			if (tickets.exists(id)) {
 				throw new SecurityException("Ticket access denied");

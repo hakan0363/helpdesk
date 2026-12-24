@@ -83,11 +83,10 @@ and `SPRING_DATASOURCE_PASSWORD` for it. Start the app with `mvnw.cmd spring-boo
 `./mvnw spring-boot:run` on macOS and Linux. Flyway creates the ticket table at startup.
 The Maven tests use an in-memory database by default.
 
-Send JSON to `POST /api/tickets` with `Content-Type: application/json`.
+Send JSON to `POST /api/tickets` with `Content-Type: application/json` and the actor headers `X-Actor-Id: student-1` and `X-Actor-Role: REQUESTER` (AD-1).
 
 ```json
 {
-  "requesterId": "student-1",
   "title": "Network unavailable",
   "description": "Cannot connect to the lab network",
   "category": "Network",
@@ -99,7 +98,7 @@ Send JSON to `POST /api/tickets` with `Content-Type: application/json`.
 The API returns `201 Created` with the ticket ID, status `OPEN`, priority `P3`, creation time and
 `responseDeadlineAt` (24 calendar hours after creation for this P3 example).
 Hardware and Printer requests require `location`. Invalid requests return `400 Bad Request` with
-the field and message in `errors`. Supply a synthetic `requesterId` for local testing.
+the field and message in `errors`. The requester is the `X-Actor-Id` value; a body that contains `requesterId` is rejected with `400`. Use a synthetic ID such as `student-1` for local testing.
 
 ## Run with Docker Compose
 
