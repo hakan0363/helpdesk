@@ -3,7 +3,7 @@
 ' HD-18 Draft use case diagram
 ' Source: requirements-register-v0.2-proposed.md, ready-stories-v0.2-proposed.md,
 '         client-and-stakeholders.md (main @ c073932)
-' Escalation is not included on purpose: it enters as CR-01 in week 3.
+' 2026-12-23: escalation (SR-16, CR-01) added as UC19; Q12 answered (HD-68).
 
 title IT Help Desk - Use Case Diagram (draft v0.1, HD-18)
 
@@ -47,6 +47,7 @@ rectangle "IT Help Desk System" {
   usecase "View tickets and history\n(UR-02, SR-11)" as UC13
   usecase "View service dashboard\n(UR-06, SR-12)" as UC14
   usecase "Mark overdue tickets\n(SR-07)" as UC15
+  usecase "Escalate overdue\nP1 or P2 ticket\n(SR-16)" as UC19
 
   ' --- Comments (SR-14, added after role-player follow-up 3) ---
   usecase "Add comment\n(SR-14)" as UC16
@@ -77,6 +78,7 @@ Manager --> UC16
 ' SYSTEM
 System --> UC11
 System --> UC15
+System --> UC19
 
 ' Include relations
 UC01 ..> UC02 : <<include>>
@@ -91,6 +93,7 @@ UC10 ..> UC12 : <<include>>
 UC11 ..> UC12 : <<include>>
 UC17 ..> UC18 : <<include>>
 UC12 ..> UC17 : <<extend>>\n[assignee not qualified]
+UC19 ..> UC15 : <<extend>>\n[priority is P1 or P2]
 
 note as NoteVisibility
   <b>View tickets and history</b>
@@ -117,6 +120,19 @@ note as NoteCategory
   The response deadline is not restarted.
 end note
 
+note bottom of UC19
+  <b>Escalate overdue P1 or P2 ticket</b>
+  SR-16: the system sets and removes the mark;
+  nobody starts it by hand.
+  IT Manager: separate list on the dashboard (UC14).
+  Technician: mark on the own ticket (UC13).
+  A priority override (UC03) re-evaluates the mark.
+  The mark ends when work starts (UC07);
+  the escalation record is kept.
+  Priority, status, assignee and deadline
+  are not changed.
+end note
+
 note as NoteComment
   <b>Add comment</b>
   SR-14: the requester, the currently assigned
@@ -126,8 +142,8 @@ note as NoteComment
   Not on CLOSED tickets; allowed again
   after a reopen. No effect on status or SLA.
   No edit, delete or attachments.
-  "Currently assigned technician" is pending
-  confirmation (Q12, customer review 1).
+  Technicians who were assigned earlier
+  have no access (Q12, customer review 1).
 end note
 
 @enduml
