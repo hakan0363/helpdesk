@@ -1,0 +1,5 @@
+# Used together with compose.yaml: runs the image that CI published for one main commit (docs/release-and-deployment.md).
+services:
+  app:
+    image: ghcr.io/hakan0363/helpdesk:${APP_SHA}
+    pull_policy: missing

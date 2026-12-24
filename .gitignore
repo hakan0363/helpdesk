@@ -22,3 +22,6 @@ buildNumber.properties
 .vscode/
 # Local Docker Compose settings (copy from .env.example)
 .env
+
+# Output of deploy/deploy.ps1
+deploy/evidence.txt
