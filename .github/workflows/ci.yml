@@ -138,6 +138,13 @@ jobs:
           curl -fsS http://localhost:8080/actuator/health
           docker compose exec -T db psql -U helpdesk -d helpdesk -c "select priority, count(*) from tickets group by priority order by 1;"
 
+      - name: Measure the ticket queue (NFR-01)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          docker compose exec -T db psql -v ON_ERROR_STOP=1 -U helpdesk -d helpdesk < scripts/performance/queue.sql
+          node scripts/performance/queue.mjs
+
       - name: Show Compose logs on failure
         if: failure()
         run: docker compose logs

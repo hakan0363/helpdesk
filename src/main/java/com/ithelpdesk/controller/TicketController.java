@@ -26,6 +26,8 @@ import com.ithelpdesk.service.TicketCreationService;
 import com.ithelpdesk.service.TicketReadService;
 import com.ithelpdesk.service.TicketReadService.Summary;
 import com.ithelpdesk.service.TicketStatusService;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -34,6 +36,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -57,8 +60,33 @@ public class TicketController {
 	}
 
 	@GetMapping("/api/tickets")
-	List<Summary> list(@RequestHeader HttpHeaders headers) {
-		return ticketReads.list(ActorHeaders.read(headers));
+	List<Summary> list(@RequestHeader HttpHeaders headers,
+			@RequestParam(required = false) String status,
+			@RequestParam(required = false) String page,
+			@RequestParam(required = false) String size) {
+		User actor = ActorHeaders.read(headers);
+		if (status == null && page == null && size == null) {
+			return ticketReads.list(actor, null, Pageable.unpaged());
+		}
+		TicketStatus filter = parseChoice("status", status, TicketStatus.class);
+		if (status != null && filter == null) {
+			throw new TicketValidationException("status", "Provide a ticket status.");
+		}
+		int limit = size == null ? 50 : boundedNumber("size", size, 1, 50);
+		int index = page == null ? 0 : boundedNumber("page", page, 0, Integer.MAX_VALUE / limit);
+		return ticketReads.list(actor, filter, PageRequest.of(index, limit));
+	}
+
+	private static int boundedNumber(String field, String value, int min, int max) {
+		try {
+			int number = Integer.parseInt(value);
+			if (number >= min && number <= max) {
+				return number;
+			}
+		} catch (NumberFormatException ignored) {
+			// Malformed numbers and out-of-range values use the same field error.
+		}
+		throw new TicketValidationException(field, "Expected an integer between " + min + " and " + max + ".");
 	}
 
 	@GetMapping("/api/tickets/{id}")
