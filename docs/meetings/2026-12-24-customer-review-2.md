@@ -4,10 +4,11 @@
 | --- | --- |
 | Jira card | HD-70 |
 | Date | 2026-12-24 (Thursday), 13:00 |
+| Medium | Written: screenshots of the working functions and the questions are sent as messages; the role-player answers in writing |
 | Participants | Mehmet Balcı (Service Request Manager, moderator), role-player (IT Manager; student from another project team) |
 | Purpose | Show the functions that work on `main` and answer the open points of CR-02 |
 | Inputs | Requirements register v0.3; the role-player's message of 2026-12-23 (`cr-02-request-2026-12-23-tr.txt`, stored as received) |
-| Status | **Agenda. The answers, findings and decisions are added after the meeting.** |
+| Status | **Answers received (`customer-review-02-answers-tr.txt`, stored as received); findings in section 6. The read-back is open.** |
 
 ## 1. Agenda
 
@@ -68,8 +69,18 @@ What the role-player asked for on 2026-12-23:
 
 ## 6. Findings and decisions
 
-To be added after the meeting. Each finding gets a requirement ID and an action (no change, register / change log update, or a new Jira card).
+Source: the role-player's written answers of 2026-12-24 (`customer-review-02-answers-tr.txt`). Answers 1 to 6 belong to Q18 to Q23. The numbering continues after F14 of customer review 1.
+
+| # | Finding | Requirement ID | Decision | Action | Owner |
+| --- | --- | --- | --- | --- | --- |
+| F15 | Q18 (answer 1): a technician may create a ticket for a problem of their own, as its requester. This ticket cannot be assigned to the same technician; another technician works on it. | SR-06, SR-10, UR-01 | New rule, part of CR-02 | Register, SRS and change log | Mehmet |
+| F16 | Q19 (answer 2): the IT manager may also create a ticket for a problem of their own, assign it to a suitable technician and confirm the solution as its requester. | SR-06, SR-10, UR-01 | Part of CR-02 | Register, SRS and change log | Mehmet |
+| F17 | Q20 (answer 3): the requester, the assigned technician and the IT manager can see who created the ticket. The real requester and the creator are stored separately. | SR-02, SR-09, SR-11 | Part of CR-02 | Register, SRS and change log | Mehmet |
+| F18 | Q21 (answer 4): Should. It keeps phone requests from being lost, but it is not needed for the core workflow. | CR-02 | Priority of CR-02 is Should | Register | Mehmet |
+| F19 | Q22 (answer 5): the functions shown match the expectations; the rejection of unauthorized actions is named as good. The ticket history should also show when the ticket was created and by whom. | UR-02, SR-09 | Shown functions confirmed; the creation entry is part of CR-02 | Register, SRS and change log | Mehmet |
+| F20 | Q23 (answer 6): the list of missed response times is needed most, because escalation covers only P1 and P2. The IT manager wants to follow all delays, P3 and P4 included, and past SLA breaches. | SR-07, SR-12 | No new value: SR-12 already asks for the overdue list and the breach list for every priority. The breach list (HD-37) was left out on 2026-12-21; to be decided by the team again | Team decision on HD-37 | Mehmet |
+| F21 | Q23 (answer 6): comments are the second priority. | SR-14 | Input for the open decision on HD-33 | Flow review 2, 2026-12-25 | Mehmet |
 
 ## 7. Read-back
 
-To be added after the meeting.
+Open. The summary of F15 to F19 is sent back to the role-player for confirmation.

@@ -1,0 +1,10 @@
+Selam Mehmet, ekran görüntülerini inceledim.
+
+1. Teknisyen kendi sorunu için talep sahibi olarak ticket açabilsin. Ancak kendi ticket'ı kendisine atanamasın, başka bir teknisyen ilgilensin.
+2. IT Manager da kendi adına ticket açabilsin ve uygun bir teknisyene atayabilsin. Çözümü talep sahibi sıfatıyla onaylayabilsin.
+3. Talep sahibi, atanmış teknisyen ve IT Manager kaydı kimin oluşturduğunu görebilsin. Gerçek talep sahibi ile kaydı oluşturan kişi ayrı ayrı kaydedilsin.
+4. Should (olsa iyi olur). Telefonla gelen taleplerin kaybolmasını önlemek açısından önemli ancak temel işleyiş için zorunlu değil.
+5. Ekran görüntülerindeki işlemler beklentilerimle uyumlu. Özellikle yetkisiz işlemlerin reddedilmesi güzel. Ancak ticket geçmişinde ilk oluşturulma zamanı ve oluşturan kişinin de görünmesini isterim.
+6. En çok kaçırılan yanıt sürelerinin listesine ihtiyacım var. Eskalasyon yalnızca P1 ve P2'yi kapsıyor. Yönetici olarak P3 ve P4 dahil bütün gecikmeleri ve geçmiş SLA ihlallerini takip edebilmek isterim. İkinci önceliğim yorum ekleme özelliği olur.
+
+Teşekkürler.
