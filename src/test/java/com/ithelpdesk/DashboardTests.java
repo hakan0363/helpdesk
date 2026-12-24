@@ -64,6 +64,56 @@ class DashboardTests {
 	}
 
 	@Test
+	void countsMissedCyclesButListsEachAffectedTicketOnlyOnce() throws Exception {
+		UUID once = assigned();
+		UUID twice = assigned();
+		open(TicketImpact.SINGLE_USER); // P3 stays within its 24-hour deadline.
+		at(7);
+		change(once, TicketStatus.IN_PROGRESS, TECH);
+		resolve(twice);
+		change(twice, TicketStatus.REOPENED, OWNER);
+		at(14);
+		dashboard().andExpect(jsonPath("$.totalBreaches").value(3))
+				.andExpect(jsonPath("$.breachedTickets[*].id", containsInAnyOrder(once.toString(), twice.toString())))
+				.andExpect(jsonPath("$.breachedTickets[?(@.id == '" + once + "')].breachCount", containsInAnyOrder(1)))
+				.andExpect(jsonPath("$.breachedTickets[?(@.id == '" + twice + "')].breachCount", containsInAnyOrder(2)));
+	}
+
+	@Test
+	void persistsAnUnansweredMissOnceAndKeepsItAfterWorkStarts() throws Exception {
+		UUID id = assigned();
+		at(6);
+		dashboard().andExpect(jsonPath("$.totalBreaches").value(0))
+				.andExpect(jsonPath("$.breachedTickets").isEmpty());
+		when(clock.instant()).thenReturn(START.plusSeconds(6 * 3600 + 1));
+		dashboard().andExpect(jsonPath("$.totalBreaches").value(1))
+				.andExpect(jsonPath("$.breachedTickets[0].id").value(id.toString()))
+				.andExpect(jsonPath("$.overdueTickets[0].id").value(id.toString()));
+		at(8);
+		dashboard().andExpect(jsonPath("$.totalBreaches").value(1));
+		assertThat(db.queryForObject("select count(*) from sla_breaches", Integer.class)).isOne();
+		change(id, TicketStatus.IN_PROGRESS, TECH);
+		dashboard().andExpect(jsonPath("$.overdueTickets").isEmpty())
+				.andExpect(jsonPath("$.totalBreaches").value(1))
+				.andExpect(jsonPath("$.breachedTickets[0].id").value(id.toString()))
+				.andExpect(jsonPath("$.breachedTickets[0].status").value("IN_PROGRESS"));
+	}
+
+	@Test
+	void recordsAllPrioritiesEvenWhenOnlyP1AndP2Escalate() throws Exception {
+		open(TicketImpact.MANY_USERS);
+		open(TicketImpact.GROUP);
+		open(TicketImpact.SINGLE_USER);
+		creation.create(OWNER.id(), "Network", "Synthetic outage", TicketCategory.NETWORK,
+				TicketImpact.SINGLE_USER, TicketUrgency.LOW, null, null);
+		at(73);
+		dashboard().andExpect(jsonPath("$.totalBreaches").value(4))
+				.andExpect(jsonPath("$.breachedTickets[*].priority", containsInAnyOrder("P1", "P2", "P3", "P4")))
+				.andExpect(jsonPath("$.escalatedTickets.length()").value(2));
+		assertThat(db.queryForObject("select count(*) from sla_breaches", Integer.class)).isEqualTo(4);
+	}
+
+	@Test
 	void countsAllStatusesAndActiveWorkIncludingIdleTechnicians() throws Exception {
 		UUID closed = assigned();
 		resolve(closed);
@@ -154,22 +204,26 @@ class DashboardTests {
 
 	@ParameterizedTest
 	@ValueSource(strings = {"REQUESTER", "TECHNICIAN"})
-	void refusesNonManagersBeforeRecordingEscalations(String role) throws Exception {
+	void refusesNonManagersBeforeRecordingEscalationsOrBreaches(String role) throws Exception {
 		open(TicketImpact.MANY_USERS);
 		at(2);
 		mvc.perform(get(PATH).header("X-Actor-Id", "other").header("X-Actor-Role", role))
 				.andExpect(status().isForbidden());
 		assertThat(db.queryForObject("select count(*) from ticket_escalations", Integer.class)).isZero();
+		assertThat(db.queryForObject("select count(*) from sla_breaches", Integer.class)).isZero();
 	}
 
 	@Test
 	void validatesActorHeaders() throws Exception {
+		open(TicketImpact.MANY_USERS);
+		at(2);
 		mvc.perform(get(PATH).header("X-Actor-Role", "IT_MANAGER"))
 				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.X-Actor-Id").exists());
 		mvc.perform(get(PATH).header("X-Actor-Id", "manager"))
 				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.X-Actor-Role").exists());
 		mvc.perform(get(PATH).header("X-Actor-Id", "manager").header("X-Actor-Role", "ADMIN"))
 				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.X-Actor-Role").exists());
+		assertThat(db.queryForObject("select count(*) from sla_breaches", Integer.class)).isZero();
 	}
 
 	private void at(int hours) {
