@@ -26,19 +26,35 @@ The REST API of the help desk. "Implemented" means the endpoint is on `main`; "P
 
 | Method | Path | Purpose | Role (SR-06) | Success | Errors | Card |
 |---|---|---|---|---|---|---|
-| `POST` | `/api/tickets` | Create a ticket; priority and response deadline are derived | Requester (taken from `requesterId` in the body today) | `201` with `id`, `status` (`OPEN`), `priority`, `createdAt`, `responseDeadlineAt` | `400` `FieldErrors` for a missing or invalid field, including an unsupported `category`, `impact` or `urgency` value | HD-5, HD-41 (SR-01, SR-02, SR-03, SR-07) |
+| `POST` | `/api/tickets` | Create a ticket; priority and response deadline are derived | Requester (the `X-Actor-Id` value, HD-69); every valid role is accepted until CR-02 | `201` with `id`, `status` (`OPEN`), `priority`, `createdAt`, `responseDeadlineAt` | `400` `FieldErrors` for a missing or invalid field, including an unsupported `category`, `impact` or `urgency` value; a missing or invalid actor header; `requesterId` in the body | HD-5, HD-41 (SR-01, SR-02, SR-03, SR-07) |
 | `GET` | `/api/tickets` | List visible tickets, newest first (optional `status`, `page`, `size`) | Requester owns the ticket, technician currently assigned, IT manager sees all | `200` JSON array of summaries, empty when none are visible | `400` invalid actor headers or query fields | HD-49, HD-52 (SR-11, SR-16, NFR-01) |
 | `GET` | `/api/tickets/{id}` | Read one ticket and its history | Same scope as the list | `200` summary fields plus `description` and `history` in chronological order | `400` invalid headers or UUID, `403` outside scope, `404` unknown ticket | HD-49 (UR-02, SR-09, SR-11, SR-16) |
 | `POST` | `/api/tickets/{id}/status` | Start work, resolve or close a ticket; body `{"status": "IN_PROGRESS"}`, `RESOLVED` or `CLOSED` | Assigned technician starts and resolves, original requester closes | `200` with `id` and `status`; closing stores the closing time | `400` (missing, unknown or other `status`, actor headers); `403` (not permitted by SR-06); `404`; `409` `{"reason": "INVALID_STATUS_TRANSITION"}` (transition not allowed) | HD-57 (SR-05, SR-06, NFR-03) |
 | `POST` | `/api/tickets/{id}/assignment` | Assign or reassign a ticket to a technician; body `{"technicianId": "..."}` | IT manager | `200` with `id`, `status` and `assigneeId`; the history gets an `ASSIGNMENT` entry, and a `STATUS` entry if the status changed | `400` (missing or blank `technicianId`, actor headers); `403` (not the IT manager); `404` (ticket or technician); `409` with `reason` `NOT_QUALIFIED`, `CAPACITY_REACHED` (four active tickets by default), `SAME_TECHNICIAN` or `INVALID_STATUS_TRANSITION` (ticket `RESOLVED` or `CLOSED`) | HD-62 (SR-10, SR-05, SR-06, SR-09, NFR-03) |
+| `GET` | `/api/dashboard` | Status counts, workloads, waiting, overdue and escalated tickets | IT manager | `200` dashboard object | `400` invalid headers, `403` other role | HD-36 (UR-06, SR-12, SR-16, NFR-03) |
 | `GET` | `/actuator/health` | Liveness and readiness for Docker and CI | – (not part of the business API) | `200` `{"status": "UP"}` | `503` when the application is not healthy | HD-40 (NFR-04) |
 
 Notes:
 - Ticket summaries contain `id`, `title`, `status`, `priority`, `createdAt`, `responseDeadlineAt` and the current `escalated` flag. Both reads use the same visibility rules. A reopened ticket without an assignee is visible only to its requester and the IT manager.
 - Each history entry contains `changeType`, `oldValue`, `newValue`, `changedBy`, `changedAt` and `reason`. A null `changedBy` represents SYSTEM. A ticket without changes has an empty history.
-- `POST /api/tickets` request body: `requesterId`, `title`, `description`, `category`, `impact`, `urgency`, `location` (required for Hardware and Printer), `phone` (optional).
-- `requesterId` will move from the body to the `X-Actor-Id` header (AD-1). This needs its own small card.
+- `POST /api/tickets` request body: `title`, `description`, `category`, `impact`, `urgency`, `location` (required for Hardware and Printer), `phone` (optional).
+- The requester comes from the `X-Actor-Id` header (AD-1, HD-69); a body with `requesterId` returns `400`. Creating a ticket for another user and the `403` for roles that may not create one come with CR-02.
 - A request body that is not valid JSON gets Spring's default `400` body, not `FieldErrors`.
+
+### Manager dashboard (HD-36)
+
+`GET /api/dashboard` uses the AD-1 headers. Only `IT_MANAGER` can read it.
+The response covers the entire queue at a single UTC instant (`asOf`).
+
+| Field | Meaning |
+|---|---|
+| `statusCounts` | Ticket count for every status, including zero. |
+| `activeTicketsByTechnician` | Active count keyed by technician ID, including idle technicians. Uses the same configured active statuses as assignment. |
+| `waitingTickets` | OPEN, ASSIGNED and REOPENED, oldest cycle first. Each row has `id`, `title`, `status`, `priority`, `waitingSince` and `waitingSeconds`. Only reopening restarts the wait. |
+| `overdueTickets` | Unanswered tickets strictly past their current response deadline, earliest deadline first. Rows include `id`, `title`, `status`, `priority` and `responseDeadlineAt`. |
+| `escalatedTickets` | The overdue P1 and P2 subset, P1 first and then earliest deadline within each priority. Same fields as overdue tickets. |
+
+Reading this endpoint records newly observed escalations under SR-16. A reassigned ticket may be waiting even though work already started in the cycle. Historical SLA breach reporting belongs to HD-37.
 
 ### Ticket queue (HD-52)
 
@@ -61,6 +77,6 @@ Tickets are sorted by creation time descending, then by ID ascending for ties.
 | `GET` | to be agreed in the card | Read the comments of a ticket | Requester of this ticket, its current technician, IT manager | `200` | `400` (actor header), `403` (no access to this ticket, for example an earlier technician or another requester), `404` | HD-33 (SR-14) |
 | – | to be agreed in the card | Change the category with a reason | IT manager | – | `400` (missing reason; Hardware or Printer without location), `403`, `404`, `409` (ticket `RESOLVED` or `CLOSED`) | HD-34 (SR-15) |
 | – | to be agreed in the card | Override the derived priority with a reason | IT manager | – | `400` (missing reason), `403`, `404` | HD-50 (SR-04) |
-| `GET` | to be agreed in the card | Dashboard counts, overdue and waiting tickets, SLA breaches | IT manager | `200` | `400`, `403` | HD-36, HD-37 (SR-12) |
+| `GET` | `/api/dashboard` | Add historical SLA breach total and ticket list | IT manager | `200` | `400`, `403` | HD-37 (SR-12) |
 
 Status codes in the planned rows follow the common rules above; each card confirms them in its acceptance criteria.

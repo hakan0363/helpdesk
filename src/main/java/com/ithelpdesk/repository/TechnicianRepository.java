@@ -17,6 +17,10 @@ public class TechnicianRepository {
 		this.database = database;
 	}
 
+	public List<String> allIds() {
+		return database.queryForList("select id from technicians order by id", String.class);
+	}
+
 	/** Empty when the id is unknown; a known technician without categories loads with an empty set. */
 	public Optional<Technician> findById(String id) {
 		return load("select id from technicians where id = ?", id);

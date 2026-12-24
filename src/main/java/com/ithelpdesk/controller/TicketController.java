@@ -21,6 +21,7 @@ import com.ithelpdesk.domain.TicketValidationException;
 import com.ithelpdesk.domain.TransitionReason;
 import com.ithelpdesk.domain.User;
 import com.ithelpdesk.service.AssignmentRejectedException;
+import com.ithelpdesk.service.DashboardService;
 import com.ithelpdesk.service.TicketAssignmentService;
 import com.ithelpdesk.service.TicketCreationService;
 import com.ithelpdesk.service.TicketReadService;
@@ -50,13 +51,21 @@ public class TicketController {
 	private final TicketReadService ticketReads;
 	private final TicketStatusService ticketStatuses;
 	private final TicketAssignmentService ticketAssignment;
+	private final DashboardService dashboard;
 
 	public TicketController(TicketCreationService ticketCreation, TicketReadService ticketReads,
-			TicketStatusService ticketStatuses, TicketAssignmentService ticketAssignment) {
+			TicketStatusService ticketStatuses, TicketAssignmentService ticketAssignment,
+			DashboardService dashboard) {
 		this.ticketCreation = ticketCreation;
 		this.ticketReads = ticketReads;
 		this.ticketStatuses = ticketStatuses;
 		this.ticketAssignment = ticketAssignment;
+		this.dashboard = dashboard;
+	}
+
+	@GetMapping("/api/dashboard")
+	DashboardService.Dashboard dashboard(@RequestHeader HttpHeaders headers) {
+		return dashboard.read(ActorHeaders.read(headers));
 	}
 
 	@GetMapping("/api/tickets")
@@ -125,8 +134,12 @@ public class TicketController {
 
 	@PostMapping("/api/tickets")
 	@ResponseStatus(HttpStatus.CREATED)
-	TicketCreated create(@RequestBody CreateTicketRequest request) {
-		var ticket = ticketCreation.create(request.requesterId(), request.title(), request.description(),
+	TicketCreated create(@RequestHeader HttpHeaders headers, @RequestBody CreateTicketRequest request) {
+		var actor = ActorHeaders.read(headers);
+		if (request.requesterId() != null) {
+			throw new TicketValidationException("requesterId", "Requester ID must not be provided.");
+		}
+		var ticket = ticketCreation.create(actor.id(), request.title(), request.description(),
 				parseChoice("category", request.category(), TicketCategory.class),
 				parseChoice("impact", request.impact(), TicketImpact.class),
 				parseChoice("urgency", request.urgency(), TicketUrgency.class),
