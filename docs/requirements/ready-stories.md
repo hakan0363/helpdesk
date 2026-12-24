@@ -114,6 +114,9 @@ As the IT manager, I want to create a ticket for a user who calls or comes in pe
 - Given an ASSIGNED or IN_PROGRESS ticket of technician B whose requester is technician A, when the IT manager reassigns it to A, then it is rejected and the status, the assignee and the history are unchanged.
 - Given a ticket whose requester is technician A and that is assigned to technician B, when A lists or opens their tickets, then A sees this ticket.
 - Given a RESOLVED ticket that the IT manager created for user X, when the IT manager tries to close or reopen it, then it is rejected and the status is unchanged; when X closes it, then it becomes CLOSED.
-- Given a RESOLVED ticket whose requester is a technician or the IT manager, when this user closes it as its requester, then it becomes CLOSED.
+- Given a RESOLVED ticket whose requester is a technician or the IT manager, when this user closes it with their own role in `X-Actor-Role`, then it becomes CLOSED; when they reopen it, then it becomes REOPENED (within the limits of SR-13).
+- For closing and reopening, the requester is recognised by the user ID (`X-Actor-Id` equals the stored requester), not by the role (SR-06). A user with another ID is rejected with HTTP 403 for every role, and the status is unchanged.
 
-Open technical points, to be decided in the code card: how the creation entry is stored in the history, what is shown as the creator of tickets that were created before this change, the `reason` value of the rejected assignment, and which role a technician or the IT manager sends in `X-Actor-Role` when they act as a requester (today only the role `REQUESTER` may close a ticket).
+Open technical points, to be decided in the code card: how the creation entry is stored in the history, what is shown as the creator of tickets that were created before this change, and the `reason` value of the rejected assignment.
+
+Note: today `StatusChangePermission` also asks for the role `REQUESTER` when a ticket is closed or reopened. The code card removes this role check, test first.
