@@ -1,11 +1,13 @@
 @startuml class-diagram
 !pragma layout smetana
+set separator none
 ' HD-19 Draft domain class diagram
 ' Comment re-added 2026-12-04: role-player confirmed it for the MVP, register SR-14 (HD-20).
 ' Source: requirements-register-v0.2-proposed.md, ready-stories-v0.2-proposed.md (main @ c073932)
 ' 2026-12-05: names aligned with the HD-5 code on main @ 415aee9 (TicketCategory, TicketImpact,
 '             TicketUrgency, TicketPriority.from instead of a separate PriorityMatrix).
 ' 2026-12-22: rule classes, Technician and optional history values aligned with main @ bac442c (HD-63).
+' 2026-12-23: ResponseDeadline, SLA breach and escalation record added, SR-16 / CR-01 (HD-68).
 ' Package com.ithelpdesk.domain - plain Java 21, no framework (checked by an ArchUnit test)
 
 title IT Help Desk - Domain Class Diagram (draft v0.1, HD-19)
@@ -15,6 +17,18 @@ hide empty members
 skinparam nodesep 70
 skinparam ranksep 90
 skinparam minClassWidth 170
+
+' --- Stored without a domain class (EscalationRepository) ---
+class "ticket_escalations" as EscalationRecord <<table>> {
+  cycle_started_at
+  deadline_at
+  priority
+}
+note bottom of EscalationRecord
+  SR-16: at most one record for each
+  ticket and response cycle.
+  Kept when the mark ends.
+end note
 
 package "com.ithelpdesk.domain" {
 
@@ -29,7 +43,6 @@ package "com.ithelpdesk.domain" {
     - priority : TicketPriority
     - status : TicketStatus
     - createdAt : Instant
-    - responseCycleStart : Instant
     - reopenCount : int
     - resolvedAt : Instant [0..1]
     - closedAt : Instant [0..1]
@@ -37,12 +50,31 @@ package "com.ithelpdesk.domain" {
   note right of Ticket
     SR-01: location required when
     category is HARDWARE or PRINTER.
-    SR-07: responseCycleStart = creation
-    or latest reopen time.
     SR-13: reopenCount max 2.
     Times come from the shared Clock
     bean, never now() in domain.
   end note
+
+  class ResponseDeadline {
+    - cycleStartedAt : Instant
+    - priority : TicketPriority
+    - deadlineAt : Instant
+    - responded : boolean
+    + isOverdue(clock : Clock) : boolean
+    + isEscalated(clock : Clock) : boolean
+  }
+  note bottom of ResponseDeadline
+    SR-07: the cycle starts at creation
+    or at the latest reopen.
+    Overdue: not responded and strictly
+    after deadlineAt.
+    SR-16: escalated = overdue and P1 or P2.
+  end note
+
+  class "SlaTracker.Breach" as Breach {
+    - cycleStartedAt : Instant
+    - deadlineAt : Instant
+  }
 
   class User {
     - id : UserId
@@ -186,19 +218,24 @@ package "com.ithelpdesk.domain" {
   end note
 }
 
+
 ' --- Associations with multiplicities ---
+Ticket "1" *-left- "0..*" EscalationRecord : escalations >
+Ticket "1" *-- "0..*" Breach : SLA breaches >
+Ticket "1" *-- "1" ResponseDeadline : current cycle >
 Ticket "0..*" -down-> "0..1    " Technician : assignee >
 Ticket "0..*" -down-> "1" User : requester >
-Ticket "0..*" -left-> "1" TicketCategory : category >
+Ticket "0..*" -right-> "1" TicketCategory : category >
 User "0..*" -down-> "1" Role : role >
 Technician "0..*" -up-> "0..*" TicketCategory : categories >
 
-Ticket "1" *-left- "0..*" StatusHistory : history >
+Ticket "1" *-down- "0..*" StatusHistory : history >
 StatusHistory "0..*" -down-> "0..1    " User : changedBy >
 StatusHistory -down-> "1" ChangeType
 
 Ticket "1" *-right- "0..*" Comment : comments >
 User "1" <-right- "0..*" Comment : < author
+
 
 Ticket .up.> TicketUrgency
 Ticket .up.> TicketImpact

@@ -9,7 +9,10 @@ Names follow the code on `main` (HD-5): "Priority" is `TicketPriority` and "Cate
 
 | Class | Kind | Requirements |
 |---|---|---|
-| Ticket | entity | SR-01, SR-02, SR-07, SR-13 |
+| Ticket | entity | SR-01, SR-02, SR-13 |
+| ResponseDeadline | value: the response deadline of the current cycle, with the overdue and the escalation rule | SR-07, SR-16 |
+| SlaTracker.Breach | value: a missed deadline of one response cycle | SR-07 |
+| ticket_escalations | database table, not a domain class: the escalation record of one response cycle | SR-16 |
 | User | entity: the person who acts, with a role | SR-06, SR-11 |
 | Technician | entity: a technician id with the categories they are qualified for | SR-10, SR-15 |
 | Role | enum: REQUESTER, TECHNICIAN, IT_MANAGER | stakeholders, SR-06 |
@@ -28,6 +31,8 @@ Names follow the code on `main` (HD-5): "Priority" is `TicketPriority` and "Cate
 ## Multiplicities
 - Ticket `0..*` → `1` User (requester); Ticket `0..*` → `0..1` Technician (assignee).
 - Ticket `0..*` → `1` TicketCategory.
+- Ticket `1` ◆ `1` ResponseDeadline: only the current cycle; a reopen replaces it.
+- Ticket `1` ◆ `0..*` SlaTracker.Breach and Ticket `1` ◆ `0..*` escalation record: at most one of each for a response cycle. The primary key (`ticket_id`, `cycle_started_at`) of both tables enforces this.
 - User `0..*` → `1` Role.
 - **Technician `0..*` → `0..*` TicketCategory (`categories`)** (SR-10, answer 10).
 - Technician and User are not linked by an association: the same person has the same id in both, and the role of the User is TECHNICIAN (note in the diagram).
@@ -49,18 +54,31 @@ Names follow the code on `main` (HD-5): "Priority" is `TicketPriority` and "Cate
 
 ## Not in the diagram
 - Comment edit/delete/attachments (excluded by SR-14).
-- Escalation fields (CR-01, week 3). JPA entities and mappers (repository layer, plain hand-written mappers). Dashboard read models (service layer).
+- JPA entities and mappers (repository layer, plain hand-written mappers). Dashboard read models (service layer).
 
-## Alignment with code (2026-12-22, `main` @ `bac442c`)
+## What changed and why (CR-01)
+
+| | Before CR-01 | After CR-01 |
+|---|---|---|
+| Rule | The diagram had only the start of the response cycle, in `Ticket` | `ResponseDeadline` has the overdue rule (`isOverdue`) and the escalation rule (`isEscalated`: overdue and P1 or P2) |
+| Record | None | One row in `ticket_escalations` for each response cycle in which the ticket was escalated |
+
+- **Reason:** critical tickets that miss the response deadline must not go unnoticed (CR-01 in `docs/requirements/change-log.md`, SR-16).
+- **What stays the same:** escalation does not change the priority, status, assignee or response deadline. The mark is calculated and not stored in `Ticket`, and there is no new `TicketStatus`, so the state diagram is unchanged.
+- `ResponseDeadline` and `SlaTracker.Breach` are older than CR-01 (HD-9, HD-35). They are drawn now because the escalation rule builds on them.
+
+## Alignment with code (2026-12-23, `main` @ `5bd1b56`)
 - HD-5 (PR #9) introduced `Ticket` (record), `TicketCategory`, `TicketImpact`, `TicketUrgency`, `TicketPriority` (with `from`), `TicketStatus`, `TicketValidationException`. The diagram uses these names.
 - The code stores references as ids: `requesterId` and `assigneeId` in `Ticket`. The diagram shows them as associations.
 - The diagram uses the id types `TicketId` and `UserId`; the code uses `UUID` for a ticket and `String` for a user.
-- In code, but in another class than in the diagram: `reopenCount` and `closedAt` are in `ReopenHistory` (HD-10), and the start of the response cycle is in `ResponseDeadline` (HD-9).
+- In code, but in another class than in the diagram: `reopenCount` and `closedAt` are in `ReopenHistory` (HD-10). The closing time is stored in `tickets.closed_at` since HD-57.
+- The escalation record has no domain class: `EscalationRepository` writes it to the table `ticket_escalations` (HD-67). The diagram shows the table outside the domain package.
 - In code, but not in the diagram: `StatusChangePermission` (HD-8), `ReopenPolicy` (HD-10) and `SlaTracker` (HD-35).
 - Not in code yet (target model): Comment (HD-33), `resolvedAt` (HD-51), the `name` of a User.
-- Not in configuration yet: the limit of 4 active tickets. `AssignmentPolicy` takes it as a constructor argument; the property comes with the assignment endpoint (HD-62). The active statuses are already in `application.properties`.
+- The limit of 4 active tickets and the active statuses are in `application.properties` (HD-62, HD-61). `AssignmentPolicy` takes the limit as a constructor argument.
 
 ## Change log
+- 2026-12-23 (HD-68): added `ResponseDeadline` with `isEscalated`, the SLA breach record and the escalation record (SR-16, CR-01; SR-07). `responseCycleStart` moved from `Ticket` to `ResponseDeadline.cycleStartedAt`, as in the code. The alignment section names the changes of HD-57 and HD-62. Source: `main` @ `5bd1b56`.
 - 2026-12-22 (HD-63): names aligned with the code: `StatusTransitionRule.allows` (was `TicketStateMachine.canTransition`), `AssignmentPolicy.decide` with `AssignmentDecision` (was `check` with `AssignmentResult`), without the set of active statuses. `Technician` is a class of its own and holds the assignee and category associations. `oldValue` and `newValue` of `StatusHistory` are optional, as in HD-45. The Comment note no longer calls Q12 pending: customer review 1 answered it. Source: `main` @ `bac442c`.
 - 2026-12-16 (HD-47): `ChangeType` has the new value `CATEGORY`; the `StatusHistory` note now says that category changes are stored and that a priority override (SR-04) and a category change (SR-15) store a reason (SR-09). `ChangeType` is not in the code yet: HD-45 (ticket history) adds it, so this diagram is the target for that card. No other changes. Source: `docs/requirements/requirements-register.md` on `main` @ `76079b2`.
 
