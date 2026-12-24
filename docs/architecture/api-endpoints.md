@@ -26,7 +26,7 @@ The REST API of the help desk. "Implemented" means the endpoint is on `main`; "P
 
 | Method | Path | Purpose | Role (SR-06) | Success | Errors | Card |
 |---|---|---|---|---|---|---|
-| `POST` | `/api/tickets` | Create a ticket; priority and response deadline are derived | Requester (taken from `requesterId` in the body today) | `201` with `id`, `status` (`OPEN`), `priority`, `createdAt`, `responseDeadlineAt` | `400` `FieldErrors` for a missing or invalid field, including an unsupported `category`, `impact` or `urgency` value | HD-5, HD-41 (SR-01, SR-02, SR-03, SR-07) |
+| `POST` | `/api/tickets` | Create a ticket; priority and response deadline are derived | Requester (the `X-Actor-Id` value, HD-69); every valid role is accepted until CR-02 | `201` with `id`, `status` (`OPEN`), `priority`, `createdAt`, `responseDeadlineAt` | `400` `FieldErrors` for a missing or invalid field, including an unsupported `category`, `impact` or `urgency` value; a missing or invalid actor header; `requesterId` in the body | HD-5, HD-41 (SR-01, SR-02, SR-03, SR-07) |
 | `GET` | `/api/tickets` | List visible tickets, newest first (optional `status`, `page`, `size`) | Requester owns the ticket, technician currently assigned, IT manager sees all | `200` JSON array of summaries, empty when none are visible | `400` invalid actor headers or query fields | HD-49, HD-52 (SR-11, SR-16, NFR-01) |
 | `GET` | `/api/tickets/{id}` | Read one ticket and its history | Same scope as the list | `200` summary fields plus `description` and `history` in chronological order | `400` invalid headers or UUID, `403` outside scope, `404` unknown ticket | HD-49 (UR-02, SR-09, SR-11, SR-16) |
 | `POST` | `/api/tickets/{id}/status` | Start work, resolve or close a ticket; body `{"status": "IN_PROGRESS"}`, `RESOLVED` or `CLOSED` | Assigned technician starts and resolves, original requester closes | `200` with `id` and `status`; closing stores the closing time | `400` (missing, unknown or other `status`, actor headers); `403` (not permitted by SR-06); `404`; `409` `{"reason": "INVALID_STATUS_TRANSITION"}` (transition not allowed) | HD-57 (SR-05, SR-06, NFR-03) |
@@ -37,8 +37,8 @@ The REST API of the help desk. "Implemented" means the endpoint is on `main`; "P
 Notes:
 - Ticket summaries contain `id`, `title`, `status`, `priority`, `createdAt`, `responseDeadlineAt` and the current `escalated` flag. Both reads use the same visibility rules. A reopened ticket without an assignee is visible only to its requester and the IT manager.
 - Each history entry contains `changeType`, `oldValue`, `newValue`, `changedBy`, `changedAt` and `reason`. A null `changedBy` represents SYSTEM. A ticket without changes has an empty history.
-- `POST /api/tickets` request body: `requesterId`, `title`, `description`, `category`, `impact`, `urgency`, `location` (required for Hardware and Printer), `phone` (optional).
-- `requesterId` will move from the body to the `X-Actor-Id` header (AD-1). This needs its own small card.
+- `POST /api/tickets` request body: `title`, `description`, `category`, `impact`, `urgency`, `location` (required for Hardware and Printer), `phone` (optional).
+- The requester comes from the `X-Actor-Id` header (AD-1, HD-69); a body with `requesterId` returns `400`. Creating a ticket for another user and the `403` for roles that may not create one come with CR-02.
 - A request body that is not valid JSON gets Spring's default `400` body, not `FieldErrors`.
 
 ### Manager dashboard (HD-36)
