@@ -17,6 +17,7 @@ Six-week course project, five students, Kanban. The MVP has five capabilities: c
 |---|---|---|
 | Language | Java 21 (LTS) | Long-term support, records and pattern matching, known by the whole team |
 | Framework | Spring Boot 3.5.x | REST, dependency injection and test support out of the box |
+| Ticket page (HD-71) | Static HTML and CSS with plain JavaScript served by Spring Boot | Same-origin fetch requests send the AD-1 actor headers and JSON bodies required by the API |
 | Build | Maven + Maven Wrapper | Standard layout, same Maven version locally and in CI |
 | Database | PostgreSQL | Real relational database, easy to run in Docker |
 | Schema changes | Flyway | Versioned SQL migrations, reviewable in PRs |
@@ -54,7 +55,8 @@ Six-week course project, five students, Kanban. The MVP has five capabilities: c
 
 - **MapStruct / ModelMapper:** the few domain ↔ JPA mappings are written by hand (`toDomain` / `toEntity`). No annotation processor, easy to read and debug.
 - **Lombok:** generated code is hidden and it must not appear in `domain`. Java records cover most of the boilerplate.
-- **SPA frontend (React, Angular):** the MVP dashboard is simple. A REST API plus a simple server-rendered page avoids a second build and test pipeline.
+- **SPA frameworks (React, Angular):** one ticket page can use browser APIs without a second build pipeline.
+- **Server-rendered forms:** native form submissions cannot supply `X-Actor-Id` and `X-Actor-Role`. The static page uses `fetch` and displays API validation results. The API enforces permissions and workflow rules. The demo identity selector does not authenticate users.
 
 ## Consequences
 
