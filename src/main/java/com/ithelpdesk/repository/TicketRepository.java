@@ -14,6 +14,7 @@ import com.ithelpdesk.domain.User;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -43,16 +44,23 @@ public class TicketRepository {
 	}
 
 	/** Apply the same SR-11 scope to collection and single-ticket reads. */
-	public List<Ticket> findVisibleTo(User actor, UUID ticketId) {
+	public List<Ticket> findVisibleTo(User actor, UUID ticketId, TicketStatus status, Pageable page) {
 		String scope = switch (actor.role()) {
 			case REQUESTER -> "t.requesterId = :actorId";
 			case TECHNICIAN -> "t.assigneeId = :actorId";
 			case IT_MANAGER -> "1 = 1";
 		};
-		String filter = ticketId == null ? " order by t.createdAt desc, t.id" : " and t.id = :ticketId";
+		String filter = status == null ? "" : " and t.status = :status";
+		filter += ticketId == null ? " order by t.createdAt desc, t.id" : " and t.id = :ticketId";
 		var query = entities.createQuery("select t from TicketEntity t where " + scope + filter, TicketEntity.class);
 		if (actor.role() != Role.IT_MANAGER) {
 			query.setParameter("actorId", actor.id());
+		}
+		if (status != null) {
+			query.setParameter("status", status);
+		}
+		if (page.isPaged()) {
+			query.setFirstResult(Math.toIntExact(page.getOffset())).setMaxResults(page.getPageSize());
 		}
 		if (ticketId != null) {
 			// Keep the assignment stable until the matching history has been read.

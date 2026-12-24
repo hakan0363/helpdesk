@@ -84,6 +84,52 @@ class TicketReadTests {
 	}
 
 	@Test
+	void statusFilterRespectsTheActorScope() throws Exception {
+		read(LIST + "?status=OPEN", "manager", "IT_MANAGER").andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].id").value(other.id().toString()));
+		read(LIST + "?status=OPEN", "alice", "REQUESTER").andExpect(jsonPath("$").isEmpty());
+		read(LIST + "?status=ASSIGNED", "tech-2", "TECHNICIAN").andExpect(jsonPath("$").isEmpty());
+		read(LIST + "?status=ASSIGNED", "tech-1", "TECHNICIAN")
+				.andExpect(jsonPath("$[0].id").value(assigned.id().toString()));
+	}
+
+	@Test
+	void pagesMatchingTicketsNewestFirstWithoutTruncatingTheLegacyList() throws Exception {
+		for (int i = 1; i <= 50; i++) {
+			when(clock.instant()).thenReturn(START.plusSeconds(i));
+			create("bob");
+		}
+		// A newer ticket outside Bob's scope must not take a slot on his page.
+		when(clock.instant()).thenReturn(START.plusSeconds(51));
+		create("alice");
+		entities.flush();
+		read(LIST, "bob", "REQUESTER").andExpect(jsonPath("$.length()").value(51));
+		read(LIST + "?status=OPEN", "bob", "REQUESTER").andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(50));
+		read(LIST + "?status=OPEN&page=1", "bob", "REQUESTER").andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].id").value(other.id().toString()));
+		read(LIST + "?status=OPEN&page=2", "bob", "REQUESTER").andExpect(jsonPath("$").isEmpty());
+	}
+
+	@Test
+	void rejectsUnknownStatusWithTheFieldName() throws Exception {
+		read(LIST + "?status=UNKNOWN", "manager", "IT_MANAGER")
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.status").exists());
+	}
+
+	@Test
+	void supportsSmallerPagesAndRejectsInvalidBounds() throws Exception {
+		read(LIST + "?page=0&size=1", "manager", "IT_MANAGER")
+				.andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
+		read(LIST + "?page=-1", "manager", "IT_MANAGER")
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.page").exists());
+		read(LIST + "?size=51", "manager", "IT_MANAGER")
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.size").exists());
+	}
+
+	@Test
 	void requesterReadsCurrentStatusAndOnlyThisTicketsHistory() throws Exception {
 		statuses.changeStatus(other.id(), TicketStatus.ASSIGNED, TransitionReason.STANDARD, MANAGER);
 		statuses.changeStatus(assigned.id(), TicketStatus.IN_PROGRESS, TransitionReason.STANDARD,

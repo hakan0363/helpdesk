@@ -27,7 +27,7 @@ The REST API of the help desk. "Implemented" means the endpoint is on `main`; "P
 | Method | Path | Purpose | Role (SR-06) | Success | Errors | Card |
 |---|---|---|---|---|---|---|
 | `POST` | `/api/tickets` | Create a ticket; priority and response deadline are derived | Requester (taken from `requesterId` in the body today) | `201` with `id`, `status` (`OPEN`), `priority`, `createdAt`, `responseDeadlineAt` | `400` `FieldErrors` for a missing or invalid field, including an unsupported `category`, `impact` or `urgency` value | HD-5, HD-41 (SR-01, SR-02, SR-03, SR-07) |
-| `GET` | `/api/tickets` | List visible tickets, newest first | Requester owns the ticket, technician currently assigned, IT manager sees all | `200` JSON array of summaries, empty when none are visible | `400` invalid actor headers | HD-49 (SR-11, SR-16) |
+| `GET` | `/api/tickets` | List visible tickets, newest first (optional `status`, `page`, `size`) | Requester owns the ticket, technician currently assigned, IT manager sees all | `200` JSON array of summaries, empty when none are visible | `400` invalid actor headers or query fields | HD-49, HD-52 (SR-11, SR-16, NFR-01) |
 | `GET` | `/api/tickets/{id}` | Read one ticket and its history | Same scope as the list | `200` summary fields plus `description` and `history` in chronological order | `400` invalid headers or UUID, `403` outside scope, `404` unknown ticket | HD-49 (UR-02, SR-09, SR-11, SR-16) |
 | `POST` | `/api/tickets/{id}/status` | Start work, resolve or close a ticket; body `{"status": "IN_PROGRESS"}`, `RESOLVED` or `CLOSED` | Assigned technician starts and resolves, original requester closes | `200` with `id` and `status`; closing stores the closing time | `400` (missing, unknown or other `status`, actor headers); `403` (not permitted by SR-06); `404`; `409` `{"reason": "INVALID_STATUS_TRANSITION"}` (transition not allowed) | HD-57 (SR-05, SR-06, NFR-03) |
 | `POST` | `/api/tickets/{id}/assignment` | Assign or reassign a ticket to a technician; body `{"technicianId": "..."}` | IT manager | `200` with `id`, `status` and `assigneeId`; the history gets an `ASSIGNMENT` entry, and a `STATUS` entry if the status changed | `400` (missing or blank `technicianId`, actor headers); `403` (not the IT manager); `404` (ticket or technician); `409` with `reason` `NOT_QUALIFIED`, `CAPACITY_REACHED` (four active tickets by default), `SAME_TECHNICIAN` or `INVALID_STATUS_TRANSITION` (ticket `RESOLVED` or `CLOSED`) | HD-62 (SR-10, SR-05, SR-06, SR-09, NFR-03) |
@@ -39,6 +39,18 @@ Notes:
 - `POST /api/tickets` request body: `requesterId`, `title`, `description`, `category`, `impact`, `urgency`, `location` (required for Hardware and Printer), `phone` (optional).
 - `requesterId` will move from the body to the `X-Actor-Id` header (AD-1). This needs its own small card.
 - A request body that is not valid JSON gets Spring's default `400` body, not `FieldErrors`.
+
+### Ticket queue (HD-52)
+
+With no query parameters, `GET /api/tickets` returns the full visible list as in HD-49.
+Providing any of `status`, `page` or `size` requests a page, still a JSON array.
+The database applies the actor scope and optional ticket status before paging.
+Tickets are sorted by creation time descending, then by ID ascending for ties.
+
+- `GET /api/tickets?status=OPEN` requests page 0 with up to 50 open tickets.
+- `GET /api/tickets?status=OPEN&page=1&size=50` requests the next 50. An exhausted page returns `[]`.
+- `page` starts at 0. `size` is 1–50 (default 50). The offset must fit a signed 32-bit integer.
+  An unknown or blank status or an invalid page or size returns HTTP 400 with the field name in `errors`.
 
 ## Planned
 
