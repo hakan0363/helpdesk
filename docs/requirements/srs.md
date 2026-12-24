@@ -346,7 +346,7 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-01, SR-02, SR-06, SR-09, SR-10, SR-11 |
 | Verification | Unit + API test |
 | Source | CR-02: role-player message of 2026-12-23 ([request](../meetings/cr-02-request-2026-12-23-tr.txt)); [customer review 2](../meetings/2026-12-24-customer-review-2.md) (F15 to F19, read-back), 2026-12-24 |
-| Cards | HD-72 (requirements); code card to be opened, after HD-69; acceptance criteria in [ready-stories.md](ready-stories.md) |
+| Cards | HD-73 (Backlog); HD-72 (requirements); acceptance criteria in [ready-stories.md](ready-stories.md) |
 | Tests | not yet |
 
 ### 5.19 Open questions

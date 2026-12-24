@@ -49,7 +49,7 @@
 | SR-14 | Follow-up 3 (F8); Customer review 1 answers 21, 23, follow-up round 1, item 2 | HD-33 (Backlog); requirement added in HD-20 · docs: HD-27, HD-30 (Backlog) | UC16 Add comment; class `Comment` | not yet | not yet | Not covered yet |
 | SR-15 | Customer review 1 answer 17, follow-up round 1, item 1 | HD-34 (Backlog, **out of scope for this release**); parts in HD-7, HD-8, HD-45 · docs: HD-27, HD-38, HD-47 | [UC17 Change category](../uml/use-case-diagram.md), which includes UC18 Check assignee is qualified for the new category; [class](../uml/class-diagram.md) `ChangeType` (`CATEGORY`), `StatusHistory`; state: [state diagram](../uml/state-diagram.md) | [`StatusTransitionRuleTest`](../../src/test/java/com/ithelpdesk/domain/StatusTransitionRuleTest.java) · ASSIGNED/IN_PROGRESS → OPEN allowed only with `CATEGORY_CHANGE`. [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java) · only the IT manager. [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java) · the return to OPEN is stored in the history. The category change itself (reason, location check, qualification check) is HD-34 and is not implemented | [PR #27](https://github.com/hakan0363/helpdesk/pull/27) · [CI #168](https://github.com/hakan0363/helpdesk/actions/runs/48565984563) · [PR #35](https://github.com/hakan0363/helpdesk/pull/35) · [CI #231](https://github.com/hakan0363/helpdesk/actions/runs/50026428387) · [PR #42](https://github.com/hakan0363/helpdesk/pull/42) · [CI #275](https://github.com/hakan0363/helpdesk/actions/runs/50895994652) | Partly covered |
 | SR-16 | CR-01: role-player written answers, three rounds, 2026-12-19 | HD-67, HD-49 (technician view), HD-36 (Ready; dashboard list); requirement added in HD-58 · docs: HD-58, HD-68 (Ready) | form spec [Escalate ticket](specs/escalate-ticket.md); use case and class diagram: not yet (HD-68) | [`EscalationTest`](../../src/test/java/com/ithelpdesk/domain/EscalationTest.java) · P1/P2 escalate strictly after the deadline until the first response. P3/P4 stay overdue without escalation. [`EscalationPersistenceTests`](../../src/test/java/com/ithelpdesk/EscalationPersistenceTests.java) · priority and deadline ordering, overrides and one record per cycle. [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java) · late response, rollback and a new record after reopen. [`TicketReadTests`](../../src/test/java/com/ithelpdesk/TicketReadTests.java) · the assigned technician sees the mark one second after the deadline. The dashboard list awaits HD-36 | [PR #45](https://github.com/hakan0363/helpdesk/pull/45) · [CI #301](https://github.com/hakan0363/helpdesk/actions/runs/51048019320) · [PR #48](https://github.com/hakan0363/helpdesk/pull/48) · [CI #316](https://github.com/hakan0363/helpdesk/actions/runs/51164828570) | Partly covered |
-| SR-17 | CR-02: role-player message of 2026-12-23; customer review 2 (F15 to F19, read-back) | code card to be opened (after HD-69); requirement added in HD-72 · docs: HD-72 | form spec [Create ticket](specs/create-ticket.md); use case and class diagram: not yet | not yet | not yet | Not covered yet |
+| SR-17 | CR-02: role-player message of 2026-12-23; customer review 2 (F15 to F19, read-back) | HD-73 (Backlog); requirement added in HD-72 · docs: HD-72 | form spec [Create ticket](specs/create-ticket.md); use case and class diagram: not yet | not yet | not yet | Not covered yet |
 
 ## Non-functional requirements
 
@@ -73,7 +73,7 @@ SR-05 was Covered in v1 and is Partly covered in v2. No test was removed: v2 cou
 
 ## Gap list
 
-Every requirement except SR-17 has at least one implementation card; the code card for SR-17 (CR-02) is still to be opened.
+Every requirement now has at least one implementation card.
 
 Open work that closes the most gaps:
 
@@ -81,7 +81,7 @@ Open work that closes the most gaps:
 - **HD-64:** reopen endpoint with the SR-13 limits (UR-05, SR-05, SR-06, SR-13, NFR-03). HD-57 does not accept REOPENED.
 - **HD-36:** dashboard (UR-06, SR-12, the overdue list of SR-07). The escalated list of SR-16 also needs a dashboard endpoint.
 - **HD-33:** comments (SR-14).
-- **CR-02 code card (to be opened):** tickets for another user (SR-17) and the CR-02 parts of UR-02, SR-02, SR-06, SR-09, SR-10, SR-11 and NFR-03.
+- **HD-73:** tickets for another user (SR-17) and the CR-02 parts of UR-02, SR-02, SR-06, SR-09, SR-10, SR-11 and NFR-03.
 
 Out of scope for this release, so the gap stays open and is reported as a limitation:
 

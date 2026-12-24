@@ -101,7 +101,7 @@ Notes: Priority override has no API in this release (SR-04, HD-50 out of scope),
 
 ## Added with CR-02 (HD-72, 2026-12-24)
 
-### Create a ticket for another user
+### HD-73 Create a ticket for another user
 **Requirements:** SR-17 (with UR-02, SR-02, SR-06, SR-09, SR-10, SR-11, NFR-03)
 As the IT manager, I want to create a ticket for a user who calls or comes in person so that the request is not lost.
 
@@ -117,6 +117,6 @@ As the IT manager, I want to create a ticket for a user who calls or comes in pe
 - Given a RESOLVED ticket whose requester is a technician or the IT manager, when this user closes it with their own role in `X-Actor-Role`, then it becomes CLOSED; when they reopen it, then it becomes REOPENED (within the limits of SR-13).
 - For closing and reopening, the requester is recognised by the user ID (`X-Actor-Id` equals the stored requester), not by the role (SR-06). A user with another ID is rejected with HTTP 403 for every role, and the status is unchanged.
 
-Open technical points, to be decided in the code card: how the creation entry is stored in the history, what is shown as the creator of tickets that were created before this change, and the `reason` value of the rejected assignment.
+Open technical points, to be decided in HD-73: how the creation entry is stored in the history, what is shown as the creator of tickets that were created before this change, and the `reason` value of the rejected assignment.
 
-Note: today `StatusChangePermission` also asks for the role `REQUESTER` when a ticket is closed or reopened. The code card removes this role check, test first.
+Note: today `StatusChangePermission` also asks for the role `REQUESTER` when a ticket is closed or reopened. HD-73 removes this role check, test first.
