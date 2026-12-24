@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tickets · Relay IT Help Desk</title>
+  <link rel="stylesheet" href="/tickets.css">
+  <script src="/tickets.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+          <rect width="34" height="34" rx="10" fill="#5267fa"/>
+          <path d="M7 10h20v5a2.5 2.5 0 0 0 0 5v4H7v-4a2.5 2.5 0 0 0 0-5z" fill="white"/>
+          <path d="M20 11v12" stroke="#5267fa" stroke-width="2" stroke-dasharray="2 2"/>
+        </svg>
+        Relay <span>IT Help Desk</span>
+      </div>
+      <button id="switch" aria-haspopup="dialog" title="Switch demo user">
+        <span class="avatar" data-icon="person"></span>
+        <span><strong id="roleName"></strong><small id="userName"></small></span>
+        <span data-icon="chevron"></span>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="heading">
+      <h1>Tickets <span id="count"></span></h1>
+      <button id="refresh" aria-label="Refresh tickets" title="Refresh tickets" data-icon="refresh"></button>
+      <button class="primary" id="new" aria-haspopup="dialog"><span data-icon="plus"></span>New ticket</button>
+    </div>
+    <noscript>Enable JavaScript to load tickets and send the required user headers.</noscript>
+    <p id="notice" role="status" hidden></p>
+    <div class="workspace">
+      <section class="panel queue" aria-label="Ticket list">
+        <div class="filters">
+          <label class="search"><span data-icon="search"></span>
+            <input id="search" type="search" aria-label="Search tickets" placeholder="Search by title or ID">
+          </label>
+          <select id="status" aria-label="Filter by status">
+            <option value="">All statuses</option>
+            <option value="OPEN">Open</option><option value="ASSIGNED">Assigned</option>
+            <option value="IN_PROGRESS">In progress</option><option value="RESOLVED">Resolved</option>
+            <option value="CLOSED">Closed</option><option value="REOPENED">Reopened</option>
+          </select>
+          <select id="priority" aria-label="Filter by priority">
+            <option value="">All priorities</option>
+            <option>P1</option><option>P2</option><option>P3</option><option>P4</option>
+          </select>
+        </div>
+        <div class="columns row"><span>Ticket</span><span>Status</span><span>Priority</span></div>
+        <div id="rows"></div>
+        <div class="pager">
+          <span id="range" role="status"></span>
+          <button id="prev" aria-label="Previous page" data-icon="back"></button>
+          <button id="next" aria-label="Next page" data-icon="forward"></button>
+        </div>
+      </section>
+      <section class="panel detail" id="detail" aria-label="Ticket details" tabindex="-1"></section>
+    </div>
+  </main>
+
+  <dialog id="identity" aria-labelledby="identityTitle">
+    <form id="actorForm">
+      <div class="dialog-head"><h2 id="identityTitle">Switch demo user</h2>
+        <button type="button" data-close aria-label="Cancel" data-icon="x"></button>
+      </div>
+      <p>Choose a role and enter a demo ID. This changes whose tickets you see without signing in.</p>
+      <label>Role
+        <select name="role">
+          <option value="REQUESTER">Requester</option><option value="IT_MANAGER">IT manager</option>
+          <option value="TECHNICIAN">Technician</option>
+        </select>
+      </label>
+      <label>User ID
+        <input name="actor" list="users" autocomplete="off" required>
+      </label>
+      <datalist id="users"></datalist>
+      <div class="error" role="alert"></div>
+      <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Apply user</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="create" aria-labelledby="createTitle">
+    <form id="ticketForm" novalidate>
+      <div class="dialog-head"><h2 id="createTitle">New ticket</h2>
+        <button type="button" data-close aria-label="Cancel" data-icon="x"></button>
+      </div>
+      <p>Submitting as <strong id="creator"></strong></p>
+      <label>Title<input name="title" placeholder="What do you need help with?" autofocus></label>
+      <label>Description<textarea name="description" rows="3" placeholder="Describe the issue and what you tried"></textarea></label>
+      <label>Category<select name="category">
+        <option value="">Select category</option>
+        <option>Network</option><option>Account</option><option>Hardware</option>
+        <option>Software</option><option>Printer</option><option>Other</option>
+      </select></label>
+      <div class="pair">
+        <label>Impact<select name="impact">
+          <option value="">Who is affected?</option><option>Single user</option>
+          <option>Group</option><option>Many users</option>
+        </select></label>
+        <label>Urgency<select name="urgency">
+          <option value="">Select urgency</option><option>Low</option><option>Medium</option><option>High</option>
+        </select></label>
+      </div>
+      <div class="pair">
+        <label>Location<input name="location" placeholder="Building or room"></label>
+        <label>Phone (optional)<input name="phone" type="tel" placeholder="Demo number"></label>
+      </div>
+      <div class="error" role="alert"></div>
+      <div class="actions"><button type="button" data-close>Cancel</button><button class="primary">Create ticket</button></div>
+    </form>
+  </dialog>
+  <datalist id="technicians"></datalist>
+</body>
+</html>
