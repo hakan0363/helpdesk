@@ -125,8 +125,12 @@ public class TicketController {
 
 	@PostMapping("/api/tickets")
 	@ResponseStatus(HttpStatus.CREATED)
-	TicketCreated create(@RequestBody CreateTicketRequest request) {
-		var ticket = ticketCreation.create(request.requesterId(), request.title(), request.description(),
+	TicketCreated create(@RequestHeader HttpHeaders headers, @RequestBody CreateTicketRequest request) {
+		var actor = ActorHeaders.read(headers);
+		if (request.requesterId() != null) {
+			throw new TicketValidationException("requesterId", "Requester ID must not be provided.");
+		}
+		var ticket = ticketCreation.create(actor.id(), request.title(), request.description(),
 				parseChoice("category", request.category(), TicketCategory.class),
 				parseChoice("impact", request.impact(), TicketImpact.class),
 				parseChoice("urgency", request.urgency(), TicketUrgency.class),
