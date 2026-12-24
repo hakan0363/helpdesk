@@ -116,7 +116,7 @@ As the IT manager, I want to create a ticket for a user who calls or comes in pe
 - Given a new ticket, when its requester, its assigned technician or the IT manager opens it, then they see the requester and the creator, and the first history entry shows when and by whom it was created.
 - Tickets that existed before this change, and the demo seed tickets, also have a creator and a creation entry with their original creation time.
 
-Notes: There is no user table, so the system does not check whether user X exists. To be agreed with Tufan before the code starts: the field name `forUserId`, how the creation entry is stored in the history, and the creator of older tickets (proposal: creator = requester).
+Notes: There is no user table, so the system does not check whether user X exists. Agreed with Tufan on 2026-12-24: the field name is `forUserId`; the ticket stores the ID and the role of its creator; the creation entry (`CREATION`) is not written to `ticket_history` but built from the creator and the creation time of the ticket when the history is read; for tickets that existed before this change, creator = requester. The migration takes the first free number at merge time.
 
 ### HD-74 Apply the requester rules to technicians and the IT manager
 **Requirements:** SR-06, SR-10, SR-11, SR-13 (CR-02 parts), SR-17, NFR-03
@@ -126,7 +126,7 @@ As a technician or the IT manager with a problem of my own, I want to be treated
 - Given a RESOLVED ticket that the IT manager created for user X, when the IT manager tries to close or reopen it, then the response is 403 and the status is unchanged; when X closes it, then it becomes CLOSED.
 - Given a RESOLVED ticket whose requester is a technician or the IT manager, when this user closes it with their own role, then it becomes CLOSED; when they reopen it, then it becomes REOPENED (within the limits of SR-13).
 - Given a ticket whose requester is technician A and that is assigned to technician B, when A lists or opens their tickets, then A sees this ticket.
-- Given an OPEN ticket whose requester is technician A, who is qualified and has fewer than four active tickets, when the IT manager assigns it to A, then the response is 409 and the ticket stays OPEN and unassigned.
-- Given an ASSIGNED or IN_PROGRESS ticket of technician B whose requester is technician A, when the IT manager reassigns it to A, then the response is 409 and the status, the assignee and the history are unchanged.
+- Given an OPEN ticket whose requester is technician A, who is qualified and has fewer than four active tickets, when the IT manager assigns it to A, then the response is 409 with the reason `OWN_TICKET` and the ticket stays OPEN and unassigned.
+- Given an ASSIGNED or IN_PROGRESS ticket of technician B whose requester is technician A, when the IT manager reassigns it to A, then the response is 409 with the reason `OWN_TICKET` and the status, the assignee and the history are unchanged.
 
-Notes: HD-74 starts after HD-73. Today `StatusChangePermission` also asks for the role `REQUESTER` when a ticket is closed or reopened; HD-74 removes this role check, test first. If the reopen endpoint (HD-64) is not on `main` yet, the reopen criteria are tested on `StatusChangePermission`. To be agreed with Tufan before the code starts: the `reason` value of the 409 when a ticket is assigned to its own requester.
+Notes: HD-74 starts after HD-73. Today `StatusChangePermission` also asks for the role `REQUESTER` when a ticket is closed or reopened; HD-74 removes this role check, test first. If the reopen endpoint (HD-64) is not on `main` yet, the reopen criteria are tested on `StatusChangePermission`. Agreed with Tufan on 2026-12-24: every user sends their own role when closing, and the reason value is `OWN_TICKET`.
