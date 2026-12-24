@@ -14,12 +14,12 @@ $out = @("## $Label", "Time: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')", "Image:
 
 $watch = [Diagnostics.Stopwatch]::StartNew()
 docker pull "ghcr.io/hakan0363/helpdesk:$Sha"
-if ($LASTEXITCODE -ne 0) { 'PULL FAILED'; return }
+if ($LASTEXITCODE -ne 0) { 'PULL FAILED'; exit 1 }
 $out += "Image pull: $([math]::Round($watch.Elapsed.TotalSeconds)) s"
 
 $watch.Restart()
 docker @compose up -d --no-build --wait --wait-timeout 120
-if ($LASTEXITCODE -ne 0) { 'DEPLOY FAILED'; docker @compose logs --tail 40 app; return }
+if ($LASTEXITCODE -ne 0) { 'DEPLOY FAILED'; docker @compose logs --tail 40 app; exit 1 }
 $out += "Start until healthy: $([math]::Round($watch.Elapsed.TotalSeconds)) s"
 
 $id = docker @compose ps -q app

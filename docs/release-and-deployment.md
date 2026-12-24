@@ -49,11 +49,11 @@ A rollback changes the application only. Flyway does not undo migrations, so the
 
 ## Test deployment and rollback rehearsal, 2026-12-23
 
-| Step | Commit | Image pull | Healthy after | Health | `GET /api/tickets` as IT manager | Tickets | Schema |
-|---|---|---|---|---|---|---|---|
-| Deploy v0.2 | `bfd3b35` | 7 s | 17 s | UP | 200 | 15 | V6 |
-| Rollback | `a7175cc` | 7 s | 12 s | UP | 405 | 15 | V6 |
-| Return to v0.2 | `bfd3b35` | 1 s | 12 s | UP | 200 | 15 | V6 |
+| Step | Commit | Running revision | Image pull | Healthy after | Health | `GET /api/tickets` as IT manager | Tickets | Schema |
+|---|---|---|---|---|---|---|---|---|
+| Deploy v0.2 | `bfd3b35` | `bfd3b35` | 7 s | 17 s | UP | 200 | 15 | V6 |
+| Rollback | `a7175cc` | `a7175cc` | 7 s | 12 s | UP | 405 | 15 | V6 |
+| Return to v0.2 | `bfd3b35` | `bfd3b35` | 1 s | 12 s | UP | 200 | 15 | V6 |
 
 - The 405 is expected: `a7175cc` does not have the ticket list (HD-49) yet, so it shows that the older version was running.
 - The commit directly before v0.2 (`4da977d`) differs only in CI and documentation. A rollback to it would not show a change, so `a7175cc` was used.
