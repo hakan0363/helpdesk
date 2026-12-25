@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import org.flywaydb.core.Flyway;
@@ -33,9 +34,10 @@ class TicketCreatorMigrationTests {
 
 		flyway(dataSource).load().migrate();
 
-		var row = jdbc.queryForMap("select creator_id, creator_role from tickets where id = ?", id);
-		assertThat(row.get("creator_id")).isEqualTo("old-requester");
-		assertThat(row.get("creator_role")).isEqualTo("REQUESTER");
+		// Read by position: map keys are lower-cased with the default locale, which breaks "_ID" on Turkish systems.
+		var row = jdbc.queryForObject("select creator_id, creator_role from tickets where id = ?",
+				(result, number) -> List.of(String.valueOf(result.getString(1)), String.valueOf(result.getString(2))), id);
+		assertThat(row).containsExactly("old-requester", "REQUESTER");
 	}
 
 	private static org.flywaydb.core.api.configuration.FluentConfiguration flyway(DriverManagerDataSource dataSource) {

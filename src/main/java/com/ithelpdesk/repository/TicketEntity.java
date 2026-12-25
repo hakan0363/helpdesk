@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 import com.ithelpdesk.domain.ResponseDeadline;
+import com.ithelpdesk.domain.Role;
+import com.ithelpdesk.domain.User;
 import com.ithelpdesk.domain.Ticket;
 import com.ithelpdesk.domain.TicketCategory;
 import com.ithelpdesk.domain.TicketImpact;
@@ -66,6 +68,13 @@ class TicketEntity {
 	private Boolean responseRecorded;
 	private String assigneeId;
 	private Instant closedAt;
+	
+	@Column(columnDefinition = "text")
+	private String creatorId;
+
+	@Enumerated(EnumType.STRING)
+	@Column(length = 32)
+	private Role creatorRole;
 
 	protected TicketEntity() {
 	}
@@ -82,6 +91,20 @@ class TicketEntity {
 		phone = ticket.phone();
 		createdAt = ticket.createdAt();
 		updateLifecycle(ticket);
+	}
+	
+	TicketEntity(Ticket ticket, User creator) {
+		this(ticket);
+		creatorId = creator.id();
+		creatorRole = creator.role();
+	}
+
+	/** Rows without a creator (tests that insert with SQL) count the requester as creator. */
+	User creator() {
+		if (creatorId == null) {
+			return new User(requesterId, Role.REQUESTER);
+		}
+		return new User(creatorId, creatorRole);
 	}
 
 	Ticket toDomain() {

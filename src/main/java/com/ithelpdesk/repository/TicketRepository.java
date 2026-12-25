@@ -28,8 +28,13 @@ public class TicketRepository {
 		this.activeStatuses = activeStatuses;
 	}
 
-	public void insert(Ticket ticket) {
-		entities.persist(new TicketEntity(ticket));
+		public void insert(Ticket ticket, User creator) {
+		entities.persist(new TicketEntity(ticket, creator));
+	}
+
+	/** The creator is not part of Ticket (SR-17), like the reopen count. */
+	public User creatorOf(UUID id) {
+		return entities.find(TicketEntity.class, id).creator();
 	}
 
 	/** Include legacy rows: toDomain reconstructs the initial deadline when the cycle is null. */

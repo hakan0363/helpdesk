@@ -260,11 +260,12 @@ class TicketCreationTests {
 	}
 
 	private void assertStored(String id, String requester, String creatorId, String creatorRole) {
-		var row = jdbc.queryForMap("select requester_id, creator_id, creator_role from tickets where id = ?",
+		// Read by position: map keys are lower-cased with the default locale, which breaks "_ID" on Turkish systems.
+		var row = jdbc.queryForObject("select requester_id, creator_id, creator_role from tickets where id = ?",
+				(result, number) -> List.of(String.valueOf(result.getString(1)), String.valueOf(result.getString(2)),
+						String.valueOf(result.getString(3))),
 				UUID.fromString(id));
-		assertThat(row.get("requester_id")).isEqualTo(requester);
-		assertThat(row.get("creator_id")).isEqualTo(creatorId);
-		assertThat(row.get("creator_role")).isEqualTo(creatorRole);
+		assertThat(row).containsExactly(requester, creatorId, creatorRole);
 	}
 
 	private void assertForbidden(MockHttpServletRequestBuilder builder) throws Exception {
