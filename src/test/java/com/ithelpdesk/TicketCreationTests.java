@@ -234,6 +234,30 @@ class TicketCreationTests {
 		assertRejected(asActor(newRequester(), role, request), FOR_USER);
 	}
 
+	// Review of PR #65: forUserId is stripped like X-Actor-Id.
+	@Test
+	void itManagerStoresTheStrippedForUserIdSoTheUserSeesTheTicket() throws Exception {
+		String manager = newManager();
+		String user = newRequester();
+		var request = validRequest();
+		request.put(FOR_USER, "  " + user + " ");
+		String id = createdId(asActor(manager, "IT_MANAGER", request));
+		assertStored(id, user, manager, "IT_MANAGER");
+		mvc.perform(get("/api/tickets/" + id).header(ACTOR_ID, user).header(ACTOR_ROLE, "REQUESTER"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.requesterId").value(user));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"REQUESTER", "TECHNICIAN"})
+	void ownIdWithSpacesInForUserIdCreatesTheTicketForTheActor(String role) throws Exception {
+		String actor = newRequester();
+		var request = validRequest();
+		request.put(FOR_USER, " " + actor + "  ");
+		String id = createdId(asActor(actor, role, request));
+		assertStored(id, actor, actor, role);
+	}
+
 	@Test
 	void requesterAndManagerSeeTheRequesterTheCreatorAndTheCreationEntry() throws Exception {
 		String manager = newManager();
