@@ -47,3 +47,4 @@ on conflict do nothing;
 insert into tickets (id, requester_id, title, description, category, impact, urgency, location, phone, status, priority, created_at, assignee_id, response_cycle_started_at, response_deadline_at, response_recorded) values
 ('d0000000-0000-4000-8000-000000000015', 'demo-requester-08', 'Course registration page shows an error', 'Many students see an error after they log in.', 'SOFTWARE', 'MANY_USERS', 'MEDIUM', null, '555-0108', 'IN_PROGRESS', 'P2', current_timestamp - interval '2' hour, 'demo-technician-04', current_timestamp - interval '2' hour, current_timestamp + interval '4' hour, true)
 on conflict do nothing;
+update tickets set creator_id = requester_id, creator_role = 'REQUESTER' where creator_id is null;

@@ -138,21 +138,35 @@ class TicketReadTests {
 				new User("tech-1", Role.TECHNICIAN));
 		read(LIST + "/" + assigned.id(), "alice", "REQUESTER").andExpect(status().isOk())
 				.andExpect(jsonPath("$.status").value("RESOLVED"))
-				.andExpect(jsonPath("$.history.length()").value(2))
-				.andExpect(jsonPath("$.history[0].oldValue").value("ASSIGNED"))
-				.andExpect(jsonPath("$.history[0].newValue").value("IN_PROGRESS"))
-				.andExpect(jsonPath("$.history[1].newValue").value("RESOLVED"))
-				.andExpect(jsonPath("$.history[1].changedBy.id").value("tech-1"));
+				.andExpect(jsonPath("$.history.length()").value(3))
+				.andExpect(jsonPath("$.history[0].changeType").value("CREATION"))
+				.andExpect(jsonPath("$.history[0].changedBy.id").value("alice"))
+				.andExpect(jsonPath("$.history[0].changedAt").value(START.toString()))
+				.andExpect(jsonPath("$.history[1].oldValue").value("ASSIGNED"))
+				.andExpect(jsonPath("$.history[1].newValue").value("IN_PROGRESS"))
+				.andExpect(jsonPath("$.history[2].newValue").value("RESOLVED"))
+				.andExpect(jsonPath("$.history[2].changedBy.id").value("tech-1"));
 	}
 
 	@Test
 	void unassignedReopenIsVisibleOnlyToOwnerAndManager() throws Exception {
 		String path = LIST + "/" + reopened.id();
 		read(path, "alice", "REQUESTER").andExpect(status().isOk())
-				.andExpect(jsonPath("$.status").value("REOPENED")).andExpect(jsonPath("$.history").isEmpty());
+				.andExpect(jsonPath("$.status").value("REOPENED"))
+				.andExpect(jsonPath("$.history.length()").value(1))
+				.andExpect(jsonPath("$.history[0].changeType").value("CREATION"));
 		read(path, "manager", "IT_MANAGER").andExpect(status().isOk());
 		read(path, "bob", "REQUESTER").andExpect(status().isForbidden());
 		read(path, "tech-1", "TECHNICIAN").andExpect(status().isForbidden());
+	}
+
+	@Test
+	void detailShowsTheRequesterAndTheCreatorOfATicketTheRequesterCreated() throws Exception {
+		// HD-73: a ticket created by its requester has the requester as creator.
+		read(LIST + "/" + assigned.id(), "tech-1", "TECHNICIAN").andExpect(status().isOk())
+				.andExpect(jsonPath("$.requesterId").value("alice"))
+				.andExpect(jsonPath("$.creator.id").value("alice"))
+				.andExpect(jsonPath("$.creator.role").value("REQUESTER"));
 	}
 
 	@Test
