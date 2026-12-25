@@ -31,6 +31,6 @@ public final class StatusChangePermission {
 	}
 
 	private static boolean isOriginalRequester(User actor, Ticket ticket) {
-		return actor.role() == Role.REQUESTER && actor.id().equals(ticket.requesterId());
+		return actor.id().equals(ticket.requesterId());
 	}
 }

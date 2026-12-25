@@ -155,6 +155,22 @@ class TicketReopenEndpointTests {
 		assertUnchanged(before);
 	}
 
+	/** HD-74 (SR-17): the requester is recognised by the user ID, whatever their role is. */
+	@ParameterizedTest
+	@CsvSource({
+			"RESOLVED, tech-2,  TECHNICIAN",
+			"CLOSED,   tech-2,  TECHNICIAN",
+			"RESOLVED, manager, IT_MANAGER",
+			"CLOSED,   manager, IT_MANAGER"
+	})
+	void requesterWithAnotherRoleReopensTheirOwnTicket(String from, String requester, String role) throws Exception {
+		given(from);
+		database.update("update tickets set requester_id = ? where id = ?", requester, ticketId);
+
+		reopen(requester, role).andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("REOPENED"));
+	}
+
 	@Test
 	void missingOrUnknownActorHeaderIsABadRequest() throws Exception {
 		given("RESOLVED");
