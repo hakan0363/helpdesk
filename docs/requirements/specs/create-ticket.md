@@ -6,7 +6,7 @@
 | Requirement | SR-01, SR-02, SR-03, SR-07 (Must); SR-17 (Should) |
 | Source | Requirements register v0.4: document analysis (UIUC, Duke, Alaska); Interview 01 (answer 3, F2, F6); customer review 2 (F15 to F19, CR-02) |
 | Version | 1.1, 2026-12-24 (SR-17 added) |
-| State | The parts of SR-17 (creating for another user, the stored creator, the creation entry in the history) are not implemented yet; the rest is on `main` |
+| State | Implemented on `main`, including SR-17 (creating for another user, the stored creator, the creation entry in the history, HD-73). The creation entry is built from the stored creator and creation time when the ticket is read, not stored as a history row (agreed with Tufan Sengel on 2026-12-24) |
 
 | Field | Specification |
 | --- | --- |

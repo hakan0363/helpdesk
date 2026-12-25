@@ -10,6 +10,7 @@ import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import com.ithelpdesk.domain.InvalidStatusTransitionException;
+import com.ithelpdesk.domain.Role;
 import com.ithelpdesk.domain.ReopenRejectedException;
 import com.ithelpdesk.domain.StatusHistory;
 import com.ithelpdesk.domain.Ticket;
@@ -102,7 +103,8 @@ public class TicketController {
 	@GetMapping("/api/tickets/{id}")
 	TicketDetails get(@PathVariable UUID id, @RequestHeader HttpHeaders headers) {
 		var details = ticketReads.get(ActorHeaders.read(headers), id);
-		return new TicketDetails(details.summary(), details.description(), details.history());
+				return new TicketDetails(details.summary(), details.requesterId(), details.creator(),
+				details.description(), details.history());
 	}
 
 	@PostMapping("/api/tickets/{id}/status")
@@ -153,7 +155,19 @@ public class TicketController {
 		if (request.requesterId() != null) {
 			throw new TicketValidationException("requesterId", "Requester ID must not be provided.");
 		}
-		var ticket = ticketCreation.create(actor.id(), request.title(), request.description(),
+				String requester = actor.id();
+		if (request.forUserId() != null) {
+			String forUserId = request.forUserId().strip();
+			if (forUserId.isBlank()) {
+				throw new TicketValidationException("forUserId", "Must not be blank.");
+			}
+			boolean forSomeoneElse = !forUserId.equals(actor.id());
+			if (forSomeoneElse && actor.role() != Role.IT_MANAGER) {
+				throw new SecurityException("Only the IT manager may create a ticket for another user.");
+			}
+			requester = forUserId;
+		}
+		var ticket = ticketCreation.create(actor, requester, request.title(), request.description(),
 				parseChoice("category", request.category(), TicketCategory.class),
 				parseChoice("impact", request.impact(), TicketImpact.class),
 				parseChoice("urgency", request.urgency(), TicketUrgency.class),
@@ -197,7 +211,7 @@ public class TicketController {
 		}
 	}
 
-	record CreateTicketRequest(String requesterId, String title, String description, String category,
+	record CreateTicketRequest(String requesterId, String forUserId, String title, String description, String category,
 			String impact, String urgency, String location, String phone) {
 	}
 
@@ -211,7 +225,8 @@ public class TicketController {
 	record TicketAssigned(UUID id, TicketStatus status, String assigneeId) {
 	}
 
-	record TicketDetails(@JsonUnwrapped Summary summary, String description, List<StatusHistory> history) {
+		record TicketDetails(@JsonUnwrapped Summary summary, String requesterId, User creator,
+			String description, List<StatusHistory> history) {
 	}
 
 	record ChangeStatusRequest(String status) {

@@ -1,11 +1,13 @@
 package com.ithelpdesk.service;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.ithelpdesk.domain.ChangeType;
 import com.ithelpdesk.domain.StatusHistory;
 import com.ithelpdesk.domain.Ticket;
 import com.ithelpdesk.domain.TicketPriority;
@@ -46,7 +48,12 @@ public class TicketReadService {
 		}
 		var ticket = visible.getFirst();
 		boolean marked = !escalations.evaluateAll(visible).isEmpty();
-		return new Details(new Summary(ticket, marked), ticket.description(), history.findByTicket(id));
+		var creator = tickets.creatorOf(id);
+		var creation = new StatusHistory(ChangeType.CREATION, null, null, creator, ticket.createdAt(), null);
+		var entries = new ArrayList<StatusHistory>();
+		entries.add(creation);
+		entries.addAll(history.findByTicket(id));
+		return new Details(new Summary(ticket, marked), ticket.requesterId(), creator, ticket.description(), entries); 
 	}
 
 	public record Summary(UUID id, String title, TicketStatus status, TicketPriority priority,
@@ -57,6 +64,7 @@ public class TicketReadService {
 		}
 	}
 
-	public record Details(Summary summary, String description, List<StatusHistory> history) {
+		public record Details(Summary summary, String requesterId, User creator, String description,
+			List<StatusHistory> history) {
 	}
 }
