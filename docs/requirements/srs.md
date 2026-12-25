@@ -2,9 +2,9 @@
 
 | | |
 | --- | --- |
-| Card | HD-26 (part 1), HD-27 (section 5), HD-58 (CR-01), HD-48 (cards and tests in section 5), HD-72 (CR-02), HD-28 (section 6) |
+| Card | HD-26 (part 1), HD-27 (section 5), HD-58 (CR-01), HD-48 (cards and tests in section 5), HD-72 (CR-02), HD-28 (section 6), HD-82 (sections 4, 7, 8 and 9) |
 | Owner | Mehmet Balcı (Service Request Manager) |
-| Version | 0.4 |
+| Version | 0.5 |
 | Status | Draft |
 | Basis | Requirements baseline v0.4 ([`requirements-register.md`](requirements-register.md); v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58; SR-17 added by CR-02, HD-72) |
 | Date | 2026-12-26 |
@@ -39,7 +39,7 @@ Category change (SR-15) is a Should requirement. Escalation of overdue P1 and P2
 
 ### 1.3 System context
 
-Requesters, technicians and the IT Manager use the system through a web UI and a REST API. Data is stored in PostgreSQL. E-mail and identity are simulated, and only synthetic seed data is used. A SYSTEM actor performs time-based actions (overdue marking, auto-close). The system runs with Docker Compose (see `../architecture/technology-stack.md`).
+Requesters, technicians and the IT Manager use the system through a web UI and a REST API. Data is stored in PostgreSQL. E-mail and identity are simulated, and only synthetic seed data is used. A SYSTEM actor stands for time-based actions (overdue marking, escalation, auto-close; auto-close is not in this release, see 8.3). The system runs with Docker Compose (see `../architecture/technology-stack.md`).
 
 ### 1.4 Stakeholders and user classes
 
@@ -59,6 +59,8 @@ The full stakeholder table (goals, conflicts, decision authority, contact) is in
 - [Requirements register](requirements-register.md) (v0.4), [ready stories](ready-stories.md), [change log](change-log.md)
 - [Use case diagram](../uml/use-case-diagram.md), [class diagram](../uml/class-diagram.md), [state diagram](../uml/state-diagram.md)
 - [Technology stack](../architecture/technology-stack.md), [status transition decision table](../architecture/status-transition-decision-table.md)
+- [Usage scenarios](scenarios.md) (HD-30), form-based specifications [Create ticket](specs/create-ticket.md) and [Escalate ticket](specs/escalate-ticket.md)
+- [Architecture overview](../architecture/architecture-overview.md), [architecture decisions](../architecture/architecture-decisions.md), [API endpoints](../architecture/api-endpoints.md)
 - [Customer review 1](../meetings/2026-12-07-customer-review-1.md), [customer review 2](../meetings/2026-12-24-customer-review-2.md)
 
 ## 2. Glossary
@@ -103,11 +105,24 @@ Copied from `requirements-register.md` v0.4. All are Approved, v0.2; the text of
 
 ## 4. System architecture
 
-To be completed. Current references:
+This section gives only the overview that is needed to read the requirements. The full description is in the [architecture overview](../architecture/architecture-overview.md); the reasons are in the [architecture decisions](../architecture/architecture-decisions.md) and the [technology stack](../architecture/technology-stack.md).
 
-- Technology stack and reasons: [technology-stack.md](../architecture/technology-stack.md) (HD-17)
-- Use case diagram: [use-case-diagram.md](../uml/use-case-diagram.md) (HD-18)
-- Domain class diagram: [class-diagram.md](../uml/class-diagram.md) (HD-19)
+The system is one Spring Boot application with one PostgreSQL database. It serves the REST API and a static web page that uses this API.
+
+| Part | Responsibility | Requirements it supports |
+| --- | --- | --- |
+| Web page (`static/`) | Lets a user choose an ID and a role, and work with tickets and comments. It contains no business rule; the API checks every rule | UR-01 to UR-05 |
+| `controller` | HTTP endpoints, reading the actor from the headers, turning rejections into status codes | NFR-03, AD-1 |
+| `service` | One transaction per action: load the data, ask the domain rules, store the result and the history | SR-09 |
+| `domain` | The business rules in plain Java, without a framework (AD-2) | SR-01, SR-03, SR-05 to SR-07, SR-10, SR-13, SR-14, SR-16 |
+| `repository` | Storage and queries, including which tickets a user may see | SR-02, SR-09, SR-11, SR-12 |
+| PostgreSQL | Tickets, history, comments, technicians, SLA breach and escalation records; the schema is changed with Flyway | All |
+
+Three decisions affect the requirements directly:
+
+- **AD-1, simulated identity:** the API gets the user ID and the role from request headers; there is no login (6.7).
+- **AD-2, rules in the domain:** each rule can be tested without a database or a web server.
+- **AD-3, one shared clock:** every time limit (SR-07, SR-13, SR-16) uses the same clock, so tests can check the exact boundary.
 
 ## 5. Functional system requirements
 
@@ -362,7 +377,7 @@ Questions Q1 to Q17 of the register are answered; their answers are part of the 
 
 ### 6.1 How to read this section
 
-Statement, priority, dependencies, verification method and source of NFR-01 to NFR-04 and ODR-01 are copied from [requirements register v0.4](requirements-register.md) without change; if this section and the register differ, the register is correct and this section must be fixed. **Check** and **Limits** show the state of `main` on 2026-12-26 (`bdbe485`).
+Statement, priority, dependencies, verification method and source of NFR-01 to NFR-04 and ODR-01 are copied from [requirements register v0.4](requirements-register.md) without change; if this section and the register differ, the register is correct and this section must be fixed. **Check** and **Limits** show the state of `main` on 2026-12-26 (`129a3b0`).
 
 | ID | Quality | Checked in this release? | Result |
 | --- | --- | --- | --- |
@@ -408,9 +423,9 @@ The register writes the path as `/tickets`; in the API it is `/api/tickets`.
 | Depends on | SR-06, SR-10, SR-13, SR-14, SR-15, SR-17 |
 | Verification | Automated authorization test suite |
 | Source | Domain; Customer review 1 (answer 22); CR-02 |
-| Cards | HD-8 (rule), HD-33, HD-57, HD-62, HD-64, HD-73; HD-74 (In Progress) |
+| Cards | HD-8 (rule), HD-33, HD-57, HD-62, HD-64, HD-73, HD-74 |
 | Check | API tests in every CI run send requests with roles and users that are not permitted. They expect 403 and check that the stored ticket is unchanged or, for a new ticket or comment, that nothing is stored. The table below shows the state of each endpoint |
-| Limits | SR-15 has no endpoint in this release, so its 403 cannot be tested. HD-74 will change who may close and reopen a ticket: the user ID decides, not the role. The identity behind the check is simulated (6.7) |
+| Limits | SR-15 has no endpoint in this release, so its 403 cannot be tested. For closing and reopening, the user ID decides and not the role (HD-74): a user who is not the requester gets 403 with every role. The identity behind the check is simulated (6.7) |
 
 | Ticket-changing endpoint | Rule | 403 test on `main` |
 | --- | --- | --- |
@@ -457,20 +472,79 @@ The register writes the path as `/tickets`; in the API it is `/api/tickets`.
 
 ## 7. System models
 
-To be completed. Current models:
+The models are kept in `docs/uml/` as PlantUML sources with rendered images. Each document explains its diagram and names the requirements.
 
-- Use case diagram: [use-case-diagram.md](../uml/use-case-diagram.md)
-- Domain class diagram: [class-diagram.md](../uml/class-diagram.md)
-- State diagram: [state-diagram.md](../uml/state-diagram.md) (HD-38)
-- Sequence diagrams: not yet in the repository (HD-39)
+| Model | What it shows | Requirements |
+| --- | --- | --- |
+| [Use case diagram](../uml/use-case-diagram.md) | Who uses the system (requester, technician, IT manager, SYSTEM) and for what | UR-01 to UR-06, SR-01 to SR-16 |
+| [Class diagram](../uml/class-diagram.md) | The domain classes, their attributes and relations, and the rule classes | SR-01 to SR-03, SR-05 to SR-07, SR-09, SR-10, SR-13, SR-14, SR-16 |
+| [State diagram](../uml/state-diagram.md) | The statuses of a ticket and the 11 allowed transitions with their actors | SR-05, SR-06, SR-08, SR-13, SR-15 |
+| [Sequence diagram 1](../uml/sequence-diagrams.md#1-create-assign-and-read-a-ticket) | Creating a ticket for oneself or for another user, assigning it and reading it with its history | SR-01 to SR-03, SR-05, SR-09, SR-10, SR-17 |
+| [Sequence diagram 2](../uml/sequence-diagrams.md#2-reject-a-change) | Two rejected changes: an invalid transition and a technician at the limit; the ticket stays unchanged | SR-05, SR-10 |
+
+The use case and class diagrams get tickets for another user (SR-17) with HD-76. The diagrams also show functions that are not in this release; they are listed in 8.3.
+
+The behaviour is also described in words: three [usage scenarios](scenarios.md) and two form-based specifications, [Create ticket](specs/create-ticket.md) and [Escalate ticket](specs/escalate-ticket.md).
 
 ## 8. System evolution
 
-To be completed.
+### 8.1 Assumptions
+
+| Assumption | If it changes |
+| --- | --- |
+| Users are known only by an ID and a role in the request; there is no user table and no login (AD-1). | A real login replaces the source of the identity in the controller; the domain rules stay the same (6.7). |
+| The system does not check whether a user exists, for example when the IT manager creates a ticket for another user (SR-17). | A user table or a directory is needed for this check. |
+| Response times are calendar hours, without working hours or holidays (Q10). The P1 target of 1 hour is kept for the simulation and does not mean staffing around the clock (customer review 1). | SR-07 needs a working-time calendar. |
+| Only synthetic data is stored. | Real data needs a login and data protection rules first. |
+| Overdue and escalated tickets are determined when they are read or changed; there is no background job. | Automatic closing (SR-08) and notifications need a scheduled job. |
+
+### 8.2 Expected changes
+
+These changes are likely, because the scope names them as deferred or the client may adjust them. None of them is agreed or planned.
+
+- **Login and directory (LDAP/SSO):** replaces the simulated identity.
+- **E-mail notifications:** for example for an assignment or an escalation. Today the users have to open the system.
+- **Asset inventory and automatic diagnosis:** deferred in 1.2.
+- **Other limits:** the limit of active tickets (SR-10) is a configuration value. The response targets (SR-07), the reopen limits (SR-13) and the priority table (SR-03) are in the code and change with a code change and its tests.
+
+### 8.3 Requirements that are not complete in v1.0
+
+The team reduced the scope on 2026-12-21 for the code freeze on 2026-12-29 ([replenishment](../meetings/2026-12-21-replenishment.md), decision D4). The requirements stay in the register.
+
+| Requirement | Priority | What is missing | What exists | Card |
+| --- | --- | --- | --- | --- |
+| SR-04 Override the priority | Should | An endpoint, so nobody can use it | The rule in the service: IT manager only, reason stored, deadline and escalation evaluated again | HD-50 |
+| SR-08 Automatic close after 120 hours | Could | The whole function | The transition RESOLVED → CLOSED | HD-51 |
+| SR-15 Change the category | Should | The change with its checks and its endpoint | The rule for the return to OPEN | HD-34 |
+
+Other known limits: there is no authentication (6.7), and the dashboard (SR-12, SR-16) is available through the API only; the web page does not show it.
 
 ## 9. Appendices
 
-To be completed.
+### 9.1 History of this document
+
+| Version | Date | Card | Change |
+| --- | --- | --- | --- |
+| 0.1 | 2026-12-08 | HD-26 | Introduction, scope, glossary and user requirements |
+| 0.2 | 2026-12-16 to 2026-12-17 | HD-27 | Functional requirements SR-01 to SR-15 |
+| 0.3 | 2026-12-21 to 2026-12-23 | HD-58, HD-48 | SR-16 and the clarification of SR-08 (CR-01); cards and tests in section 5 |
+| 0.4 | 2026-12-24 to 2026-12-26 | HD-72, HD-28 | SR-17 and the changed texts (CR-02); non-functional requirements and constraints |
+| 0.5 | 2026-12-26 | HD-82 | Architecture, system models, system evolution and appendices |
+
+Changes of the requirements themselves are in the [change log](change-log.md).
+
+### 9.2 Elicitation and validation records
+
+The answers of the role-player are stored in Turkish, as received.
+
+| Record | Content |
+| --- | --- |
+| [Document analysis](elicitation/document-analysis.md) | Public help desk documents used as the first source |
+| [Role-player brief](elicitation/role-player-brief.md) | What the role-player was told about the client |
+| [Interview 01 notes](elicitation/interview-01-notes.md) | Findings F1 to F8; answers: [interview](elicitation/interview-01-answers-tr.txt), [follow-up](elicitation/interview-01-followup-tr.txt), [follow-up 2](elicitation/followup-02-tr.txt), [follow-up 3](elicitation/followup-03-tr.txt) |
+| [Customer review 1](../meetings/2026-12-07-customer-review-1.md) | Validation of the requirements, 2026-12-07 |
+| CR-01 answers | Escalation: [round 1](../meetings/cr-01-answers-round-1-tr.txt), [round 2](../meetings/cr-01-answers-round-2-tr.txt), [round 3](../meetings/cr-01-answers-round-3-tr.txt) |
+| [Customer review 2](../meetings/2026-12-24-customer-review-2.md) | Working functions and CR-02, 2026-12-24 |
 
 ## 10. Index and traceability
 
