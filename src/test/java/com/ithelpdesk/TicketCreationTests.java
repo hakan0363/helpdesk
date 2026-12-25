@@ -1,6 +1,7 @@
 package com.ithelpdesk;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -9,6 +10,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -37,6 +39,7 @@ class TicketCreationTests {
 	private static final Instant CREATED_AT = Instant.parse("2026-12-04T10:00:00Z");
 	private static final String ACTOR_ID = "X-Actor-Id";
 	private static final String ACTOR_ROLE = "X-Actor-Role";
+	private static final String FOR_USER = "forUserId";
 
 	@Autowired MockMvc mvc;
 	@Autowired ObjectMapper json;
@@ -172,6 +175,106 @@ class TicketCreationTests {
 		var request = validRequest();
 		request.put("category", "Unsupported");
 		assertRejected(asActor(newRequester(), "REQUESTER", request), "category");
+	}
+
+	// HD-73 (SR-17, CR-02): creating a ticket for another user and recording its creator.
+
+	@ParameterizedTest
+	@ValueSource(strings = {"REQUESTER", "TECHNICIAN", "IT_MANAGER"})
+	void storesTheActorAsRequesterAndCreatorWithoutForUserIdOrWithTheirOwnId(String role) throws Exception {
+		String actor = newRequester();
+		String withoutField = createdId(asActor(actor, role, validRequest()));
+		var ownId = validRequest();
+		ownId.put(FOR_USER, actor);
+		String withOwnId = createdId(asActor(actor, role, ownId));
+		for (String id : List.of(withoutField, withOwnId)) {
+			assertStored(id, actor, actor, role);
+		}
+	}
+
+	@Test
+	void itManagerCreatesATicketForAnotherUserWithTheUsualStatusPriorityAndDeadline() throws Exception {
+		String manager = newManager();
+		String user = newRequester();
+		var request = validRequest();
+		request.put(FOR_USER, user);
+		var response = mvc.perform(asActor(manager, "IT_MANAGER", request))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.status").value("OPEN"))
+				.andExpect(jsonPath("$.priority").value("P3"))
+				.andExpect(jsonPath("$.responseDeadlineAt").value("2026-12-05T10:00:00Z"))
+				.andReturn().getResponse();
+		String id = json.readTree(response.getContentAsString()).path("id").asText();
+		assertStored(id, user, manager, "IT_MANAGER");
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = {"REQUESTER", "TECHNICIAN"})
+	void rejectsAnotherUsersIdFromARequesterOrTechnicianBeforeTheFieldErrors(String role) throws Exception {
+		var request = validRequest();
+		request.put(FOR_USER, "someone-else");
+		assertForbidden(asActor(newRequester(), role, request));
+		request.remove("title");
+		assertForbidden(asActor(newRequester(), role, request));
+	}
+
+	@Test
+	void rejectsAMissingFieldWhenTheItManagerCreatesForAnotherUser() throws Exception {
+		var request = validRequest();
+		request.put(FOR_USER, newRequester());
+		request.remove("title");
+		assertRejected(asActor(newManager(), "IT_MANAGER", request), "title");
+	}
+
+	@ParameterizedTest
+	@CsvSource({"'', IT_MANAGER", "'   ', IT_MANAGER", "'', REQUESTER", "'   ', TECHNICIAN"})
+	void rejectsABlankForUserIdWithoutStoringTheTicket(String forUserId, String role) throws Exception {
+		var request = validRequest();
+		request.put(FOR_USER, forUserId);
+		assertRejected(asActor(newRequester(), role, request), FOR_USER);
+	}
+
+	@Test
+	void requesterAndManagerSeeTheRequesterTheCreatorAndTheCreationEntry() throws Exception {
+		String manager = newManager();
+		String user = newRequester();
+		var request = validRequest();
+		request.put(FOR_USER, user);
+		String id = createdId(asActor(manager, "IT_MANAGER", request));
+		for (String[] reader : List.of(new String[] {user, "REQUESTER"}, new String[] {manager, "IT_MANAGER"})) {
+			mvc.perform(get("/api/tickets/" + id).header(ACTOR_ID, reader[0]).header(ACTOR_ROLE, reader[1]))
+					.andExpect(status().isOk())
+					.andExpect(jsonPath("$.requesterId").value(user))
+					.andExpect(jsonPath("$.creator.id").value(manager))
+					.andExpect(jsonPath("$.creator.role").value("IT_MANAGER"))
+					.andExpect(jsonPath("$.history[0].changeType").value("CREATION"))
+					.andExpect(jsonPath("$.history[0].changedBy.id").value(manager))
+					.andExpect(jsonPath("$.history[0].changedBy.role").value("IT_MANAGER"))
+					.andExpect(jsonPath("$.history[0].changedAt").value(CREATED_AT.toString()));
+		}
+	}
+
+	private String createdId(MockHttpServletRequestBuilder builder) throws Exception {
+		var response = mvc.perform(builder).andExpect(status().isCreated()).andReturn().getResponse();
+		return json.readTree(response.getContentAsString()).path("id").asText();
+	}
+
+	private void assertStored(String id, String requester, String creatorId, String creatorRole) {
+		var row = jdbc.queryForMap("select requester_id, creator_id, creator_role from tickets where id = ?",
+				UUID.fromString(id));
+		assertThat(row.get("requester_id")).isEqualTo(requester);
+		assertThat(row.get("creator_id")).isEqualTo(creatorId);
+		assertThat(row.get("creator_role")).isEqualTo(creatorRole);
+	}
+
+	private void assertForbidden(MockHttpServletRequestBuilder builder) throws Exception {
+		int before = countTickets();
+		mvc.perform(builder).andExpect(status().isForbidden());
+		assertThat(countTickets()).isEqualTo(before);
+	}
+
+	private static String newManager() {
+		return "manager-" + UUID.randomUUID();
 	}
 
 	private String createNetworkTicket(Map<String, String> request, String requester) throws Exception {

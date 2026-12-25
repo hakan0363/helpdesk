@@ -44,6 +44,14 @@ class SeedDataTests {
 	}
 
 	@Test
+	void everySeedTicketHasItsRequesterAsCreator() {
+		// HD-73: the demo tickets were created by their requesters.
+		assertThat(jdbc.queryForObject(
+				"select count(*) from tickets where creator_id = requester_id and creator_role = 'REQUESTER'",
+				Integer.class)).isEqualTo(15);
+	}
+
+	@Test
 	void everySeedTicketFollowsTheDomainRules() {
 		List<SeedRow> rows = seedRows();
 		assertThat(rows).hasSize(15);
