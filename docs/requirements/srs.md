@@ -362,13 +362,13 @@ Questions Q1 to Q17 of the register are answered; their answers are part of the 
 
 ### 6.1 How to read this section
 
-Statement, priority, dependencies, verification method and source of NFR-01 to NFR-04 and ODR-01 are copied from [requirements register v0.4](requirements-register.md) without change; if this section and the register differ, the register is correct and this section must be fixed. **Check** and **Limits** show the state of `main` on 2026-12-25 (`08b5a01`).
+Statement, priority, dependencies, verification method and source of NFR-01 to NFR-04 and ODR-01 are copied from [requirements register v0.4](requirements-register.md) without change; if this section and the register differ, the register is correct and this section must be fixed. **Check** and **Limits** show the state of `main` on 2026-12-25 (`f1de8ee`).
 
 | ID | Quality | Checked in this release? | Result |
 | --- | --- | --- | --- |
 | NFR-01 | Performance | Yes, timing test in CI | Met: 95th percentile 22.957 ms, limit 500 ms |
 | NFR-02 | Usability | No (HD-53 is out of scope for this release) | Not measured |
-| NFR-03 | Security | Partly, automated tests | Status change and assignment are covered; the other endpoints are listed in 6.4 |
+| NFR-03 | Security | Partly, automated tests | Status change, reopening and assignment are covered; the other endpoints are listed in 6.4 |
 | NFR-04 | Operation | Yes, smoke test in CI | Met: health UP 18 s after the start, limit 60 s |
 
 ### 6.2 NFR-01 Response time of the ticket queue
@@ -408,7 +408,7 @@ The register writes the path as `/tickets`; in the API it is `/api/tickets`.
 | Depends on | SR-06, SR-10, SR-13, SR-14, SR-15, SR-17 |
 | Verification | Automated authorization test suite |
 | Source | Domain; Customer review 1 (answer 22); CR-02 |
-| Cards | HD-8 (rule), HD-57, HD-62; HD-64 (Review), HD-33 (In Progress), HD-73 (Ready), HD-74 (Backlog) |
+| Cards | HD-8 (rule), HD-57, HD-62, HD-64; HD-33 (In Progress), HD-73 (In Progress), HD-74 (Backlog) |
 | Check | API tests in every CI run send requests with roles and users that are not permitted. They expect 403 and check that the stored ticket is unchanged. The table below shows the state of each endpoint |
 | Limits | The 100% of the statement is reached only when every endpoint of this release has such a test. The identity behind the check is simulated (6.7) |
 
@@ -417,7 +417,7 @@ The register writes the path as `/tickets`; in the API it is `/api/tickets`.
 | `POST /api/tickets/{id}/status` (start, resolve, close) | SR-06 | Yes: [`TicketStatusEndpointTests`](../../src/test/java/com/ithelpdesk/TicketStatusEndpointTests.java) |
 | `POST /api/tickets/{id}/assignment` | SR-06, SR-10 | Yes: [`TicketAssignmentTests`](../../src/test/java/com/ithelpdesk/TicketAssignmentTests.java) |
 | `POST /api/tickets` | SR-17 | Not yet: every role may create a ticket for itself; the 403 for another user's ticket is HD-73 |
-| Reopen | SR-06, SR-13 | Not yet on `main`: HD-64 |
+| `POST /api/tickets/{id}/reopen` | SR-06, SR-13 | Yes: [`TicketReopenEndpointTests`](../../src/test/java/com/ithelpdesk/TicketReopenEndpointTests.java) |
 | Add a comment | SR-14 | Not yet on `main`: HD-33 |
 | Change the category | SR-15 | No endpoint in this release: HD-34 is out of scope |
 
