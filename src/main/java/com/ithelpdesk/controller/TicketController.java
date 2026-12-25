@@ -157,14 +157,15 @@ public class TicketController {
 		}
 				String requester = actor.id();
 		if (request.forUserId() != null) {
-			if (request.forUserId().isBlank()) {
+			String forUserId = request.forUserId().strip();
+			if (forUserId.isBlank()) {
 				throw new TicketValidationException("forUserId", "Must not be blank.");
 			}
-			boolean forSomeoneElse = !request.forUserId().equals(actor.id());
+			boolean forSomeoneElse = !forUserId.equals(actor.id());
 			if (forSomeoneElse && actor.role() != Role.IT_MANAGER) {
 				throw new SecurityException("Only the IT manager may create a ticket for another user.");
 			}
-			requester = request.forUserId();
+			requester = forUserId;
 		}
 		var ticket = ticketCreation.create(actor, requester, request.title(), request.description(),
 				parseChoice("category", request.category(), TicketCategory.class),
