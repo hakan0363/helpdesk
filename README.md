@@ -129,7 +129,7 @@ docker compose down -v            # stop and delete the database volume
 
 In Windows PowerShell 5.1, call the API with `Invoke-RestMethod` instead of `curl.exe`, because PowerShell breaks the quotes in the JSON body.
 
-## Ticket workspace (HD-71)
+## Ticket workspace (HD-71, HD-80)
 
 Open [the ticket page](http://localhost:8080/) after starting Compose. Use your configured port if it differs.
 The top-right user switcher sends the selected ID and role with each API request. These are simulated identities for local testing only.
@@ -138,6 +138,8 @@ The top-right user switcher sends the selected ID and role with each API request
 2. Switch to IT manager (`demo-manager`), select the ticket and assign `demo-technician-01`.
 3. Switch to Technician (`demo-technician-01`), start work and resolve the ticket.
 4. Return to the original requester to close the ticket and check its history.
+5. Reopen the ticket as the same requester, then add a comment under **Comments**. A closed ticket accepts no comments.
+6. As IT manager, enter `demo-requester-02` in **Create for another user** when creating a ticket. That user becomes the requester and the history shows the IT manager as the creator.
 
 The API controls visibility and reports errors. The page searches and filters the full list returned for the selected identity.
 

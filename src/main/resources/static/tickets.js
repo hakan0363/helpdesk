@@ -30,6 +30,7 @@ const paths = {
   clock: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2",
   up: "m5 12 7-7 7 7M5 19l7-7 7 7",
   calendar: "M4 5h16v16H4zM4 10h16M8 3v4m8-4v4",
+  comment: "M4 5h16v11H10l-5 4v-4H4z",
   ticket: "M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM15 5v2m0 4v2m0 4v2"
 };
 
@@ -96,7 +97,10 @@ const conflicts = {
   SAME_TECHNICIAN: "This technician is already assigned.",
   CAPACITY_REACHED: "This technician is at capacity. Choose another technician.",
   NOT_QUALIFIED: "This technician does not cover the ticket category.",
-  INVALID_STATUS_TRANSITION: "This action is unavailable in the current ticket status."
+  INVALID_STATUS_TRANSITION: "This action is unavailable in the current ticket status.",
+  LIMIT_REACHED: "This ticket cannot be reopened again. Create a new ticket.",
+  WINDOW_EXPIRED: "This ticket was closed too long ago to reopen. Create a new ticket.",
+  TICKET_CLOSED: "This ticket is closed. Reopen it to add a comment."
 };
 
 async function api(path, body, user = actor) {
@@ -243,7 +247,9 @@ async function selectTicket(id, scroll = false) {
   emptyDetail("Loading ticket…");
   try {
     const ticket = await api("/" + id);
-    renderDetail(ticket);
+    // The ticket stays usable when only its comments fail to load.
+    const comments = await api("/" + id + "/comments").catch(error => error);
+    renderDetail(ticket, comments);
     if (scroll && matchMedia("(max-width: 900px)").matches) $("detail").scrollIntoView({ block: "start" });
   } catch (error) {
     emptyDetail("Could not load this ticket.");
@@ -286,6 +292,55 @@ function renderHistory(ticket) {
   return section;
 }
 
+function renderComments(ticket, comments) {
+  const section = el("section", "comments");
+  const heading = el("h3", "", "Comments");
+  heading.prepend(icon("comment"));
+  section.append(heading);
+  if (comments instanceof Error) {
+    section.append(el("p", "error", "Could not load the comments. " + comments.message));
+  } else if (!comments.length) {
+    section.append(el("p", "none", "No comments yet."));
+  } else {
+    const list = el("ol");
+    for (const comment of comments) {
+      const item = el("li");
+      item.append(el("strong", "", comment.author.id),
+        el("small", "", roles[comment.author.role] + " · " + timestamp(comment.createdAt)),
+        el("p", "user-text", comment.text));
+      list.append(item);
+    }
+    section.append(list);
+  }
+  section.append(commentForm(ticket));
+  return section;
+}
+
+// Always shown: the API decides who may comment, on which ticket and how long the text may be.
+function commentForm(ticket) {
+  const form = el("form");
+  form.noValidate = true;
+  const label = el("label", "", "Add a comment");
+  const input = el("textarea");
+  input.name = "text";
+  input.rows = 3;
+  label.append(input);
+  const error = el("div", "error");
+  error.setAttribute("role", "alert");
+  const actions = el("div", "actions");
+  actions.append(el("button", "primary", "Add comment"));
+  form.append(label, error, actions);
+  form.onsubmit = e => {
+    e.preventDefault();
+    run(async () => {
+      await api("/" + ticket.id + "/comments", { text: input.value });
+      await selectTicket(ticket.id);
+      notice("Comment added.");
+    }, form);
+  };
+  return form;
+}
+
 async function update(ticket, path, body, message) {
   await api("/" + ticket.id + path, body);
   resetFilters();
@@ -325,10 +380,13 @@ function renderActions(ticket) {
     const action = button(text, () => run(() => update(ticket, "/status", { status }, "Ticket updated.")));
     actions.append(action);
   }
+  if (actor.id === ticket.requesterId) {
+    actions.append(button("Reopen ticket", () => run(() => update(ticket, "/reopen", {}, "Ticket reopened."))));
+  }
   return actions;
 }
 
-function renderDetail(ticket) {
+function renderDetail(ticket, comments) {
   const top = el("div", "detail-top");
   const ref = el("span", "ref", shortId(ticket.id));
   ref.prepend(icon("ticket"));
@@ -343,11 +401,15 @@ function renderDetail(ticket) {
     term.prepend(icon(symbol));
     times.append(term, el("dd", "", timestamp(value)));
   }
+  const requester = el("dt", "", "Requester");
+  requester.prepend(icon("person"));
+  times.prepend(requester, el("dd", "", ticket.requesterId));
   const info = el("div", "info");
   info.append(top, name);
   if (ticket.escalated) info.append(escalation());
   info.append(description, times);
-  $("detail").replaceChildren(info, renderActions(ticket), renderHistory(ticket));
+  $("detail").replaceChildren(info, renderActions(ticket), renderComments(ticket, comments),
+    renderHistory(ticket));
 }
 
 function renderIdentity() {
@@ -369,6 +431,7 @@ document.querySelectorAll("[data-close]").forEach(node => {
 document.querySelectorAll("dialog").forEach(node => {
   node.oncancel = e => { if (busy) e.preventDefault(); };
 });
+$("requesters").append(...demoIds.REQUESTER.map(id => new Option(id, id)));
 $("technicians").append(...demoIds.TECHNICIAN.map(id => new Option(id, id)));
 $("switch").onclick = () => {
   const form = $("actorForm");
@@ -387,13 +450,19 @@ $("actorForm").onsubmit = event => {
 $("new").onclick = () => {
   clearErrors($("ticketForm"));
   $("creator").textContent = actor.id;
+  // A disabled field is not sent. The API checks who may name another user.
+  const forUser = $("ticketForm").elements.forUserId;
+  forUser.disabled = forUser.parentElement.hidden = actor.role !== "IT_MANAGER";
   $("create").showModal();
 };
 $("ticketForm").onsubmit = event => {
   event.preventDefault();
   const form = event.currentTarget;
   run(async () => {
-    const created = await api("", Object.fromEntries(new FormData(form)));
+    const request = Object.fromEntries(new FormData(form));
+    // Left empty means "for myself"; the API rejects a blank forUserId.
+    if (!request.forUserId) delete request.forUserId;
+    const created = await api("", request);
     $("create").close();
     form.reset();
     resetFilters();
