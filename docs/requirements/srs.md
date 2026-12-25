@@ -2,12 +2,12 @@
 
 | | |
 | --- | --- |
-| Card | HD-26 (part 1), HD-27 (section 5), HD-58 (CR-01), HD-48 (cards and tests in section 5), HD-72 (CR-02); HD-28 follows |
+| Card | HD-26 (part 1), HD-27 (section 5), HD-58 (CR-01), HD-48 (cards and tests in section 5), HD-72 (CR-02), HD-28 (section 6) |
 | Owner | Mehmet Balcı (Service Request Manager) |
 | Version | 0.4 |
 | Status | Draft |
 | Basis | Requirements baseline v0.4 ([`requirements-register.md`](requirements-register.md); v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58; SR-17 added by CR-02, HD-72) |
-| Date | 2026-12-24 |
+| Date | 2026-12-25 |
 
 The structure follows the requirements document structure of Sommerville, *Software Engineering*, chapter 4. Requirement IDs and values come from `requirements-register.md`; if this document and the register differ, the register is correct and this document must be fixed.
 
@@ -360,7 +360,100 @@ Questions Q1 to Q17 of the register are answered; their answers are part of the 
 
 ## 6. Non-functional requirements and constraints
 
-To be written in HD-28 (NFR-01 to NFR-04, ODR-01).
+### 6.1 How to read this section
+
+Statement, priority, dependencies, verification method and source of NFR-01 to NFR-04 and ODR-01 are copied from [requirements register v0.4](requirements-register.md) without change; if this section and the register differ, the register is correct and this section must be fixed. **Check** and **Limits** show the state of `main` on 2026-12-25 (`08b5a01`).
+
+| ID | Quality | Checked in this release? | Result |
+| --- | --- | --- | --- |
+| NFR-01 | Performance | Yes, timing test in CI | Met: 95th percentile 22.957 ms, limit 500 ms |
+| NFR-02 | Usability | No (HD-53 is out of scope for this release) | Not measured |
+| NFR-03 | Security | Partly, automated tests | Status change and assignment are covered; the other endpoints are listed in 6.4 |
+| NFR-04 | Operation | Yes, smoke test in CI | Met: health UP 18 s after the start, limit 60 s |
+
+### 6.2 NFR-01 Response time of the ticket queue
+
+| | |
+| --- | --- |
+| Statement | With 10,000 tickets in the database, `GET /tickets?status=OPEN` (page of 50) shall respond in ≤ 500 ms at the 95th percentile over 100 sequential requests on the team's Docker Compose test environment. |
+| Priority | Should |
+| Depends on | SR-11, SR-12 |
+| Verification | Automated timing test |
+| Source | Course |
+| Cards | HD-52 |
+| Check | Timing step in the [CI workflow](../../.github/workflows/ci.yml): 100 sequential requests to `GET /api/tickets?status=OPEN` as IT manager, against Docker Compose with 10,000 tickets. The 95th percentile was 22.957 ms on 2026-12-24 (data, method and CI run: [nfr-01-queue.md](../nfr-01-queue.md)) and 23.218 ms in [CI #396](https://github.com/hakan0363/helpdesk/actions/runs/51762268447) on 2026-12-25 |
+| Limits | One client and the first page only; concurrent users and later pages are not measured. 9,985 of the 10,000 tickets are generated with the same priority and category (P3, Network). The environment is a CI runner. A value above 500 ms gives a warning and does not fail the build |
+
+The register writes the path as `/tickets`; in the API it is `/api/tickets`.
+
+### 6.3 NFR-02 Ticket creation by first-time users
+
+| | |
+| --- | --- |
+| Statement | 3 first-time users from outside the team shall each create a valid ticket in ≤ 120 seconds (inclusive) without help (3/3 success). |
+| Priority | Should |
+| Depends on | SR-01, SR-02 |
+| Verification | Observed usability check |
+| Source | Course; Customer review 1 (answer 19) |
+| Cards | HD-53 (Backlog, out of scope for this release) |
+| Check | Not checked in this release. The team reduced the scope at the [replenishment of 2026-12-21](../meetings/2026-12-21-replenishment.md) (decision D4), where the code freeze was set to 2026-12-29 |
+| Limits | There is no evidence that a first-time user can create a ticket within 120 seconds. The web page for creating a ticket exists (HD-71), but no observed check with three first-time users from outside the team was made |
+
+### 6.4 NFR-03 Rejection of actions that are not permitted
+
+| | |
+| --- | --- |
+| Statement | 100% of ticket-changing API endpoints shall return HTTP 403 for roles not permitted by SR-06, SR-10, SR-13, SR-14, SR-15 and SR-17, and shall create or change nothing. |
+| Priority | Must |
+| Depends on | SR-06, SR-10, SR-13, SR-14, SR-15, SR-17 |
+| Verification | Automated authorization test suite |
+| Source | Domain; Customer review 1 (answer 22); CR-02 |
+| Cards | HD-8 (rule), HD-57, HD-62; HD-64 (Review), HD-33 (In Progress), HD-73 (Ready), HD-74 (Backlog) |
+| Check | API tests in every CI run send requests with roles and users that are not permitted. They expect 403 and check that the stored ticket is unchanged. The table below shows the state of each endpoint |
+| Limits | The 100% of the statement is reached only when every endpoint of this release has such a test. The identity behind the check is simulated (6.7) |
+
+| Ticket-changing endpoint | Rule | 403 test on `main` |
+| --- | --- | --- |
+| `POST /api/tickets/{id}/status` (start, resolve, close) | SR-06 | Yes: [`TicketStatusEndpointTests`](../../src/test/java/com/ithelpdesk/TicketStatusEndpointTests.java) |
+| `POST /api/tickets/{id}/assignment` | SR-06, SR-10 | Yes: [`TicketAssignmentTests`](../../src/test/java/com/ithelpdesk/TicketAssignmentTests.java) |
+| `POST /api/tickets` | SR-17 | Not yet: every role may create a ticket for itself; the 403 for another user's ticket is HD-73 |
+| Reopen | SR-06, SR-13 | Not yet on `main`: HD-64 |
+| Add a comment | SR-14 | Not yet on `main`: HD-33 |
+| Change the category | SR-15 | No endpoint in this release: HD-34 is out of scope |
+
+### 6.5 NFR-04 Startup time
+
+| | |
+| --- | --- |
+| Statement | After `docker compose up` on a clean machine, the health endpoint shall report UP within 60 s. |
+| Priority | Must |
+| Depends on | Deployment environment |
+| Verification | CI smoke test |
+| Source | Course |
+| Cards | HD-40, HD-54 |
+| Check | The [CI workflow](../../.github/workflows/ci.yml) starts the system on a fresh runner with `docker compose up` and fails if it is not healthy within 60 s; then it calls the health endpoint. The pull of the PostgreSQL image is timed in a separate step. In [CI #396](https://github.com/hakan0363/helpdesk/actions/runs/51762268447) (2026-12-25) the image pull took 3 s and the startup 18 s, together 21 s |
+| Limits | The requirement does not say whether the image pull counts, so both times are given; the limit is met either way. The application image is built before the measurement, and the build time is in neither value |
+
+### 6.6 ODR-01 CI and review before merge
+
+| | |
+| --- | --- |
+| Statement | Every change to `main` shall pass CI and be reviewed by another team member before merge. |
+| Type | Organizational development requirement; not visible to the user |
+| Verification | Branch protection and PR history |
+| Check | `main` is protected: a pull request can be merged only when the jobs `build-and-test` and `docker-image` pass and a team member has approved it. The review chain is in the [Kanban policies](../kanban-policies.md) |
+
+### 6.7 Constraints
+
+| Constraint | Meaning for the system | Source |
+| --- | --- | --- |
+| Java 21 and Spring Boot 3.5.x | Language and framework of the application | [Technology stack](../architecture/technology-stack.md) (HD-17) |
+| PostgreSQL | The application stores its data in PostgreSQL; the schema is changed through Flyway migrations | [Technology stack](../architecture/technology-stack.md) (HD-17) |
+| Docker Compose | The application and the database start together with one command (NFR-04) | [Technology stack](../architecture/technology-stack.md) (HD-17) |
+| Synthetic data only | No real university accounts or data are used | [Client and stakeholders](client-and-stakeholders.md) |
+| Simulated identity (AD-1) | There is no login. The client sends the user ID and the role in the headers `X-Actor-Id` and `X-Actor-Role` | [Architecture decisions](../architecture/architecture-decisions.md) (HD-56) |
+
+**Known limitation: no authentication.** The system checks what a role may do, but not who sends the request: any client can send any user ID and role. The 403 checks of NFR-03 therefore show that the rules work, not that the system is protected against a false identity. The system must not be used with real data in this form. A real login would replace the source of the identity in the controller; the domain rules would stay the same (AD-1).
 
 ## 7. System models
 
