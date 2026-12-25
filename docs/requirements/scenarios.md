@@ -5,7 +5,7 @@
 | Card | HD-30 |
 | Owner | Mehmet Balcı (Service Request Manager) |
 | Version | 1.0, 2026-12-25 |
-| Basis | [Requirements register v0.4](requirements-register.md); behaviour compared with `main` at `c27ae16` |
+| Basis | [Requirements register v0.4](requirements-register.md); behaviour compared with `main` at `2ac2b77` |
 
 The scenarios follow the scenario structure of Sommerville, *Software Engineering*, chapter 4: initial assumption, normal flow, what can go wrong, other activities, system state on completion. All people, tickets and times are invented examples. Every rule comes from the register; if a scenario and the register differ, the register is correct and the scenario must be fixed.
 
@@ -21,7 +21,6 @@ There is no login: every user is known by an ID and a role (AD-1 in [architectur
 
 | Part | Used in | Card |
 | --- | --- | --- |
-| The stored creator, and the creation as the first history entry (SR-02, SR-09, SR-17) | Scenario 1, step 2 | HD-73 |
 | Comments (SR-14) | Scenario 3 | HD-33 |
 | Automatic closing after 120 hours (SR-08) | Scenario 1, other activities | HD-51, out of scope for this release |
 
