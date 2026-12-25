@@ -1,5 +1,5 @@
 @startuml sequence-create-assign
-' HD-39 | helpdesk main @ 08b5a01 | PlantUML 1.2026.10
+' HD-39 / HD-77 | helpdesk main @ 2ac2b77 | PlantUML 1.2026.10
 hide footbox
 skinparam backgroundColor white
 skinparam shadowing false
@@ -32,12 +32,13 @@ skinparam noteBackgroundColor #F5F8FC
 skinparam noteBorderColor #A5B8CC
 skinparam noteFontSize 13
 
-title IT Help Desk   /   01    Create and assign a ticket
-actor Requester as R
+title IT Help Desk   /   01    Create, assign and read a ticket
+actor "Caller" as R
 actor "IT manager" as M
 participant TicketController as C #DBEAFE
 participant TicketCreationService as CS #E6E4FF
 participant TicketAssignmentService as A #E6E4FF
+participant TicketReadService as Read #E6E4FF
 participant Ticket as T #D8F5EE
 participant TicketPriority as P #D8F5EE
 participant AssignmentPolicy as AP #D8F5EE
@@ -45,14 +46,31 @@ participant TicketRepository as DB #F1F4F8
 participant TechnicianRepository as TR #F1F4F8
 participant TicketHistoryRepository as H #F1F4F8
 
-== 1   Create a network ticket    /    SR-01 · SR-03 ==
-R -> C : POST /api/tickets\nNETWORK, SINGLE_USER, HIGH
+== 1   Choose the requester    /    SR-17 · NFR-03 ==
+R -> C : POST /api/tickets\noptional forUserId
 activate C
 note right of C
-  create() reads the requester ID via
-  ActorHeaders.read(headers).
+  create() calls ActorHeaders.read(headers).
+  A supplied forUserId is stripped.
 end note
-C -> CS : create(actor.id(), ...)
+break Non-null requesterId or blank forUserId
+  C -[#AA3549]-> R : **400 Bad Request**\nField error
+  note over C,DB #FFF1F1 : Stop before creation. No ticket is stored.
+end
+break Requester or technician sends another user's ID
+  C -> C : SecurityException\nforbidden()
+  C -[#AA3549]-> R : **403 Forbidden**
+  note over C,DB #FFF1F1 : Stop before required ticket fields are checked. No ticket or history is written.
+end
+alt Any role · forUserId omitted or own ID
+  note over C,CS : requester = actor.id() · creator = actor
+else IT manager · forUserId = X (another user)
+  note over C,CS #D8F5EE : requester = X · creator = the IT manager
+end
+
+== 2   Save the authorized request    /    SR-01 · SR-02 · SR-03 ==
+note over C,T : Example · valid NETWORK ticket with SINGLE_USER impact and HIGH urgency
+C -> CS : create(actor,\nrequester, ...)
 activate CS
 CS -> T : create(id, requesterId, ..., clock.instant())
 activate T
@@ -62,13 +80,17 @@ P --> T : P3
 note right of T : ResponseDeadline.start(createdAt, P3) sets a 24-hour deadline.
 T --> CS : OPEN ticket, P3
 deactivate T
-CS -> DB : insert(ticket)
+CS -> DB : insert(ticket, creator)
+note over DB,H #D8F5EE
+  TicketEntity stores requester_id, creator_id and creator_role
+  on the tickets row. No CREATION row in ticket_history.
+end note
 CS --> C : Ticket (committed)
 deactivate CS
 C -[#147761]-> R : **201 Created** · id, OPEN, P3,\ncreatedAt, responseDeadlineAt
 deactivate C
 
-== 2   Assign the same ticket    /    SR-05 · SR-10 ==
+== 3   Assign the same ticket    /    SR-05 · SR-10 ==
 M -> C : POST /api/tickets/{id}/assignment\ntechnicianId = tech-1
 activate C
 note right of C
@@ -100,5 +122,23 @@ note over DB,H : The ticket and both history entries commit together.
 A --> C : assigned ticket
 deactivate A
 C -[#147761]-> M : **200 OK** · id, ASSIGNED, tech-1
+deactivate C
+
+== 4   Read the ticket as an authorized user    /    SR-09 · SR-17 ==
+R -> C : GET /api/tickets/{id}
+activate C
+C -> Read : get(ActorHeaders.read(headers), id)
+activate Read
+Read -> DB : findVisibleTo(actor, id, null, Pageable.unpaged())
+DB --> Read : visible ticket with requesterId and createdAt
+note right of Read : EscalationService.evaluateAll(visible) checks the current mark.
+Read -> DB : creatorOf(id)
+DB --> Read : creator (ID and role)
+Read -> Read : new StatusHistory(CREATION, null, null,\ncreator, ticket.createdAt(), null)
+Read -> H : findByTicket(id)
+H --> Read : stored changes (STATUS and ASSIGNMENT)
+Read --> C : Details · CREATION first, then stored changes
+deactivate Read
+C -[#147761]-> R : **200 OK** · requesterId, creator,\nhistory and ticket fields
 deactivate C
 @enduml

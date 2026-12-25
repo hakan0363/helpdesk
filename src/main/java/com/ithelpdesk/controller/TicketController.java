@@ -9,12 +9,14 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
+import com.ithelpdesk.domain.Comment;
 import com.ithelpdesk.domain.InvalidStatusTransitionException;
 import com.ithelpdesk.domain.Role;
 import com.ithelpdesk.domain.ReopenRejectedException;
 import com.ithelpdesk.domain.StatusHistory;
 import com.ithelpdesk.domain.Ticket;
 import com.ithelpdesk.domain.TicketCategory;
+import com.ithelpdesk.domain.TicketClosedException;
 import com.ithelpdesk.domain.TicketImpact;
 import com.ithelpdesk.domain.TicketPriority;
 import com.ithelpdesk.domain.TicketStatus;
@@ -23,6 +25,7 @@ import com.ithelpdesk.domain.TicketValidationException;
 import com.ithelpdesk.domain.TransitionReason;
 import com.ithelpdesk.domain.User;
 import com.ithelpdesk.service.AssignmentRejectedException;
+import com.ithelpdesk.service.CommentService;
 import com.ithelpdesk.service.DashboardService;
 import com.ithelpdesk.service.TicketAssignmentService;
 import com.ithelpdesk.service.TicketCreationService;
@@ -53,15 +56,17 @@ public class TicketController {
 	private final TicketReadService ticketReads;
 	private final TicketStatusService ticketStatuses;
 	private final TicketAssignmentService ticketAssignment;
+	private final CommentService comments;
 	private final DashboardService dashboard;
 
 	public TicketController(TicketCreationService ticketCreation, TicketReadService ticketReads,
 			TicketStatusService ticketStatuses, TicketAssignmentService ticketAssignment,
-			DashboardService dashboard) {
+			CommentService comments, DashboardService dashboard) {
 		this.ticketCreation = ticketCreation;
 		this.ticketReads = ticketReads;
 		this.ticketStatuses = ticketStatuses;
 		this.ticketAssignment = ticketAssignment;
+		this.comments = comments;
 		this.dashboard = dashboard;
 	}
 
@@ -194,6 +199,25 @@ public class TicketController {
 		return new Rejection(error.reason().name());
 	}
 
+	@PostMapping("/api/tickets/{id}/comments")
+	@ResponseStatus(HttpStatus.CREATED)
+	Comment addComment(@PathVariable UUID id, @RequestHeader HttpHeaders headers,
+			@RequestBody AddCommentRequest request) {
+		User actor = ActorHeaders.read(headers);
+		return comments.add(id, request.text(), actor);
+	}
+
+	@GetMapping("/api/tickets/{id}/comments")
+	List<Comment> readComments(@PathVariable UUID id, @RequestHeader HttpHeaders headers) {
+		return comments.read(id, ActorHeaders.read(headers));
+	}
+
+	@ExceptionHandler(TicketClosedException.class)
+	@ResponseStatus(HttpStatus.CONFLICT)
+	Rejection closedTicket() {
+		return new Rejection("TICKET_CLOSED");
+	}
+
 	@ExceptionHandler(TicketValidationException.class)
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	FieldErrors invalidTicket(TicketValidationException error) {
@@ -227,6 +251,9 @@ public class TicketController {
 
 		record TicketDetails(@JsonUnwrapped Summary summary, String requesterId, User creator,
 			String description, List<StatusHistory> history) {
+	}
+
+	record AddCommentRequest(String text) {
 	}
 
 	record ChangeStatusRequest(String status) {
