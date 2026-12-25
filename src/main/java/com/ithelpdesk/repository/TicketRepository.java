@@ -53,7 +53,7 @@ public class TicketRepository {
 	public List<Ticket> findVisibleTo(User actor, UUID ticketId, TicketStatus status, Pageable page) {
 		String scope = switch (actor.role()) {
 			case REQUESTER -> "t.requesterId = :actorId";
-			case TECHNICIAN -> "t.assigneeId = :actorId";
+			case TECHNICIAN -> "(t.assigneeId = :actorId or t.requesterId = :actorId)";
 			case IT_MANAGER -> "1 = 1";
 		};
 		String filter = status == null ? "" : " and t.status = :status";
