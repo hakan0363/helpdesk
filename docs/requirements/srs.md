@@ -367,7 +367,7 @@ Statement, priority, dependencies, verification method and source of NFR-01 to N
 | ID | Quality | Checked in this release? | Result |
 | --- | --- | --- | --- |
 | NFR-01 | Performance | Yes, timing test in CI | Met: 95th percentile 22.957 ms, limit 500 ms |
-| NFR-02 | Usability | No (HD-53 is out of scope for this release) | Not measured |
+| NFR-02 | Usability | Planned (HD-53) | Not measured yet |
 | NFR-03 | Security | Partly, automated tests | Status change, reopening and assignment are covered; the other endpoints are listed in 6.4 |
 | NFR-04 | Operation | Yes, smoke test in CI | Met: health UP 18 s after the start, limit 60 s |
 
@@ -395,9 +395,9 @@ The register writes the path as `/tickets`; in the API it is `/api/tickets`.
 | Depends on | SR-01, SR-02 |
 | Verification | Observed usability check |
 | Source | Course; Customer review 1 (answer 19) |
-| Cards | HD-53 (Backlog, out of scope for this release) |
-| Check | Not checked in this release. The team reduced the scope at the [replenishment of 2026-12-21](../meetings/2026-12-21-replenishment.md) (decision D4), where the code freeze was set to 2026-12-29 |
-| Limits | There is no evidence that a first-time user can create a ticket within 120 seconds. The web page for creating a ticket exists (HD-71), but no observed check with three first-time users from outside the team was made |
+| Cards | HD-53 (Ready) |
+| Check | Not checked yet. The team left the check out at the [replenishment of 2026-12-21](../meetings/2026-12-21-replenishment.md) (decision D4) and took it back into the scope on 2026-12-25, after the web page for creating a ticket was on `main` (HD-71) |
+| Limits | There is no evidence that a first-time user can create a ticket within 120 seconds. Until HD-53 is done, no observed check with three first-time users from outside the team exists |
 
 ### 6.4 NFR-03 Rejection of actions that are not permitted
 
