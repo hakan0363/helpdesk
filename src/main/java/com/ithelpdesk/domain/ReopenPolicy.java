@@ -2,6 +2,8 @@ package com.ithelpdesk.domain;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.Objects;
 
 /**
  * Decides whether a RESOLVED or CLOSED ticket may be reopened (SR-13, HD-10).
@@ -31,8 +33,11 @@ public final class ReopenPolicy {
 
 	/** Exactly 240 hours after closure is still inside the window; one second later is not. */
 	private static boolean closedWindowExpired(Ticket ticket, ReopenHistory history, Clock clock) {
-		return ticket.status() == TicketStatus.CLOSED
-				&& clock.instant().isAfter(history.closedAt().plus(CLOSED_REOPEN_WINDOW));
+		if (ticket.status() != TicketStatus.CLOSED) {
+			return false;
+		}
+		Instant closedAt = Objects.requireNonNull(history.closedAt(), "closedAt is required for a CLOSED ticket");
+		return clock.instant().isAfter(closedAt.plus(CLOSED_REOPEN_WINDOW));
 	}
 
 	/** One more reopen; the ticket is no longer closed. */
