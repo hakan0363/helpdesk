@@ -1,0 +1,104 @@
+@startuml sequence-create-assign
+' HD-39 | helpdesk main @ 08b5a01 | PlantUML 1.2026.10
+hide footbox
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor #172F4C
+skinparam titleFontSize 21
+skinparam titleFontColor #102F52
+skinparam sequence {
+  ArrowColor #355779
+  ArrowFontSize 14
+  ArrowFontColor #173655
+  LifeLineBorderColor #8EA5BD
+  LifeLineBackgroundColor #E4EBF7
+  ParticipantBorderColor #91A7BF
+  ParticipantBackgroundColor #F5F8FC
+  ParticipantFontSize 13
+  ParticipantFontStyle bold
+  ActorBorderColor #294969
+  ActorBackgroundColor #EFF4FB
+  DividerBackgroundColor #EAF1FB
+  DividerBorderColor #A2B9CF
+  DividerFontColor #143F6B
+  DividerFontSize 15
+  GroupBorderColor #97A9BF
+  GroupBackgroundColor #EAF1FB
+  GroupHeaderFontColor #1A395C
+  GroupHeaderFontSize 14
+}
+skinparam noteBackgroundColor #F5F8FC
+skinparam noteBorderColor #A5B8CC
+skinparam noteFontSize 13
+
+title IT Help Desk   /   01    Create and assign a ticket
+actor Requester as R
+actor "IT manager" as M
+participant TicketController as C #DBEAFE
+participant TicketCreationService as CS #E6E4FF
+participant TicketAssignmentService as A #E6E4FF
+participant Ticket as T #D8F5EE
+participant TicketPriority as P #D8F5EE
+participant AssignmentPolicy as AP #D8F5EE
+participant TicketRepository as DB #F1F4F8
+participant TechnicianRepository as TR #F1F4F8
+participant TicketHistoryRepository as H #F1F4F8
+
+== 1   Create a network ticket    /    SR-01 · SR-03 ==
+R -> C : POST /api/tickets\nNETWORK, SINGLE_USER, HIGH
+activate C
+note right of C
+  create() reads the requester ID via
+  ActorHeaders.read(headers).
+end note
+C -> CS : create(actor.id(), ...)
+activate CS
+CS -> T : create(id, requesterId, ..., clock.instant())
+activate T
+T -> T : requireText(...)\nrequireField(...)
+T -> P : from(SINGLE_USER,\nHIGH)
+P --> T : P3
+note right of T : ResponseDeadline.start(createdAt, P3) sets a 24-hour deadline.
+T --> CS : OPEN ticket, P3
+deactivate T
+CS -> DB : insert(ticket)
+CS --> C : Ticket (committed)
+deactivate CS
+C -[#147761]-> R : **201 Created** · id, OPEN, P3,\ncreatedAt, responseDeadlineAt
+deactivate C
+
+== 2   Assign the same ticket    /    SR-05 · SR-10 ==
+M -> C : POST /api/tickets/{id}/assignment\ntechnicianId = tech-1
+activate C
+note right of C
+  assign() reads the manager headers
+  and checks technicianId.
+end note
+C -> A : assign(id, "tech-1", actor)
+activate A
+A -> DB : findForUpdate(id)
+DB --> A : current ticket · OPEN, unassigned
+note right of A : StatusChangePermission.allows(actor, current, ASSIGNED, STANDARD) returns true.
+A -> TR : findForUpdate("tech-1")
+TR --> A : locked technician · qualified for NETWORK
+A -> T : assignTo("tech-1")
+activate T
+T -> T : changeStatus(ASSIGNED,\nSTANDARD)
+T --> A : proposed ASSIGNED ticket
+deactivate T
+A -> DB : countActiveTickets("tech-1")
+DB --> A : 3 active tickets
+A -> AP : decide(current, technician, 3)
+AP --> A : accepted · qualified and 3 < 4
+A -> A : requireAccepted(decision)
+note right of A : Both history entries use the same clock.instant().
+A -> DB : updateLifecycle(assigned)
+A -> H : append(id, STATUS entry) · OPEN → ASSIGNED
+A -> H : append(id, ASSIGNMENT entry) · null → tech-1
+note over DB,H : The ticket and both history entries commit together.
+A --> C : assigned ticket
+deactivate A
+C -[#147761]-> M : **200 OK** · id, ASSIGNED, tech-1
+deactivate C
+@enduml
