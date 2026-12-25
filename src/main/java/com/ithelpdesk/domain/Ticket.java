@@ -55,6 +55,13 @@ public record Ticket(UUID id, String requesterId, String title, String descripti
 				.with(TicketStatus.ASSIGNED, technicianId);
 	}
 
+	/** A CLOSED ticket accepts no comments until it is reopened (SR-14, HD-33). */
+	public void requireOpenForComments() {
+		if (status == TicketStatus.CLOSED) {
+			throw new TicketClosedException();
+		}
+	}
+
 	/** Removes the assignee and keeps the status; used by a successful reopen (SR-13, HD-55). */
 	Ticket unassigned() {
 		return with(status, null);
