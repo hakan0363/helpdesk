@@ -108,7 +108,7 @@ public class TicketController {
 	@GetMapping("/api/tickets/{id}")
 	TicketDetails get(@PathVariable UUID id, @RequestHeader HttpHeaders headers) {
 		var details = ticketReads.get(ActorHeaders.read(headers), id);
-				return new TicketDetails(details.summary(), details.requesterId(), details.creator(),
+		return new TicketDetails(details.summary(), details.requesterId(), details.creator(),
 				details.description(), details.history());
 	}
 
@@ -160,7 +160,7 @@ public class TicketController {
 		if (request.requesterId() != null) {
 			throw new TicketValidationException("requesterId", "Requester ID must not be provided.");
 		}
-				String requester = actor.id();
+		String requester = actor.id();
 		if (request.forUserId() != null) {
 			String forUserId = request.forUserId().strip();
 			if (forUserId.isBlank()) {
@@ -249,7 +249,7 @@ public class TicketController {
 	record TicketAssigned(UUID id, TicketStatus status, String assigneeId) {
 	}
 
-		record TicketDetails(@JsonUnwrapped Summary summary, String requesterId, User creator,
+	record TicketDetails(@JsonUnwrapped Summary summary, String requesterId, User creator,
 			String description, List<StatusHistory> history) {
 	}
 

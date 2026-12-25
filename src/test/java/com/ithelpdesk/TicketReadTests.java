@@ -80,7 +80,32 @@ class TicketReadTests {
 		read(LIST, "manager", "IT_MANAGER").andExpect(status().isOk())
 				.andExpect(jsonPath("$[*].id", containsInAnyOrder(assigned.id().toString(),
 						reopened.id().toString(), other.id().toString())));
-		read(LIST, "alice", "TECHNICIAN").andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
+		read(LIST, "tech-2", "TECHNICIAN").andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
+	}
+
+	/** HD-74 (SR-17): a technician follows their own ticket while another technician works on it. */
+	@Test
+	void technicianSeesTheirOwnTicketThatIsAssignedToAnotherTechnician() throws Exception {
+		database.update("update tickets set requester_id = 'tech-2' where id = ?", assigned.id());
+
+		read(LIST, "tech-2", "TECHNICIAN").andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].id").value(assigned.id().toString()));
+		read(LIST + "/" + assigned.id(), "tech-2", "TECHNICIAN").andExpect(status().isOk())
+				.andExpect(jsonPath("$.requesterId").value("tech-2"));
+	}
+
+	/** HD-74: the wider technician scope still respects the status filter and the ticket ID. */
+	@Test
+	void technicianSeesOwnAndAssignedTicketsButNoOthers() throws Exception {
+		database.update("update tickets set requester_id = 'tech-1' where id = ?", reopened.id());
+
+		read(LIST, "tech-1", "TECHNICIAN").andExpect(status().isOk())
+				.andExpect(jsonPath("$[*].id", containsInAnyOrder(assigned.id().toString(), reopened.id().toString())));
+		read(LIST + "?status=REOPENED", "tech-1", "TECHNICIAN").andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].id").value(reopened.id().toString()));
+		read(LIST + "/" + other.id(), "tech-1", "TECHNICIAN").andExpect(status().isForbidden());
 	}
 
 	@Test
