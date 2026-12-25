@@ -29,7 +29,6 @@ The tickets were looked up in the local database after each session. All three a
 
 | Attempt on the same day | Reason |
 | --- | --- |
-| Seven automated runs of the page | Browser automation by AI tools, no human user. They only showed that the page works. |
 | `#19DE3692` (106.25 s), `#D52DB03E` (no time noted), `#3966426E` (about 45 s) | The three tickets have almost the same prepared text, so they do not show that a user can fill in the form without help. |
 
 ## Limits
