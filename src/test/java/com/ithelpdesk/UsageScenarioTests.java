@@ -225,6 +225,10 @@ class UsageScenarioTests {
 				"STATUS ASSIGNED -> IN_PROGRESS by s3-tech-a at 2026-12-10T14:00:00Z",
 				"STATUS IN_PROGRESS -> RESOLVED by s3-tech-a at 2026-12-10T15:00:00Z",
 				"STATUS RESOLVED -> CLOSED by s3-staff at 2026-12-10T16:00:00Z");
+
+		// The window counts from the second closing: exactly 240 hours after it a reopen is still accepted.
+		at(closedAgainAt.plus(Duration.ofHours(240)));
+		reopen(requester, ticket).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REOPENED"));
 	}
 
 	private void at(Instant now) {
