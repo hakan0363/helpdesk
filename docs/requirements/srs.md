@@ -7,7 +7,7 @@
 | Version | 0.4 |
 | Status | Draft |
 | Basis | Requirements baseline v0.4 ([`requirements-register.md`](requirements-register.md); v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58; SR-17 added by CR-02, HD-72) |
-| Date | 2026-12-25 |
+| Date | 2026-12-26 |
 
 The structure follows the requirements document structure of Sommerville, *Software Engineering*, chapter 4. Requirement IDs and values come from `requirements-register.md`; if this document and the register differ, the register is correct and this document must be fixed.
 
@@ -115,7 +115,7 @@ To be completed. Current references:
 
 This section lists the system requirements SR-01 to SR-17 of [requirements register v0.4](requirements-register.md) (v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58; SR-17 added by CR-02, HD-72). Statement, priority, dependencies, verification method and source are copied from the register without change; if this section and the register differ, the register is correct and this section must be fixed.
 
-**Cards** and **Tests** show the state of `main` on 2026-12-22; the notes on CR-02 were added on 2026-12-24. A card that is not Done shows its status. The full trace with design and CI evidence is in the [traceability matrix](traceability-matrix.md).
+**Cards** and **Tests** show the state of `main` on 2026-12-22; the notes on CR-02 were added on 2026-12-24, and SR-14 shows the state of 2026-12-26. A card that is not Done shows its status. The full trace with design and CI evidence is in the [traceability matrix](traceability-matrix.md).
 
 ### 5.2 SR-01 Create a ticket with the required fields
 
@@ -310,8 +310,8 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-05, SR-06, SR-07, SR-11, SR-13 |
 | Verification | Unit + API test |
 | Source | Follow-up 3 (F8, 2026-12-04); Customer review 1 (answers 21, 23, follow-up round 1, item 2) |
-| Cards | HD-33 (Backlog) |
-| Tests | not yet |
+| Cards | HD-33 |
+| Tests | [`TicketCommentTests`](../../src/test/java/com/ithelpdesk/TicketCommentTests.java): who may add and read comments, 403 for another requester and for an earlier technician, empty text and the limit of 1000 characters, CLOSED ticket and reopen, ticket unchanged. [`CommentTest`](../../src/test/java/com/ithelpdesk/domain/CommentTest.java) and [`CommentPermissionTest`](../../src/test/java/com/ithelpdesk/domain/CommentPermissionTest.java): the domain rules. [`CommentServiceTest`](../../src/test/java/com/ithelpdesk/service/CommentServiceTest.java): the time of a comment is read after the ticket lock |
 
 ### 5.16 SR-15 Change the category
 
@@ -362,13 +362,13 @@ Questions Q1 to Q17 of the register are answered; their answers are part of the 
 
 ### 6.1 How to read this section
 
-Statement, priority, dependencies, verification method and source of NFR-01 to NFR-04 and ODR-01 are copied from [requirements register v0.4](requirements-register.md) without change; if this section and the register differ, the register is correct and this section must be fixed. **Check** and **Limits** show the state of `main` on 2026-12-25 (`2ac2b77`).
+Statement, priority, dependencies, verification method and source of NFR-01 to NFR-04 and ODR-01 are copied from [requirements register v0.4](requirements-register.md) without change; if this section and the register differ, the register is correct and this section must be fixed. **Check** and **Limits** show the state of `main` on 2026-12-26 (`bdbe485`).
 
 | ID | Quality | Checked in this release? | Result |
 | --- | --- | --- | --- |
 | NFR-01 | Performance | Yes, timing test in CI | Met: 95th percentile 22.957 ms, limit 500 ms |
-| NFR-02 | Usability | Planned (HD-53) | Not measured yet |
-| NFR-03 | Security | Partly, automated tests | Ticket creation, status change, reopening and assignment are covered; the other endpoints are listed in 6.4 |
+| NFR-02 | Usability | Yes, observed check | Met: 3 of 3 users, 63 s, 57 s and 48 s, limit 120 s |
+| NFR-03 | Security | Yes, automated tests in CI | Met for the five ticket-changing endpoints of this release (6.4) |
 | NFR-04 | Operation | Yes, smoke test in CI | Met: health UP 18 s after the start, limit 60 s |
 
 ### 6.2 NFR-01 Response time of the ticket queue
@@ -395,9 +395,9 @@ The register writes the path as `/tickets`; in the API it is `/api/tickets`.
 | Depends on | SR-01, SR-02 |
 | Verification | Observed usability check |
 | Source | Course; Customer review 1 (answer 19) |
-| Cards | HD-53 (In Progress) |
-| Check | Not checked yet. The team left the check out at the [replenishment of 2026-12-21](../meetings/2026-12-21-replenishment.md) (decision D4) and took it back into the scope on 2026-12-25, after the web page for creating a ticket was on `main` (HD-71) |
-| Limits | There is no evidence that a first-time user can create a ticket within 120 seconds. Until HD-53 is done, no observed check with three first-time users from outside the team exists |
+| Cards | HD-53 |
+| Check | On 2026-12-25 three first-time users from outside the team each created a valid ticket on the web page (HD-71) without help, in 63, 57 and 48 seconds. Task, conditions and results: [nfr-02-usability.md](../nfr-02-usability.md). The check was left out on 2026-12-21 ([replenishment](../meetings/2026-12-21-replenishment.md), decision D4) and taken back into the scope on 2026-12-25 |
+| Limits | The times and conditions are based on the observer's record; there is no recording. Three users and one task, so the result says nothing about other pages or roles. The observer had already selected the requester identity. Three other attempts on the same day are not counted; the reason is in the record |
 
 ### 6.4 NFR-03 Rejection of actions that are not permitted
 
@@ -408,9 +408,9 @@ The register writes the path as `/tickets`; in the API it is `/api/tickets`.
 | Depends on | SR-06, SR-10, SR-13, SR-14, SR-15, SR-17 |
 | Verification | Automated authorization test suite |
 | Source | Domain; Customer review 1 (answer 22); CR-02 |
-| Cards | HD-8 (rule), HD-57, HD-62, HD-64, HD-73; HD-33 (In Progress), HD-74 (Ready) |
-| Check | API tests in every CI run send requests with roles and users that are not permitted. They expect 403 and check that the stored ticket is unchanged or, for creation, that no ticket is stored. The table below shows the state of each endpoint |
-| Limits | The 100% of the statement is reached only when every endpoint of this release has such a test. The identity behind the check is simulated (6.7) |
+| Cards | HD-8 (rule), HD-33, HD-57, HD-62, HD-64, HD-73; HD-74 (In Progress) |
+| Check | API tests in every CI run send requests with roles and users that are not permitted. They expect 403 and check that the stored ticket is unchanged or, for a new ticket or comment, that nothing is stored. The table below shows the state of each endpoint |
+| Limits | SR-15 has no endpoint in this release, so its 403 cannot be tested. HD-74 will change who may close and reopen a ticket: the user ID decides, not the role. The identity behind the check is simulated (6.7) |
 
 | Ticket-changing endpoint | Rule | 403 test on `main` |
 | --- | --- | --- |
@@ -418,7 +418,7 @@ The register writes the path as `/tickets`; in the API it is `/api/tickets`.
 | `POST /api/tickets/{id}/assignment` | SR-06, SR-10 | Yes: [`TicketAssignmentTests`](../../src/test/java/com/ithelpdesk/TicketAssignmentTests.java) |
 | `POST /api/tickets` (for another user) | SR-17 | Yes: [`TicketCreationTests`](../../src/test/java/com/ithelpdesk/TicketCreationTests.java). Every role may create a ticket for itself |
 | `POST /api/tickets/{id}/reopen` | SR-06, SR-13 | Yes: [`TicketReopenEndpointTests`](../../src/test/java/com/ithelpdesk/TicketReopenEndpointTests.java) |
-| Add a comment | SR-14 | Not yet on `main`: HD-33 |
+| `POST /api/tickets/{id}/comments` | SR-14 | Yes: [`TicketCommentTests`](../../src/test/java/com/ithelpdesk/TicketCommentTests.java) |
 | Change the category | SR-15 | No endpoint in this release: HD-34 is out of scope |
 
 ### 6.5 NFR-04 Startup time
