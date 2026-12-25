@@ -6,6 +6,9 @@ import java.time.Instant;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 /**
  * HD-8 (SR-06, SR-10, SR-15): only the right person may move a ticket to another status.
@@ -189,6 +192,26 @@ class StatusChangePermissionTest {
 
 		assertThat(permission.allows(REQUESTER_X, ticket, TicketStatus.REOPENED, TransitionReason.STANDARD))
 				.isTrue();
+	}
+
+	// HD-74 (SR-17, CR-02): the requester is recognised by the user ID, not by the role.
+
+	@ParameterizedTest
+	@CsvSource({"TECHNICIAN, CLOSED", "TECHNICIAN, REOPENED", "IT_MANAGER, CLOSED", "IT_MANAGER, REOPENED"})
+	void allowsARequesterWithAnotherRoleToCloseAndReopenTheirOwnTicket(Role role, TicketStatus to) {
+		Ticket ticket = ticket(TicketStatus.RESOLVED, "tech-a");
+
+		assertThat(permission.allows(new User("requester-x", role), ticket, to, TransitionReason.STANDARD)).isTrue();
+	}
+
+	@ParameterizedTest
+	@EnumSource(Role.class)
+	void rejectsAnotherUserClosingOrReopeningWithAnyRole(Role role) {
+		Ticket ticket = ticket(TicketStatus.RESOLVED, "tech-a");
+		User other = new User("someone-else", role);
+
+		assertThat(permission.allows(other, ticket, TicketStatus.CLOSED, TransitionReason.STANDARD)).isFalse();
+		assertThat(permission.allows(other, ticket, TicketStatus.REOPENED, TransitionReason.STANDARD)).isFalse();
 	}
 
 	private static Ticket ticket(TicketStatus status, String assigneeId) {

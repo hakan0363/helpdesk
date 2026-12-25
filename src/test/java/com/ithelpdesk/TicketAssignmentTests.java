@@ -146,6 +146,44 @@ class TicketAssignmentTests {
 		assertRejectedWithoutChanges(ticketId, technician, "SAME_TECHNICIAN");
 	}
 
+	// HD-74 (SR-10, SR-17): nobody works on their own ticket, and this reason comes before the others.
+
+	@Test
+	void rejectsAssigningAnOpenTicketToItsOwnRequester() throws Exception {
+		String technician = networkTechnician();
+
+		assertRejectedWithoutChanges(requestedBy(technician, openTicket()), technician, "OWN_TICKET");
+	}
+
+	@ParameterizedTest
+	@EnumSource(value = TicketStatus.class, names = {"ASSIGNED", "IN_PROGRESS"})
+	void rejectsReassigningATicketToItsOwnRequester(TicketStatus current) throws Exception {
+		String technician = networkTechnician();
+		String holder = networkTechnician();
+		UUID ticketId = current == TicketStatus.ASSIGNED
+				? ticketAssignedTo(holder)
+				: ticketAssignedTo(holder, current);
+
+		assertRejectedWithoutChanges(requestedBy(technician, ticketId), technician, "OWN_TICKET");
+	}
+
+	@Test
+	void reportsOwnTicketWhenTheRequesterIsAlsoNotQualified() throws Exception {
+		String technician = technicianQualifiedFor(TicketCategory.PRINTER);
+
+		assertRejectedWithoutChanges(requestedBy(technician, openTicket()), technician, "OWN_TICKET");
+	}
+
+	@Test
+	void reportsOwnTicketWhenTheRequesterAlsoHasFourActiveTickets() throws Exception {
+		String technician = networkTechnician();
+		for (int count = 0; count < 4; count++) {
+			ticketAssignedTo(technician);
+		}
+
+		assertRejectedWithoutChanges(requestedBy(technician, openTicket()), technician, "OWN_TICKET");
+	}
+
 	/** The current technician is used again on purpose: the status is checked before the assignment rule. */
 	@ParameterizedTest
 	@EnumSource(value = TicketStatus.class, names = {"RESOLVED", "CLOSED"})
@@ -298,6 +336,11 @@ class TicketAssignmentTests {
 
 	private String networkTechnician() {
 		return technicianQualifiedFor(TicketCategory.NETWORK);
+	}
+
+	private UUID requestedBy(String requester, UUID ticketId) {
+		database.update("update tickets set requester_id = ? where id = ?", requester, ticketId);
+		return ticketId;
 	}
 
 	private UUID openTicket() {
