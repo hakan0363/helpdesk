@@ -74,10 +74,13 @@ Names follow the code on `main` (HD-5): "Priority" is `TicketPriority` and "Cate
 - In code, but in another class than in the diagram: `reopenCount` and `closedAt` are in `ReopenHistory` (HD-10). The closing time is stored in `tickets.closed_at` since HD-57.
 - The escalation record has no domain class: `EscalationRepository` writes it to the table `ticket_escalations` (HD-67). The diagram shows the table outside the domain package.
 - In code, but not in the diagram: `StatusChangePermission` (HD-8), `ReopenPolicy` (HD-10) and `SlaTracker` (HD-35).
-- Not in code yet (target model): Comment (HD-33), `resolvedAt` (HD-51), the `name` of a User.
+- `Comment` is in the code since HD-33 (`text`, `author`, `createdAt`). `CommentRepository` stores it in the table `ticket_comments` with the ticket id; `Ticket` holds no list of comments. The composition in the diagram is the foreign key of that table.
+- `CommentPermission` (HD-33) is in the code, but not in the diagram, like the other permission rule.
+- Not in code yet (target model): `resolvedAt` (HD-51), the `name` of a User.
 - The limit of 4 active tickets and the active statuses are in `application.properties` (HD-62, HD-61). `AssignmentPolicy` takes the limit as a constructor argument.
 
 ## Change log
+- 2026-12-25 (HD-33): the alignment section names `Comment` and `CommentPermission`, which are in the code now. The diagram itself did not change.
 - 2026-12-23 (HD-68): added `ResponseDeadline` with `isEscalated`, the SLA breach record and the escalation record (SR-16, CR-01; SR-07). `responseCycleStart` moved from `Ticket` to `ResponseDeadline.cycleStartedAt`, as in the code. The alignment section names the changes of HD-57 and HD-62. Source: `main` @ `5bd1b56`.
 - 2026-12-22 (HD-63): names aligned with the code: `StatusTransitionRule.allows` (was `TicketStateMachine.canTransition`), `AssignmentPolicy.decide` with `AssignmentDecision` (was `check` with `AssignmentResult`), without the set of active statuses. `Technician` is a class of its own and holds the assignee and category associations. `oldValue` and `newValue` of `StatusHistory` are optional, as in HD-45. The Comment note no longer calls Q12 pending: customer review 1 answered it. Source: `main` @ `bac442c`.
 - 2026-12-16 (HD-47): `ChangeType` has the new value `CATEGORY`; the `StatusHistory` note now says that category changes are stored and that a priority override (SR-04) and a category change (SR-15) store a reason (SR-09). `ChangeType` is not in the code yet: HD-45 (ticket history) adds it, so this diagram is the target for that card. No other changes. Source: `docs/requirements/requirements-register.md` on `main` @ `76079b2`.
