@@ -2,12 +2,12 @@
 
 | | |
 | --- | --- |
-| Card | HD-26 (part 1), HD-27 (section 5), HD-58 (CR-01), HD-48 (cards and tests in section 5); HD-28 follows |
+| Card | HD-26 (part 1), HD-27 (section 5), HD-58 (CR-01), HD-48 (cards and tests in section 5), HD-72 (CR-02); HD-28 follows |
 | Owner | Mehmet Balcı (Service Request Manager) |
-| Version | 0.3 |
+| Version | 0.4 |
 | Status | Draft |
-| Basis | Requirements baseline v0.3 ([`requirements-register.md`](requirements-register.md); v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58) |
-| Date | 2026-12-22 |
+| Basis | Requirements baseline v0.4 ([`requirements-register.md`](requirements-register.md); v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58; SR-17 added by CR-02, HD-72) |
+| Date | 2026-12-24 |
 
 The structure follows the requirements document structure of Sommerville, *Software Engineering*, chapter 4. Requirement IDs and values come from `requirements-register.md`; if this document and the register differ, the register is correct and this document must be fixed.
 
@@ -15,7 +15,7 @@ The structure follows the requirements document structure of Sommerville, *Softw
 
 ### 1.1 Purpose
 
-This document specifies the requirements of the IT Help Desk system for the IT Support Unit of a university engineering faculty (simulated client). It is based on requirements baseline v0.3. Readers: the IT Manager (role-player), the project team and the course instructor.
+This document specifies the requirements of the IT Help Desk system for the IT Support Unit of a university engineering faculty (simulated client). It is based on requirements baseline v0.4. Readers: the IT Manager (role-player), the project team and the course instructor.
 
 ### 1.2 Scope
 
@@ -28,13 +28,14 @@ This document specifies the requirements of the IT Help Desk system for the IT S
 5. Basic service dashboard
 6. Comments on a ticket (SR-14)
 
-Category change (SR-15) is a Should requirement. Escalation of overdue P1 and P2 tickets (SR-16) is also a Should requirement.
+Category change (SR-15) is a Should requirement. Escalation of overdue P1 and P2 tickets (SR-16) and tickets created for another user (SR-17) are also Should requirements.
 
 | | |
 | --- | --- |
 | **Deferred** | E-mail notifications, automatic diagnosis, integration with external systems (LDAP/SSO, asset inventory) |
 | **Out of scope** | Mobile app, real university accounts or data |
 | **Added by CR-01** | Escalation of overdue P1 and P2 tickets (SR-16), agreed with the role-player on 2026-12-19 (change log CR-01). |
+| **Added by CR-02** | Tickets created by the IT Manager for another user, with the creator stored separately (SR-17), agreed with the role-player on 2026-12-24 (change log CR-02). |
 
 ### 1.3 System context
 
@@ -55,19 +56,20 @@ The full stakeholder table (goals, conflicts, decision authority, contact) is in
 ### 1.5 References
 
 - [Client and stakeholders](client-and-stakeholders.md) (v0.2)
-- [Requirements register](requirements-register.md) (v0.3), [ready stories](ready-stories.md), [change log](change-log.md)
+- [Requirements register](requirements-register.md) (v0.4), [ready stories](ready-stories.md), [change log](change-log.md)
 - [Use case diagram](../uml/use-case-diagram.md), [class diagram](../uml/class-diagram.md), [state diagram](../uml/state-diagram.md)
 - [Technology stack](../architecture/technology-stack.md), [status transition decision table](../architecture/status-transition-decision-table.md)
-- [Customer review 1](../meetings/2026-12-07-customer-review-1.md)
+- [Customer review 1](../meetings/2026-12-07-customer-review-1.md), [customer review 2](../meetings/2026-12-24-customer-review-2.md)
 
 ## 2. Glossary
 
 | Term | Meaning | Source |
 | --- | --- | --- |
 | Ticket | A recorded service request with a unique ID | SR-02 |
-| Requester | The user who created the ticket | SR-02, SR-06 |
+| Requester | The user the ticket belongs to; only this user may close or reopen it manually | SR-02, SR-06, SR-17 |
+| Creator | The user who created the ticket: the requester, or the IT Manager for another user | SR-02, SR-17 |
 | Technician | A user who works on tickets assigned to them; qualified for one or more categories | SR-06, SR-10 |
-| IT Manager | The user who assigns and reassigns tickets, overrides priority, changes the category and sees all tickets | SR-04, SR-10, SR-11, SR-15 |
+| IT Manager | The user who assigns and reassigns tickets, overrides priority, changes the category, sees all tickets and may create a ticket for another user | SR-04, SR-10, SR-11, SR-15, SR-17 |
 | SYSTEM | Actor recorded for time-based actions: automatic close after 120 h (SR-08); overdue marking is modelled as SYSTEM behaviour in the use case diagram | SR-06, SR-08, UC15 |
 | Category | Network, Account, Hardware, Software, Printer, Other | Class diagram (`TicketCategory`); Interview 01, answer 4 |
 | Impact / Urgency | Values given at creation; impact: many users, group, single user; urgency: high, medium, low | SR-03 |
@@ -88,12 +90,12 @@ The full stakeholder table (goals, conflicts, decision authority, contact) is in
 
 ## 3. User requirements definition
 
-Copied from `requirements-register.md` v0.2. All are Approved, v0.2.
+Copied from `requirements-register.md` v0.4. All are Approved, v0.2; the text of UR-02 was extended in v0.4 (CR-02).
 
 | ID | Statement | Rationale | Priority | Verification |
 | --- | --- | --- | --- | --- |
 | UR-01 | A requester shall be able to submit a service request and receive a ticket number. | Requests are lost today because there is no single record | Must | Acceptance test HD-5 |
-| UR-02 | A requester shall be able to see the status and history of their own tickets. | Requesters call IT to ask "what happened to my request?" | Must | Acceptance test |
+| UR-02 | A requester shall be able to see the status and history of their own tickets. The history starts with when and by whom the ticket was created. | Requesters call IT to ask "what happened to my request?" | Must | Acceptance test |
 | UR-03 | The IT manager shall be able to set the priority of a ticket and assign it to a technician. | One person owns each request | Must | Acceptance test HD-6 |
 | UR-04 | A technician shall be able to work on assigned tickets and mark them resolved. | Technician's main daily task | Must | Acceptance test HD-7 |
 | UR-05 | A requester shall be able to confirm a resolution or reopen the ticket if the problem persists. | The person who had the problem decides whether it is fixed | Must | Acceptance test HD-10 |
@@ -111,9 +113,9 @@ To be completed. Current references:
 
 ### 5.1 How to read this section
 
-This section lists the system requirements SR-01 to SR-16 of [requirements register v0.3](requirements-register.md) (v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58). Statement, priority, dependencies, verification method and source are copied from the register without change; if this section and the register differ, the register is correct and this section must be fixed.
+This section lists the system requirements SR-01 to SR-17 of [requirements register v0.4](requirements-register.md) (v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58; SR-17 added by CR-02, HD-72). Statement, priority, dependencies, verification method and source are copied from the register without change; if this section and the register differ, the register is correct and this section must be fixed.
 
-**Cards** and **Tests** show the state of `main` on 2026-12-22. A card that is not Done shows its status. The full trace with design and CI evidence is in the [traceability matrix](traceability-matrix.md).
+**Cards** and **Tests** show the state of `main` on 2026-12-22; the notes on CR-02 were added on 2026-12-24. A card that is not Done shows its status. The full trace with design and CI evidence is in the [traceability matrix](traceability-matrix.md).
 
 ### 5.2 SR-01 Create a ticket with the required fields
 
@@ -131,12 +133,12 @@ This section lists the system requirements SR-01 to SR-16 of [requirements regis
 
 | | |
 | --- | --- |
-| Statement | On creation the system shall assign a unique ticket ID, set status OPEN and record the requester and creation time. |
+| Statement | On creation the system shall assign a unique ticket ID, set status OPEN and record the requester, the creator (SR-17) and the creation time. |
 | Priority | Must |
 | Depends on | SR-01 |
 | Verification | Unit test |
-| Source | UIUC |
-| Cards | HD-5 |
+| Source | UIUC; CR-02 |
+| Cards | HD-5; the CR-02 part is not implemented yet (see SR-17) |
 | Tests | [`TicketCreationTests`](../../src/test/java/com/ithelpdesk/TicketCreationTests.java): `createsOpenP3TicketAndStoresRequesterAndTime` |
 
 ### 5.4 SR-03 Derive the priority
@@ -207,12 +209,12 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 
 | | |
 | --- | --- |
-| Statement | Only the assigned technician shall move a ticket to IN_PROGRESS or RESOLVED. Only the original requester shall manually close a RESOLVED ticket or reopen a RESOLVED or CLOSED ticket. Only the IT manager shall assign or reassign tickets, and only the IT manager shall move a ticket back to OPEN, through a category change under SR-15. SYSTEM may auto-close under SR-08. Unauthorized attempts shall leave state unchanged. |
+| Statement | Only the assigned technician shall move a ticket to IN_PROGRESS or RESOLVED. Only the original requester shall manually close a RESOLVED ticket or reopen a RESOLVED or CLOSED ticket. The original requester is the user stored as requester, also when the IT manager created the ticket (SR-17). Only the IT manager shall assign or reassign tickets, and only the IT manager shall move a ticket back to OPEN, through a category change under SR-15. SYSTEM may auto-close under SR-08. Unauthorized attempts shall leave state unchanged. |
 | Priority | Must |
 | Depends on | SR-05, SR-10, SR-15 |
 | Verification | Unit test + NFR-03 |
-| Source | Domain; Interview 01 (answers 8, 11, F1); Customer review 1 (follow-up round 1, item 1) |
-| Cards | HD-8, HD-57 (In Progress), HD-62 (In Progress), HD-64 (Backlog) |
+| Source | Domain; Interview 01 (answers 8, 11, F1); Customer review 1 (follow-up round 1, item 1); CR-02 |
+| Cards | HD-8, HD-57 (In Progress), HD-62 (In Progress), HD-64 (Backlog); the CR-02 part is not implemented yet (see SR-17) |
 | Tests | [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java): who may move a ticket to each target status (assigned technician, original requester, IT manager), back to OPEN only with `CATEGORY_CHANGE`. [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): the service rejects another technician. The endpoints that pass the actor (HD-57, HD-62, HD-64) and the HTTP 403 response for ticket changes (NFR-03) are not yet in `main` |
 
 ### 5.8 SR-07 Response deadline, overdue and SLA breach records
@@ -243,36 +245,36 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 
 | | |
 | --- | --- |
-| Statement | Every status, priority, category and assignment change shall be stored in the ticket history with old value, new value, actor and timestamp, and with the reason for a priority override or category change. |
+| Statement | Every status, priority, category and assignment change shall be stored in the ticket history with old value, new value, actor and timestamp, and with the reason for a priority override or category change. The first history entry of every ticket shall show its creation, with the creator and the time. |
 | Priority | Must |
 | Depends on | SR-05 |
 | Verification | Integration test |
-| Source | UIUC; Customer review 1 (answer 17) |
-| Cards | HD-45, HD-67 (priority entries), HD-62 (In Progress; assignment entries), HD-34 (Backlog, out of scope for this release) |
+| Source | UIUC; Customer review 1 (answer 17); CR-02 |
+| Cards | HD-45, HD-67 (priority entries), HD-62 (In Progress; assignment entries), HD-34 (Backlog, out of scope for this release); the CR-02 part is not implemented yet (see SR-17) |
 | Tests | [`TicketResponseLifecycleTests`](../../src/test/java/com/ithelpdesk/TicketResponseLifecycleTests.java): a status change is stored with old value, new value, actor and time; a rejected change stores nothing; a priority or category entry needs a reason. [`EscalationPersistenceTests`](../../src/test/java/com/ithelpdesk/EscalationPersistenceTests.java): a priority override is stored with its reason. Entries for assignment (HD-62) and category changes (HD-34) are not written yet |
 
 ### 5.11 SR-10 Assignment and reassignment
 
 | | |
 | --- | --- |
-| Statement | Only the IT manager shall assign or reassign tickets, and only to a technician qualified for the ticket's category who holds fewer than four active tickets (ASSIGNED or IN_PROGRESS). Unassigned REOPENED tickets do not count. A technician may be qualified for more than one category. Technicians shall not assign tickets to themselves (role check, see SR-06 and HD-8). A reassignment to the technician who already holds the ticket shall be rejected with no change to status, assignee or assignment history; it is not counted as a capacity breach. |
+| Statement | Only the IT manager shall assign or reassign tickets, and only to a technician qualified for the ticket's category who holds fewer than four active tickets (ASSIGNED or IN_PROGRESS). Unassigned REOPENED tickets do not count. A technician may be qualified for more than one category. Technicians shall not assign tickets to themselves (role check, see SR-06 and HD-8). A reassignment to the technician who already holds the ticket shall be rejected with no change to status, assignee or assignment history; it is not counted as a capacity breach. A ticket shall never be assigned or reassigned to its own requester; such an attempt shall be rejected with no change. |
 | Priority | Must |
 | Depends on | SR-01, SR-05 |
 | Verification | Unit test (3, 4 active) |
-| Source | Duke, Domain; Interview 01 (answers 8–10, F1, F7) |
-| Cards | HD-6, HD-46, HD-8, HD-61, HD-62 (In Progress) |
+| Source | Duke, Domain; Interview 01 (answers 8–10, F1, F7); CR-02 |
+| Cards | HD-6, HD-46, HD-8, HD-61, HD-62 (In Progress); the CR-02 part is not implemented yet (see SR-17) |
 | Tests | [`AssignmentPolicyTest`](../../src/test/java/com/ithelpdesk/domain/AssignmentPolicyTest.java): category qualification, 3 and 4 active tickets, configured limit, reassignment to the same technician. [`TicketTest`](../../src/test/java/com/ithelpdesk/domain/TicketTest.java): assignment without a technician ID is rejected. Only the IT manager assigns and reassigns: [`StatusChangePermissionTest`](../../src/test/java/com/ithelpdesk/domain/StatusChangePermissionTest.java). [`ActiveTicketCountTests`](../../src/test/java/com/ithelpdesk/ActiveTicketCountTests.java), [`TechnicianPersistenceTests`](../../src/test/java/com/ithelpdesk/TechnicianPersistenceTests.java) and [`TicketAssigneePersistenceTests`](../../src/test/java/com/ithelpdesk/TicketAssigneePersistenceTests.java): active tickets, technician categories and assignee from the database. The assignment endpoint (HD-62) is not yet in `main` |
 
 ### 5.12 SR-11 Who sees which tickets
 
 | | |
 | --- | --- |
-| Statement | Requesters shall see only their own tickets; technicians shall see only tickets currently assigned to them; the IT manager shall see all tickets. A reopened, unassigned ticket shall be visible only to its requester and the IT manager. |
+| Statement | Requesters shall see only their own tickets; technicians shall see only tickets currently assigned to them and tickets of which they are the requester; the IT manager shall see all tickets. A reopened, unassigned ticket shall be visible only to its requester and the IT manager. |
 | Priority | Must |
 | Depends on | UR-02 |
 | Verification | API test |
-| Source | Domain; Interview 01 (answer 17, F5) |
-| Cards | HD-49 |
+| Source | Domain; Interview 01 (answer 17, F5); CR-02 |
+| Cards | HD-49; the CR-02 part is not implemented yet (see SR-17) |
 | Tests | [`TicketReadTests`](../../src/test/java/com/ithelpdesk/TicketReadTests.java): list and detail per role, an unassigned reopened ticket only for its requester and the IT manager, access ends after a reassignment, 403 outside the scope |
 
 ### 5.13 SR-12 Dashboard
@@ -335,7 +337,19 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Cards | HD-58, HD-67, HD-49 (technician view), HD-36 (Ready; dashboard list), HD-68 (Ready); acceptance criteria in [ready-stories.md](ready-stories.md) |
 | Tests | [`EscalationTest`](../../src/test/java/com/ithelpdesk/domain/EscalationTest.java): P1 and P2 escalate strictly after the deadline and until the first response; P3 and P4 do not. [`EscalationPersistenceTests`](../../src/test/java/com/ithelpdesk/EscalationPersistenceTests.java): list order, one record per cycle, late check before a priority override, mark removed and set again. [`TicketReadTests`](../../src/test/java/com/ithelpdesk/TicketReadTests.java): the assigned technician sees the mark after the deadline. The dashboard list (HD-36) is not yet in `main` |
 
-### 5.18 Open questions
+### 5.18 SR-17 Create a ticket for another user
+
+| | |
+| --- | --- |
+| Statement | Every user shall be able to create a ticket for themselves and is then its requester. Only the IT manager shall create a ticket for another user; that user is stored as the requester. Requesters and technicians who try to create a ticket for another user shall be rejected and no ticket shall be created. The system shall store the requester and the creator separately and show both to the requester, the assigned technician and the IT manager. The rights of the requester, including closing and reopening (SR-06, SR-13), belong to the stored requester, not to the creator. The mandatory fields (SR-01) and the SLA rules (SR-07) are the same for every ticket. |
+| Priority | Should |
+| Depends on | SR-01, SR-02, SR-06, SR-09, SR-10, SR-11 |
+| Verification | Unit + API test |
+| Source | CR-02: role-player message of 2026-12-23 ([request](../meetings/cr-02-request-2026-12-23-tr.txt)); [customer review 2](../meetings/2026-12-24-customer-review-2.md) (F15 to F19, read-back), 2026-12-24 |
+| Cards | HD-73 (Backlog), HD-74 (Backlog); HD-72 (requirements); acceptance criteria in [ready-stories.md](ready-stories.md) |
+| Tests | not yet |
+
+### 5.19 Open questions
 
 Questions Q1 to Q17 of the register are answered; their answers are part of the statements above. The two points that were open in version 0.2 are closed:
 
