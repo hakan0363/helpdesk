@@ -90,6 +90,9 @@
         <button type="button" data-close aria-label="Cancel" data-icon="x"></button>
       </div>
       <p>Submitting as <strong id="creator"></strong></p>
+      <label hidden>Create for another user (optional)
+        <input name="forUserId" list="requesters" autocomplete="off" placeholder="User ID, empty for yourself" disabled>
+      </label>
       <label>Title<input name="title" placeholder="What do you need help with?" autofocus></label>
       <label>Description<textarea name="description" rows="3" placeholder="Describe the issue and what you tried"></textarea></label>
       <label>Category<select name="category">
@@ -115,5 +118,6 @@
     </form>
   </dialog>
   <datalist id="technicians"></datalist>
+  <datalist id="requesters"></datalist>
 </body>
 </html>
