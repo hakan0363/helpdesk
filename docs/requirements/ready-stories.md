@@ -98,3 +98,35 @@ As the IT manager, I want P1 and P2 tickets that miss their response deadline to
 - All time checks use the shared Clock (AD-3) and are tested with a controlled clock.
 
 Notes: Priority override has no API in this release (SR-04, HD-50 out of scope), so the override criteria are tested at domain or service level. The escalated list and the technician's view need the dashboard (HD-36) and role-scoped reads (HD-49, AD-1); if those are not merged, the service that returns the list in this order and the mark on the ticket are tested directly and the API part is recorded as a limitation.
+
+## Added with CR-02 (HD-72, 2026-12-24)
+
+The change is built in two cards, so that the first part can be merged before the code freeze (proposed by İsmail Esat Uluöz).
+
+### HD-73 Create a ticket for another user and record its creator
+**Requirements:** SR-17 (with UR-02, SR-02, SR-09, NFR-03)
+As the IT manager, I want to create a ticket for a user who calls or comes in person so that the request is not lost.
+
+- Given a requester, a technician or the IT manager, when they create a ticket without `forUserId` or with their own ID in it, then they are stored as the requester and as the creator.
+- Given the IT manager, when they create a ticket with `forUserId` X, then X is stored as the requester and the IT manager as the creator; the status is OPEN and the priority and the response deadline follow the same rules as for every ticket.
+- Given a requester or a technician, when they send another user's ID in `forUserId`, then the response is 403 and no ticket is stored, also when a mandatory field is missing (403 comes before the field errors).
+- Given the IT manager creates a ticket for user X without a mandatory field, then the response is 400 with that field and no ticket is stored.
+- Given a blank `forUserId`, then the response is 400 with the field name `forUserId` and no ticket is stored.
+- A body with `requesterId` still returns 400 (HD-69).
+- Given a new ticket, when its requester, its assigned technician or the IT manager opens it, then they see the requester and the creator, and the first history entry shows when and by whom it was created.
+- Tickets that existed before this change, and the demo seed tickets, also have a creator and a creation entry with their original creation time.
+
+Notes: There is no user table, so the system does not check whether user X exists. Agreed with Tufan on 2026-12-24: the field name is `forUserId`; the ticket stores the ID and the role of its creator; the creation entry (`CREATION`) is not written to `ticket_history` but built from the creator and the creation time of the ticket when the history is read; for tickets that existed before this change, creator = requester. The migration takes the first free number at merge time.
+
+### HD-74 Apply the requester rules to technicians and the IT manager
+**Requirements:** SR-06, SR-10, SR-11, SR-13 (CR-02 parts), SR-17, NFR-03
+As a technician or the IT manager with a problem of my own, I want to be treated as the requester of my ticket so that I can follow and close it and another person works on it.
+
+- For closing and reopening, the requester is recognised by the user ID (`X-Actor-Id` equals the stored requester), not by the role. A user with another ID gets 403 for every role and the status is unchanged.
+- Given a RESOLVED ticket that the IT manager created for user X, when the IT manager tries to close or reopen it, then the response is 403 and the status is unchanged; when X closes it, then it becomes CLOSED.
+- Given a RESOLVED ticket whose requester is a technician or the IT manager, when this user closes it with their own role, then it becomes CLOSED; when they reopen it, then it becomes REOPENED (within the limits of SR-13).
+- Given a ticket whose requester is technician A and that is assigned to technician B, when A lists or opens their tickets, then A sees this ticket.
+- Given an OPEN ticket whose requester is technician A, who is qualified and has fewer than four active tickets, when the IT manager assigns it to A, then the response is 409 with the reason `OWN_TICKET` and the ticket stays OPEN and unassigned.
+- Given an ASSIGNED or IN_PROGRESS ticket of technician B whose requester is technician A, when the IT manager reassigns it to A, then the response is 409 with the reason `OWN_TICKET` and the status, the assignee and the history are unchanged.
+
+Notes: HD-74 starts after HD-73. Today `StatusChangePermission` also asks for the role `REQUESTER` when a ticket is closed or reopened; HD-74 removes this role check, test first. If the reopen endpoint (HD-64) is not on `main` yet, the reopen criteria are tested on `StatusChangePermission`. Agreed with Tufan on 2026-12-24: every user sends their own role when closing, and the reason value is `OWN_TICKET`.
