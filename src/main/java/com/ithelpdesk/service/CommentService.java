@@ -1,6 +1,7 @@
 package com.ithelpdesk.service;
 
 import java.time.Clock;
+import java.util.List;
 import java.util.UUID;
 
 import com.ithelpdesk.domain.Comment;
@@ -12,7 +13,7 @@ import com.ithelpdesk.repository.TicketRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Adds comments to a ticket; the ticket itself and its history do not change (SR-14, HD-33). */
+/** Adds and reads the comments of a ticket; the ticket itself and its history do not change (SR-14, HD-33). */
 @Service
 public class CommentService {
 	private final CommentPermission permission = new CommentPermission();
@@ -32,11 +33,22 @@ public class CommentService {
 		Comment comment = new Comment(text, actor, clock.instant());
 		// The lock keeps a close or a reassignment from slipping in between the checks and the insert.
 		Ticket ticket = tickets.findForUpdate(ticketId);
-		if (!permission.allows(actor, ticket)) {
-			throw new SecurityException("Actor cannot comment on this ticket");
-		}
+		requirePermission(actor, ticket);
 		ticket.requireOpenForComments();
 		comments.append(ticketId, comment);
 		return comment;
+	}
+
+	/** The comments of a CLOSED ticket stay readable. */
+	@Transactional
+	public List<Comment> read(UUID ticketId, User actor) {
+		requirePermission(actor, tickets.findForRead(ticketId));
+		return comments.findByTicket(ticketId);
+	}
+
+	private void requirePermission(User actor, Ticket ticket) {
+		if (!permission.allows(actor, ticket)) {
+			throw new SecurityException("Actor has no access to the comments of this ticket");
+		}
 	}
 }

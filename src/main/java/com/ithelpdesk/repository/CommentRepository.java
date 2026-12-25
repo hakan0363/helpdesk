@@ -1,9 +1,12 @@
 package com.ithelpdesk.repository;
 
 import java.sql.Timestamp;
+import java.util.List;
 import java.util.UUID;
 
 import com.ithelpdesk.domain.Comment;
+import com.ithelpdesk.domain.Role;
+import com.ithelpdesk.domain.User;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Propagation;
@@ -16,6 +19,16 @@ public class CommentRepository {
 
 	public CommentRepository(JdbcTemplate database) {
 		this.database = database;
+	}
+
+	/** Oldest first; the id decides between comments with the same time. */
+	public List<Comment> findByTicket(UUID ticketId) {
+		return database.query("""
+				select author_id, author_role, text, created_at
+				from ticket_comments where ticket_id = ? order by created_at, id
+				""", (row, index) -> new Comment(row.getString("text"),
+				new User(row.getString("author_id"), Role.valueOf(row.getString("author_role"))),
+				row.getTimestamp("created_at").toInstant()), ticketId);
 	}
 
 	@Transactional(propagation = Propagation.MANDATORY)

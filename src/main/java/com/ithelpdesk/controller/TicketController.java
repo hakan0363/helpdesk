@@ -207,6 +207,11 @@ public class TicketController {
 		return comments.add(id, request.text(), actor);
 	}
 
+	@GetMapping("/api/tickets/{id}/comments")
+	List<Comment> readComments(@PathVariable UUID id, @RequestHeader HttpHeaders headers) {
+		return comments.read(id, ActorHeaders.read(headers));
+	}
+
 	@ExceptionHandler(TicketClosedException.class)
 	@ResponseStatus(HttpStatus.CONFLICT)
 	Rejection closedTicket() {
