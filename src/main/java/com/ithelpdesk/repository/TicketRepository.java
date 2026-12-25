@@ -80,7 +80,16 @@ public class TicketRepository {
 	}
 
 	public Ticket findForUpdate(UUID id) {
-		var entity = entities.find(TicketEntity.class, id, LockModeType.PESSIMISTIC_WRITE);
+		return find(id, LockModeType.PESSIMISTIC_WRITE);
+	}
+
+	/** Keep the assignment stable until the data that depends on it has been read. */
+	public Ticket findForRead(UUID id) {
+		return find(id, LockModeType.PESSIMISTIC_READ);
+	}
+
+	private Ticket find(UUID id, LockModeType lock) {
+		TicketEntity entity = entities.find(TicketEntity.class, id, lock);
 		if (entity == null) {
 			throw new NoSuchElementException("Ticket not found: " + id);
 		}
