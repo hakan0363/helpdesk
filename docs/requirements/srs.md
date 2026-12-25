@@ -362,13 +362,13 @@ Questions Q1 to Q17 of the register are answered; their answers are part of the 
 
 ### 6.1 How to read this section
 
-Statement, priority, dependencies, verification method and source of NFR-01 to NFR-04 and ODR-01 are copied from [requirements register v0.4](requirements-register.md) without change; if this section and the register differ, the register is correct and this section must be fixed. **Check** and **Limits** show the state of `main` on 2026-12-25 (`f1de8ee`).
+Statement, priority, dependencies, verification method and source of NFR-01 to NFR-04 and ODR-01 are copied from [requirements register v0.4](requirements-register.md) without change; if this section and the register differ, the register is correct and this section must be fixed. **Check** and **Limits** show the state of `main` on 2026-12-25 (`2ac2b77`).
 
 | ID | Quality | Checked in this release? | Result |
 | --- | --- | --- | --- |
 | NFR-01 | Performance | Yes, timing test in CI | Met: 95th percentile 22.957 ms, limit 500 ms |
 | NFR-02 | Usability | Planned (HD-53) | Not measured yet |
-| NFR-03 | Security | Partly, automated tests | Status change, reopening and assignment are covered; the other endpoints are listed in 6.4 |
+| NFR-03 | Security | Partly, automated tests | Ticket creation, status change, reopening and assignment are covered; the other endpoints are listed in 6.4 |
 | NFR-04 | Operation | Yes, smoke test in CI | Met: health UP 18 s after the start, limit 60 s |
 
 ### 6.2 NFR-01 Response time of the ticket queue
@@ -395,7 +395,7 @@ The register writes the path as `/tickets`; in the API it is `/api/tickets`.
 | Depends on | SR-01, SR-02 |
 | Verification | Observed usability check |
 | Source | Course; Customer review 1 (answer 19) |
-| Cards | HD-53 (Ready) |
+| Cards | HD-53 (In Progress) |
 | Check | Not checked yet. The team left the check out at the [replenishment of 2026-12-21](../meetings/2026-12-21-replenishment.md) (decision D4) and took it back into the scope on 2026-12-25, after the web page for creating a ticket was on `main` (HD-71) |
 | Limits | There is no evidence that a first-time user can create a ticket within 120 seconds. Until HD-53 is done, no observed check with three first-time users from outside the team exists |
 
@@ -408,15 +408,15 @@ The register writes the path as `/tickets`; in the API it is `/api/tickets`.
 | Depends on | SR-06, SR-10, SR-13, SR-14, SR-15, SR-17 |
 | Verification | Automated authorization test suite |
 | Source | Domain; Customer review 1 (answer 22); CR-02 |
-| Cards | HD-8 (rule), HD-57, HD-62, HD-64; HD-33 (In Progress), HD-73 (In Progress), HD-74 (Backlog) |
-| Check | API tests in every CI run send requests with roles and users that are not permitted. They expect 403 and check that the stored ticket is unchanged. The table below shows the state of each endpoint |
+| Cards | HD-8 (rule), HD-57, HD-62, HD-64, HD-73; HD-33 (In Progress), HD-74 (Ready) |
+| Check | API tests in every CI run send requests with roles and users that are not permitted. They expect 403 and check that the stored ticket is unchanged or, for creation, that no ticket is stored. The table below shows the state of each endpoint |
 | Limits | The 100% of the statement is reached only when every endpoint of this release has such a test. The identity behind the check is simulated (6.7) |
 
 | Ticket-changing endpoint | Rule | 403 test on `main` |
 | --- | --- | --- |
 | `POST /api/tickets/{id}/status` (start, resolve, close) | SR-06 | Yes: [`TicketStatusEndpointTests`](../../src/test/java/com/ithelpdesk/TicketStatusEndpointTests.java) |
 | `POST /api/tickets/{id}/assignment` | SR-06, SR-10 | Yes: [`TicketAssignmentTests`](../../src/test/java/com/ithelpdesk/TicketAssignmentTests.java) |
-| `POST /api/tickets` | SR-17 | Not yet: every role may create a ticket for itself; the 403 for another user's ticket is HD-73 |
+| `POST /api/tickets` (for another user) | SR-17 | Yes: [`TicketCreationTests`](../../src/test/java/com/ithelpdesk/TicketCreationTests.java). Every role may create a ticket for itself |
 | `POST /api/tickets/{id}/reopen` | SR-06, SR-13 | Yes: [`TicketReopenEndpointTests`](../../src/test/java/com/ithelpdesk/TicketReopenEndpointTests.java) |
 | Add a comment | SR-14 | Not yet on `main`: HD-33 |
 | Change the category | SR-15 | No endpoint in this release: HD-34 is out of scope |
