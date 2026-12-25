@@ -76,6 +76,7 @@ class TicketReopenEndpointTests {
 		assertThat(stored.get("status")).isEqualTo("REOPENED");
 		assertThat(stored.get("assignee_id")).isNull();
 		assertThat(stored.get("closed_at")).isNull();
+		assertThat(stored.get("reopen_count")).isEqualTo(1);
 		assertThat(stored.get("response_recorded")).isEqualTo(false);
 		assertThat(instant("response_cycle_started_at")).isEqualTo(CLOSED_AT.plusSeconds(3600));
 		assertThat(instant("response_deadline_at")).isEqualTo(CLOSED_AT.plusSeconds(7200));
