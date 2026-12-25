@@ -10,6 +10,7 @@ On 25 December 2026, three users created a valid ticket in 63, 57 and 48 seconds
 | Revision | [c27ae16](https://github.com/hakan0363/helpdesk/commit/c27ae16) |
 | Environment | Docker Compose on the observer's Windows computer, Chrome, ticket page (HD-71) |
 | Task, read aloud in Turkish | "You are in the library and the internet connection of your computer keeps dropping. Create a support ticket for this problem on this page. Do not enter your real name or phone number." |
+| Participants | P1, P2 and P3 are three different people from outside the team. None of them had used the page before, and none was present at another participant's session (reported by the observer) |
 | Setup | Page open, requester identity already selected by the observer, "New ticket" form closed |
 | Start and end | From "start" by the observer until the page shows "Ticket #... created." |
 | Measurement | By hand with a stopwatch, whole seconds |
@@ -33,7 +34,7 @@ The tickets were looked up in the local database after each session. All three a
 
 ## Limits
 
-- The times and the conditions (first use, own text, no help) are based on the observer's record. The database shows only the content and the time of each ticket, not who typed it. There is no recording.
+- The times and the conditions (outside the team, first use, separate sessions, own text, no help) are based on the observer's record. The database shows only the content and the time of each ticket, not who typed it. There is no recording.
 - Three users and one task. The result says nothing about the other pages or roles.
 - The labels of the page are English and the users wrote in Turkish.
 - The observer selected the identity, so switching the demo user was not part of the measured task.
