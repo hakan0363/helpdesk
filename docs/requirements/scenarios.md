@@ -4,8 +4,8 @@
 | --- | --- |
 | Card | HD-30 |
 | Owner | Mehmet Balcı (Service Request Manager) |
-| Version | 1.0, 2026-12-25 |
-| Basis | [Requirements register v0.4](requirements-register.md); behaviour compared with `main` at `2ac2b77` |
+| Version | 1.0, 2026-12-26 |
+| Basis | [Requirements register v0.4](requirements-register.md); behaviour compared with `main` at `bdbe485` |
 
 The scenarios follow the scenario structure of Sommerville, *Software Engineering*, chapter 4: initial assumption, normal flow, what can go wrong, other activities, system state on completion. All people, tickets and times are invented examples. Every rule comes from the register; if a scenario and the register differ, the register is correct and the scenario must be fixed.
 
@@ -17,12 +17,7 @@ There is no login: every user is known by an ID and a role (AD-1 in [architectur
 | 2 | [A ticket is assigned and reassigned](#scenario-2-a-ticket-is-assigned-and-reassigned) | UR-03, UR-04 |
 | 3 | [A closed ticket is reopened](#scenario-3-a-closed-ticket-is-reopened) | UR-02, UR-05 |
 
-**Parts that are not on `main` yet**
-
-| Part | Used in | Card |
-| --- | --- | --- |
-| Comments (SR-14) | Scenario 3 | HD-33 |
-| Automatic closing after 120 hours (SR-08) | Scenario 1, other activities | HD-51, out of scope for this release |
+**Not in this release:** automatic closing after 120 hours (SR-08), named in scenario 1 under other activities. The card HD-51 is out of scope.
 
 ## Scenario 1: A request is created, solved and closed
 
@@ -108,8 +103,8 @@ There is no login: every user is known by an ID and a role (AD-1 in [architectur
 | The requester reopens later than 240 hours after closing | Rejected with HTTP 409, `WINDOW_EXPIRED`. The ticket stays CLOSED; the requester creates a new ticket. | SR-13, UR-01 |
 | The ticket was already reopened twice | Rejected with HTTP 409, `LIMIT_REACHED`. Reopens from RESOLVED and from CLOSED count together. | SR-13 |
 | Another user, for example the technician or the IT manager, tries to reopen the ticket | Rejected with HTTP 403. Nothing changes. | SR-06, SR-13, NFR-03 |
-| Someone adds a comment while the ticket is CLOSED | Rejected with HTTP 409. No comment is stored. | SR-14 |
-| A comment is empty, contains only spaces or is longer than 1000 characters | Rejected with an error message. No comment is stored. | SR-14 |
+| Someone who may comment adds a comment while the ticket is CLOSED | Rejected with HTTP 409, `TICKET_CLOSED`. No comment is stored. | SR-14 |
+| A comment is empty, contains only spaces or is longer than 1000 characters | Rejected with HTTP 400 and an error message. No comment is stored. | SR-14 |
 
 **Other activities.** Between steps 5 and 7 the ticket has no assignee: only the requester and the IT manager see it, and technician A cannot read its comments (SR-11, SR-14). It is a waiting ticket, and its waiting time counts from the reopen (SR-12). If the new deadline is missed, this cycle gets its own SLA breach record; records of the first cycle are kept (SR-07).
 
