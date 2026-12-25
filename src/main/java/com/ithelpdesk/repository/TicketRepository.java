@@ -6,6 +6,7 @@ import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.UUID;
 
+import com.ithelpdesk.domain.ReopenHistory;
 import com.ithelpdesk.domain.Role;
 import com.ithelpdesk.domain.Ticket;
 import com.ithelpdesk.domain.TicketPriority;
@@ -94,6 +95,15 @@ public class TicketRepository {
 	/** Store when the ticket was closed (SR-13 counts the reopen window from this time). */
 	public void recordClosing(UUID id, Instant closedAt) {
 		entities.find(TicketEntity.class, id).closeAt(closedAt);
+	}
+
+	/** The reopen count and the closing time, which {@link Ticket} does not hold (SR-13). */
+	public ReopenHistory reopenHistory(UUID id) {
+		return entities.find(TicketEntity.class, id).reopenHistory();
+	}
+
+	public void updateReopenHistory(UUID id, ReopenHistory history) {
+		entities.find(TicketEntity.class, id).updateReopenHistory(history);
 	}
 
 	/** Apply the same configured status set to tickets already loaded for the dashboard. */

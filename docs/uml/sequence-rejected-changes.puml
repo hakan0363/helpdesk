@@ -1,0 +1,92 @@
+@startuml sequence-rejected-changes
+' HD-39 | helpdesk main @ 08b5a01 | PlantUML 1.2026.10
+hide footbox
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor #172F4C
+skinparam titleFontSize 21
+skinparam titleFontColor #102F52
+skinparam sequence {
+  ArrowColor #355779
+  ArrowFontSize 14
+  ArrowFontColor #173655
+  LifeLineBorderColor #8EA5BD
+  LifeLineBackgroundColor #E4EBF7
+  ParticipantBorderColor #91A7BF
+  ParticipantBackgroundColor #F5F8FC
+  ParticipantFontSize 13
+  ParticipantFontStyle bold
+  ActorBorderColor #294969
+  ActorBackgroundColor #EFF4FB
+  DividerBackgroundColor #EAF1FB
+  DividerBorderColor #A2B9CF
+  DividerFontColor #143F6B
+  DividerFontSize 15
+  GroupBorderColor #97A9BF
+  GroupBackgroundColor #EAF1FB
+  GroupHeaderFontColor #1A395C
+  GroupHeaderFontSize 14
+}
+skinparam noteBackgroundColor #F5F8FC
+skinparam noteBorderColor #A5B8CC
+skinparam noteFontSize 13
+
+title IT Help Desk   /   02    Reject a ticket change
+actor "Assigned technician" as Tech
+actor "IT manager" as M
+participant TicketController as C #DBEAFE
+participant TicketStatusService as S #E6E4FF
+participant TicketAssignmentService as A #E6E4FF
+participant Ticket as T #D8F5EE
+participant StatusTransitionRule as Rule #D8F5EE
+participant AssignmentPolicy as AP #D8F5EE
+participant TicketRepository as DB #F1F4F8
+participant TechnicianRepository as TR #F1F4F8
+
+note over Tech,TR : Two independent requests with valid actor headers. Each actor has permission for the requested action.
+alt SR-05   /   Attempt to resolve an ASSIGNED ticket before work starts
+  Tech -> C : POST /api/tickets/{id}/status\nstatus = RESOLVED
+  activate C
+  C -> S : changeStatus(id, RESOLVED,\nSTANDARD, actor)
+  activate S
+  S -> DB : findForUpdate(id)
+  DB --> S : ASSIGNED to the acting technician
+  note right of S : StatusChangePermission.allows(...) returns true.
+  S -> T : changeStatus(RESOLVED, STANDARD)
+  activate T
+  T -> Rule : allows(ASSIGNED,\nRESOLVED, STANDARD)
+  Rule --> T : false
+  T -[#AA3549]-> S : InvalidStatusTransitionException
+  deactivate T
+  note over S,DB #FFF1F1 : Rollback · The ticket remains ASSIGNED to the same technician. No SLA or history changes.
+  S -[#AA3549]-> C : InvalidStatusTransitionException
+  deactivate S
+  note right of C : invalidTransition()
+  C -[#AA3549]-> Tech : **409 Conflict**\n{"reason":\n"INVALID_STATUS_TRANSITION"}
+  deactivate C
+else SR-10   /   Attempt to assign an OPEN ticket to a technician at capacity
+  M -> C : POST /api/tickets/{id}/assignment\ntechnicianId = tech-1
+  activate C
+  C -> A : assign(id, "tech-1", actor)
+  activate A
+  A -> DB : findForUpdate(id)
+  DB --> A : OPEN, unassigned
+  note right of A : StatusChangePermission.allows(...) returns true.
+  A -> TR : findForUpdate("tech-1")
+  TR --> A : locked technician · qualified for the category
+  A -> T : assignTo("tech-1")
+  T --> A : proposed ASSIGNED ticket only
+  A -> DB : countActiveTickets("tech-1")
+  DB --> A : 4 active tickets
+  A -> AP : decide(current, technician, 4)
+  AP --> A : rejected · CAPACITY_REACHED
+  A -> A : requireAccepted(decision)
+  note over A,TR #FFF1F1 : Rollback · The ticket remains OPEN and unassigned. No lifecycle update or history entries.
+  A -[#AA3549]-> C : AssignmentRejectedException
+  deactivate A
+  note right of C : rejectedAssignment(error)
+  C -[#AA3549]-> M : **409 Conflict**\n{"reason":"CAPACITY_REACHED"}
+  deactivate C
+end
+@enduml

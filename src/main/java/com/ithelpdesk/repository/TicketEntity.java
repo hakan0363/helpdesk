@@ -3,6 +3,7 @@ package com.ithelpdesk.repository;
 import java.time.Instant;
 import java.util.UUID;
 
+import com.ithelpdesk.domain.ReopenHistory;
 import com.ithelpdesk.domain.ResponseDeadline;
 import com.ithelpdesk.domain.Role;
 import com.ithelpdesk.domain.User;
@@ -76,6 +77,9 @@ class TicketEntity {
 	@Column(length = 32)
 	private Role creatorRole;
 
+	@Column(nullable = false)
+	private int reopenCount;
+
 	protected TicketEntity() {
 	}
 
@@ -128,5 +132,14 @@ class TicketEntity {
 
 	void closeAt(Instant at) {
 		closedAt = at;
+	}
+
+	ReopenHistory reopenHistory() {
+		return new ReopenHistory(reopenCount, closedAt);
+	}
+
+	void updateReopenHistory(ReopenHistory history) {
+		reopenCount = history.reopenCount();
+		closedAt = history.closedAt();
 	}
 }

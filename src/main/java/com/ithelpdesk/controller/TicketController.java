@@ -11,6 +11,7 @@ import java.util.UUID;
 import com.fasterxml.jackson.annotation.JsonUnwrapped;
 import com.ithelpdesk.domain.InvalidStatusTransitionException;
 import com.ithelpdesk.domain.Role;
+import com.ithelpdesk.domain.ReopenRejectedException;
 import com.ithelpdesk.domain.StatusHistory;
 import com.ithelpdesk.domain.Ticket;
 import com.ithelpdesk.domain.TicketCategory;
@@ -116,6 +117,19 @@ public class TicketController {
 		}
 		var ticket = ticketStatuses.changeStatus(id, target, TransitionReason.STANDARD, actor);
 		return new StatusChanged(ticket.id(), ticket.status());
+	}
+
+	@PostMapping("/api/tickets/{id}/reopen")
+	StatusChanged reopen(@PathVariable UUID id, @RequestHeader HttpHeaders headers) {
+		var actor = ActorHeaders.read(headers);
+		var ticket = ticketStatuses.changeStatus(id, TicketStatus.REOPENED, TransitionReason.STANDARD, actor);
+		return new StatusChanged(ticket.id(), ticket.status());
+	}
+
+	@ExceptionHandler(ReopenRejectedException.class)
+	@ResponseStatus(HttpStatus.CONFLICT)
+	Rejection rejectedReopen(ReopenRejectedException error) {
+		return new Rejection(error.reason().name());
 	}
 
 	@ExceptionHandler(InvalidStatusTransitionException.class)
