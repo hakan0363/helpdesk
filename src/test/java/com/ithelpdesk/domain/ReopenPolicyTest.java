@@ -126,4 +126,13 @@ class ReopenPolicyTest {
 		assertThat(ticket.status()).isEqualTo(status);
 		assertThat(ticket.assigneeId()).isEqualTo(TECHNICIAN);
 	}
+
+	@Test
+	void requiresTheClosingTimeOfAClosedTicket() {
+		Ticket ticket = ticketIn(TicketStatus.CLOSED);
+
+		assertThatThrownBy(() -> policy.reopen(ticket, new ReopenHistory(0, null), CLOCK))
+				.isInstanceOf(NullPointerException.class)
+				.hasMessage("closedAt is required for a CLOSED ticket");
+	}
 }
