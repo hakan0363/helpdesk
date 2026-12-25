@@ -29,7 +29,7 @@ public class TicketRepository {
 		this.activeStatuses = activeStatuses;
 	}
 
-		public void insert(Ticket ticket, User creator) {
+	public void insert(Ticket ticket, User creator) {
 		entities.persist(new TicketEntity(ticket, creator));
 	}
 

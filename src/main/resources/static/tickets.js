@@ -92,6 +92,7 @@ function notice(message = "", error = false) {
 }
 
 const conflicts = {
+  OWN_TICKET: "This technician is the one who made this request. Select a different technician.",
   SAME_TECHNICIAN: "This technician is already assigned.",
   CAPACITY_REACHED: "This technician is at capacity. Choose another technician.",
   NOT_QUALIFIED: "This technician does not cover the ticket category.",
@@ -275,14 +276,12 @@ function renderHistory(ticket) {
   for (const event of [...ticket.history].reverse()) {
     const item = el("li");
     const value = v => v == null ? "None" : event.changeType === "STATUS" ? readable(v) : v;
-    item.append(el("strong", "", readable(event.changeType) + " · " + value(event.oldValue) + " → " + value(event.newValue)),
+    const change = event.changeType === "CREATION" ? "" : " · " + value(event.oldValue) + " → " + value(event.newValue);
+    item.append(el("strong", "", readable(event.changeType) + change),
       el("small", "", (event.changedBy?.id ?? "System") + " · " + timestamp(event.changedAt)));
     if (event.reason) item.append(el("p", "user-text", event.reason));
     list.append(item);
   }
-  const first = el("li");
-  first.append(el("strong", "", "Ticket created"), el("small", "", timestamp(ticket.createdAt)));
-  list.append(first);
   section.append(list);
   return section;
 }
@@ -296,7 +295,7 @@ async function update(ticket, path, body, message) {
 
 function renderActions(ticket) {
   const actions = el("section", "ticket-actions");
-  // Role selects controls only. The server decides authorization and transitions.
+  // Role and requester select controls only. The server decides authorization and transitions.
   if (actor.role === "IT_MANAGER") {
     const form = el("form");
     const label = el("label", "", "Technician ID");
@@ -317,14 +316,14 @@ function renderActions(ticket) {
       run(() => update(ticket, "/assignment", { technicianId: input.value.trim() }, "Ticket assigned."), form);
     };
     actions.append(form);
-  } else {
-    const options = actor.role === "TECHNICIAN"
-      ? [["Start work", "IN_PROGRESS"], ["Resolve", "RESOLVED"]]
-      : [["Close ticket", "CLOSED"]];
-    for (const [text, status] of options) {
-      const action = button(text, () => run(() => update(ticket, "/status", { status }, "Ticket updated.")));
-      actions.append(action);
-    }
+  }
+  const options = actor.role === "TECHNICIAN"
+    ? [["Start work", "IN_PROGRESS"], ["Resolve", "RESOLVED"]]
+    : [];
+  if (actor.id === ticket.requesterId) options.push(["Close ticket", "CLOSED"]);
+  for (const [text, status] of options) {
+    const action = button(text, () => run(() => update(ticket, "/status", { status }, "Ticket updated.")));
+    actions.append(action);
   }
   return actions;
 }

@@ -53,7 +53,7 @@ public class TicketReadService {
 		var entries = new ArrayList<StatusHistory>();
 		entries.add(creation);
 		entries.addAll(history.findByTicket(id));
-		return new Details(new Summary(ticket, marked), ticket.requesterId(), creator, ticket.description(), entries); 
+		return new Details(new Summary(ticket, marked), ticket.requesterId(), creator, ticket.description(), entries);
 	}
 
 	public record Summary(UUID id, String title, TicketStatus status, TicketPriority priority,
@@ -64,7 +64,7 @@ public class TicketReadService {
 		}
 	}
 
-		public record Details(Summary summary, String requesterId, User creator, String description,
+	public record Details(Summary summary, String requesterId, User creator, String description,
 			List<StatusHistory> history) {
 	}
 }
