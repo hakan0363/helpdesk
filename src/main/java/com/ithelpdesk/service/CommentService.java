@@ -30,11 +30,13 @@ public class CommentService {
 	@Transactional
 	public Comment add(UUID ticketId, String text, User actor) {
 		// The text is checked first, so an invalid request is a 400 also for an unknown ticket.
-		Comment comment = new Comment(text, actor, clock.instant());
+		Comment.requireValidText(text);
 		// The lock keeps a close or a reassignment from slipping in between the checks and the insert.
 		Ticket ticket = tickets.findForUpdate(ticketId);
 		requirePermission(actor, ticket);
 		ticket.requireOpenForComments();
+		// Read after the lock: a comment that waited for a reopen must not look older than the reopen.
+		Comment comment = new Comment(text, actor, clock.instant());
 		comments.append(ticketId, comment);
 		return comment;
 	}

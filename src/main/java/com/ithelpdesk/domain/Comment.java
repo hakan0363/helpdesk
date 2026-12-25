@@ -7,6 +7,11 @@ public record Comment(String text, User author, Instant createdAt) {
 	private static final int MAX_TEXT_LENGTH = 1000;
 
 	public Comment {
+		requireValidText(text);
+	}
+
+	/** Lets a caller reject the text before the creation time is known. */
+	public static void requireValidText(String text) {
 		if (text == null) {
 			throw new TicketValidationException("text", "Required field.");
 		}
