@@ -2,6 +2,7 @@ package com.ithelpdesk;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -37,7 +38,7 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
-/** POST /api/tickets/{id}/comments (HD-33; SR-14, NFR-03, CR-02). */
+/** POST and GET /api/tickets/{id}/comments (HD-33; SR-14, NFR-03, CR-02). */
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:ticketcomments;MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -197,6 +198,94 @@ class TicketCommentTests {
 		assertThat(comments()).containsExactly(new StoredComment("alice", "REQUESTER", TEXT, COMMENTED_AT));
 	}
 
+	/** The last row is the requester of the ticket with another role: the user ID decides (CR-02). */
+	@ParameterizedTest
+	@CsvSource({"alice, REQUESTER", "tech-1, TECHNICIAN", "manager, IT_MANAGER", "alice, TECHNICIAN"})
+	void permittedUserReadsEveryCommentOldestFirst(String actor, String role) throws Exception {
+		given("ASSIGNED");
+		comment("alice", "REQUESTER", TEXT).andExpect(status().isCreated());
+		when(clock.instant()).thenReturn(COMMENTED_AT.plusSeconds(60));
+		comment("tech-1", "TECHNICIAN", "I am on my way.").andExpect(status().isCreated());
+
+		read(actor, role).andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(2))
+				.andExpect(jsonPath("$[0].author.id").value("alice"))
+				.andExpect(jsonPath("$[0].author.role").value("REQUESTER"))
+				.andExpect(jsonPath("$[0].text").value(TEXT))
+				.andExpect(jsonPath("$[0].createdAt").value("2026-12-02T10:00:00Z"))
+				.andExpect(jsonPath("$[1].author.id").value("tech-1"))
+				.andExpect(jsonPath("$[1].author.role").value("TECHNICIAN"))
+				.andExpect(jsonPath("$[1].text").value("I am on my way."))
+				.andExpect(jsonPath("$[1].createdAt").value("2026-12-02T10:01:00Z"));
+	}
+
+	@Test
+	void ticketWithoutCommentsGivesAnEmptyList() throws Exception {
+		given("ASSIGNED");
+
+		read("alice", "REQUESTER").andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+	}
+
+	@Test
+	void commentsOfAnotherTicketAreNotShown() throws Exception {
+		given("ASSIGNED");
+		comment("alice", "REQUESTER", TEXT).andExpect(status().isCreated());
+		UUID otherTicket = creation.create("alice", "Printer", "Synthetic issue", TicketCategory.NETWORK,
+				TicketImpact.SINGLE_USER, TicketUrgency.HIGH, null, null).id();
+		entities.flush();
+
+		mvc.perform(readRequest(otherTicket).header("X-Actor-Id", "alice").header("X-Actor-Role", "REQUESTER"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
+	}
+
+	@ParameterizedTest
+	@CsvSource({"alice, REQUESTER", "tech-1, TECHNICIAN", "manager, IT_MANAGER"})
+	void commentsOfAClosedTicketStayReadable(String actor, String role) throws Exception {
+		given("ASSIGNED");
+		comment("alice", "REQUESTER", TEXT).andExpect(status().isCreated());
+		given("CLOSED");
+
+		read(actor, role).andExpect(status().isOk())
+				.andExpect(jsonPath("$.length()").value(1))
+				.andExpect(jsonPath("$[0].text").value(TEXT));
+	}
+
+	@Test
+	void anotherRequesterMayNotReadTheComments() throws Exception {
+		given("ASSIGNED");
+
+		read("bob", "REQUESTER").andExpect(status().isForbidden());
+	}
+
+	/** The new technician also sees what was written before the reassignment. */
+	@Test
+	void onlyTheCurrentTechnicianReadsTheCommentsAfterAReassignment() throws Exception {
+		given("ASSIGNED");
+		comment("tech-1", "TECHNICIAN", TEXT).andExpect(status().isCreated());
+		reassignTo("tech-2");
+
+		read("tech-1", "TECHNICIAN").andExpect(status().isForbidden());
+		read("tech-2", "TECHNICIAN").andExpect(status().isOk()).andExpect(jsonPath("$[0].text").value(TEXT));
+	}
+
+	@Test
+	void readingWithAMissingOrUnknownActorHeaderIsABadRequest() throws Exception {
+		given("ASSIGNED");
+
+		mvc.perform(readRequest(ticketId).header("X-Actor-Role", "REQUESTER"))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.X-Actor-Id").exists());
+		mvc.perform(readRequest(ticketId).header("X-Actor-Id", "alice"))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.X-Actor-Role").exists());
+		read("alice", "ADMIN")
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.errors.X-Actor-Role").exists());
+	}
+
+	@Test
+	void readingAnUnknownTicketIsNotFound() throws Exception {
+		mvc.perform(readRequest(UUID.randomUUID()).header("X-Actor-Id", "alice").header("X-Actor-Role", "REQUESTER"))
+				.andExpect(status().isNotFound());
+	}
+
 	private void given(String status) {
 		entities.flush();
 		database.update("update tickets set status = ?, assignee_id = 'tech-1', closed_at = ? where id = ?", status,
@@ -215,6 +304,14 @@ class TicketCommentTests {
 
 	private static MockHttpServletRequestBuilder request(UUID id, String body) {
 		return post("/api/tickets/{id}/comments", id).contentType(MediaType.APPLICATION_JSON).content(body);
+	}
+
+	private ResultActions read(String actor, String role) throws Exception {
+		return mvc.perform(readRequest(ticketId).header("X-Actor-Id", actor).header("X-Actor-Role", role));
+	}
+
+	private static MockHttpServletRequestBuilder readRequest(UUID id) {
+		return get("/api/tickets/{id}/comments", id);
 	}
 
 	private String bodyOf(String text) throws Exception {
