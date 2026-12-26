@@ -38,8 +38,8 @@ No card that entered Review in week 4 stayed there longer than 24 hours.
 | # | Question | Answer |
 |---|---|---|
 | 1 | Backup reviewer (24-hour rule). Ahmet Hakan Yıldırım's data for PRs #30 to #53: median time to the first review about 1.5 h; only PR #37 waited longer than 24 hours. Was a backup needed; does the rule stay? | All five: the rule stays. Review times given by Tufan Sengel for his reviews: PR #43 about 3 h, PR #52 11 min, PR #53 7 min. |
-| 2 | Narrow Ready rule (D2) and the trial since 2026-12-21 (a card is pulled into Ready when Ready drops to 2): could members pull a card without waiting for Monday; should it be permanent? | All five: the trial becomes a permanent rule. |
-| 3 | Done rule (no move back from Done, missing work gets a new card): was it needed this week, were there problems? | All five: the rule works, no change. |
+| 2 | Narrow Ready rule (D2) and the trial since 2026-12-21 (a card is pulled into Ready when Ready drops to 2): could members pull a card without waiting for Monday; should it be permanent? | All five: the rule stays. Mehmet Balcı: until the end of the project. |
+| 3 | Done rule (no move back from Done, missing work gets a new card): was it needed this week, were there problems? | All five: the rule works, no change. Example from Mehmet Balcı: a missing line of HD-29 was fixed in HD-72, without moving HD-29 back. |
 
 ## B. Open decisions
 
@@ -56,7 +56,7 @@ Code freeze 2026-12-29, documents until 2026-12-31 12:00, v1.0 after that.
 
 | # | Question | Answer |
 |---|---|---|
-| 8 | Which cards must each member have merged by the evening of 2026-12-28; will they make it? | İsmail Esat Uluöz: in this order, HD-73 (merged by the evening of 2026-12-28), HD-75, then HD-39 (documentation, 2026-12-29 to 30). Ahmet Hakan Yıldırım: opens the HD-64 PR the next day. |
+| 8 | Which cards must each member have merged by the evening of 2026-12-28; will they make it? | İsmail Esat Uluöz: in this order, HD-73 (merged by the evening of 2026-12-28), HD-75, then HD-39 (documentation, 2026-12-29 to 30). Tufan Sengel: HD-33. İbrahim As: HD-37, then HD-71. Mehmet Balcı: no code card; HD-70, HD-72, HD-28 and HD-30. Ahmet Hakan Yıldırım: opens the HD-64 PR the next day. |
 | 9 | HD-73 was split in two (CR-02). If the second part (HD-74) is not ready by 2026-12-28, is it recorded as "not done"? | Yes. Tufan Sengel: the report states the gap clearly. |
 | 10 | Final report and demo: who writes which part, who prepares the demo flow? | Requirements: Mehmet Balcı. Architecture: Tufan Sengel. Test: İbrahim As. CI and deployment: Ahmet Hakan Yıldırım. Process, metrics and risks: İsmail Esat Uluöz. |
 
@@ -64,7 +64,7 @@ Code freeze 2026-12-29, documents until 2026-12-31 12:00, v1.0 after that.
 
 | # | Question | Answer |
 |---|---|---|
-| 11 | One thing that went well this week and one thing to change. | To change: a merged card is moved to Done straight away (İsmail Esat Uluöz agreed: the person who merges moves it). A faster second review after changes are requested. |
+| 11 | One thing that went well this week and one thing to change. | Went well: Mehmet Balcı: showing working screens to the customer told us the real needs. İbrahim As: shorter review times. Tufan Sengel: reviews were fast, and in PR #52 İbrahim As found a missing test. Ahmet Hakan Yıldırım: the first reviews are fast. To change: a merged card is moved to Done straight away (proposed by Tufan Sengel and Ahmet Hakan Yıldırım; İsmail Esat Uluöz agreed: the person who merges moves it). Tufan Sengel's example: HD-68 was merged in the morning, but its card stayed in Review until the afternoon. Ahmet Hakan Yıldırım: otherwise Review stays full for no reason. A faster second review after changes are requested. |
 
 ## Decisions (Kanban policies v0.7)
 
@@ -73,11 +73,11 @@ Rules change only at the flow review. The decisions below go into Kanban policie
 | # | Decision | Votes |
 |---|---|---|
 | D1 | Backup reviewer after 24 hours stays (question 1). | Yes: all five |
-| D2 | The Ready trial becomes permanent: a card is pulled into Ready when Ready drops to 2 (question 2). | Yes: all five |
+| D2 | The Ready trial stays as a rule until the end of the project: a card is pulled into Ready when Ready drops to 2 (question 2). | Yes: all five |
 | D3 | Done rule unchanged (question 3). | Yes: all five |
 | D4 | Changes requested: if code, tests or document content change, the card goes back to In Progress. Only a missing PR description or checklist keeps it in Review (question 4). | Yes: all five |
 | D5 | Backup hand-over: after 24 hours the PR author calls the backup in the group chat and writes it in the PR (question 5). | Yes: all five |
-| D6 | The person who merges a PR moves its card to Done straight away (question 11). | Yes: all five |
+| D6 | The person who merges a PR moves its card to Done straight away (question 11). | Yes: Tufan Sengel and Ahmet Hakan Yıldırım (proposed it), İsmail Esat Uluöz. Agreed in writing after the review: Mehmet Balcı (PR #72 review, 2026-12-26) and İbrahim As (2026-12-26). |
 
 ## Actions
 

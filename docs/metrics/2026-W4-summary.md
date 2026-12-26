@@ -10,7 +10,7 @@ Exported by İsmail Esat Uluöz from the Jira history of every HD card (status c
 | Cycle time (first In Progress to Done) | average 27.19 h (1.13 days), median 17.02 h (0.71 days), 85th percentile 47.60 h (1.98 days, nearest rank) | `2026-W4-cycle-time.csv` |
 | Work item age (open cards) | HD-65 1.97 days (In Progress), HD-72 0.36 days (Review), HD-37 0.33 days (Review) | `2026-W4-work-item-age.csv` |
 | Cumulative flow | 2026-12-19 00:00, end of day 2026-12-19 to 2026-12-24 | `2026-W4-cfd.csv` |
-| WIP limit breaches | 1 (Review 3/2 on 2026-12-24 from 14:11 to 14:18: HD-36, HD-68, HD-70) | this export |
+| WIP limit breaches | 1 (Review 3/2 on 2026-12-24 from 14:11 to 14:18: HD-36, HD-68, HD-70) | `wip-breaches.csv` |
 | Review column full (2/2 or more) | 19 times, 38.9 h in total; longest from 2026-12-23 00:37 to 13:04 (12.5 h, HD-48 and HD-66); still full at the end of the week since 19:02 (HD-37, HD-72) | `2026-W4-review-full.csv` |
 
 ## Observations
