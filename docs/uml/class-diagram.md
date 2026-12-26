@@ -81,7 +81,7 @@ Names follow the code on `main` (HD-5): "Priority" is `TicketPriority` and "Cate
 - **The `CREATION` entry is built when the history is read** (`TicketReadService.get`), from the stored creator and the creation time. It is not stored in `ticket_history`, so there is no second copy that could differ.
 - **What stays the same:** there is no new `TicketStatus`, so the state diagram is unchanged.
 
-## Alignment with code (2026-12-26, `main` @ `bdbe485`)
+## Alignment with code (2026-12-26, `main` @ `129a3b0`)
 - HD-5 (PR #9) introduced `Ticket` (record), `TicketCategory`, `TicketImpact`, `TicketUrgency`, `TicketPriority` (with `from`), `TicketStatus`, `TicketValidationException`. The diagram uses these names.
 - The code stores references as ids: `requesterId` and `assigneeId` in `Ticket`. The diagram shows them as associations.
 - The diagram uses the id types `TicketId` and `UserId`; the code uses `UUID` for a ticket and `String` for a user.
@@ -91,12 +91,12 @@ Names follow the code on `main` (HD-5): "Priority" is `TicketPriority` and "Cate
 - `Comment` is in the code since HD-33 (`text`, `author`, `createdAt`). `CommentRepository` stores it in the table `ticket_comments` with the ticket id; `Ticket` holds no list of comments. The composition in the diagram is the foreign key of that table.
 - `CommentPermission` (HD-33) is in the code, but not in the diagram, like the other permission rule.
 - The creator is not a field of the `Ticket` record. HD-73 stores it in `tickets.creator_id` and `tickets.creator_role` (V9); `TicketRepository.creatorOf` reads it. For tickets from before V9 the creator is the requester.
-- Not in code on `main` yet: `OWN_TICKET` and closing or reopening by user ID without the role (HD-74). The name `OWN_TICKET` is the one in the tests on the HD-74 branch.
+- `OWN_TICKET` and closing or reopening by user ID without the role are in the code since HD-74. `TicketAssignmentService` checks the status of the ticket before it asks `AssignmentPolicy`, so a finished ticket is rejected for its status and not with `OWN_TICKET`.
 - Not in code yet (target model): `resolvedAt` (HD-51), the `name` of a User.
 - The limit of 4 active tickets and the active statuses are in `application.properties` (HD-62, HD-61). `AssignmentPolicy` takes the limit as a constructor argument.
 
 ## Change log
-- 2026-12-26 (HD-76): added the association `creator`, `ChangeType.CREATION` and `AssignmentRejection.OWN_TICKET` with notes (SR-17, SR-10, CR-02). The associations are in another order and some labels have extra spaces, only to keep the multiplicities readable. Source: `main` @ `bdbe485`, HD-74 branch @ `74339db`.
+- 2026-12-26 (HD-76): added the association `creator`, `ChangeType.CREATION` and `AssignmentRejection.OWN_TICKET` with notes (SR-17, SR-10, CR-02). The associations are in another order and some labels have extra spaces, only to keep the multiplicities readable. Source: `main` @ `129a3b0`.
 - 2026-12-25 (HD-33): the alignment section names `Comment` and `CommentPermission`, which are in the code now. The diagram itself did not change.
 - 2026-12-23 (HD-68): added `ResponseDeadline` with `isEscalated`, the SLA breach record and the escalation record (SR-16, CR-01; SR-07). `responseCycleStart` moved from `Ticket` to `ResponseDeadline.cycleStartedAt`, as in the code. The alignment section names the changes of HD-57 and HD-62. Source: `main` @ `5bd1b56`.
 - 2026-12-22 (HD-63): names aligned with the code: `StatusTransitionRule.allows` (was `TicketStateMachine.canTransition`), `AssignmentPolicy.decide` with `AssignmentDecision` (was `check` with `AssignmentResult`), without the set of active statuses. `Technician` is a class of its own and holds the assignee and category associations. `oldValue` and `newValue` of `StatusHistory` are optional, as in HD-45. The Comment note no longer calls Q12 pending: customer review 1 answered it. Source: `main` @ `bac442c`.

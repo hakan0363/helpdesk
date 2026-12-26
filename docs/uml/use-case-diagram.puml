@@ -35,7 +35,7 @@ rectangle "IT Help Desk System" {
   ' --- 3. Assignment ---
   usecase "Assign ticket\n(UR-03, SR-10)" as UC04
   usecase "Reassign ticket\n(SR-05, SR-10)" as UC05
-  usecase "Check technician eligibility:\ncategory + fewer than 4 active\n(SR-10)" as UC06
+  usecase "Check technician eligibility:\ncategory, fewer than 4 active,\nnot the requester\n(SR-10)" as UC06
 
   ' --- 4. Status changes with history ---
   usecase "Start work on ticket\n(SR-05, SR-06)" as UC07
@@ -143,7 +143,7 @@ note bottom of UC19
   SR-16: the system sets and removes the mark;
   nobody starts it by hand.
   IT Manager: separate list on the dashboard (UC14).
-  Technician: mark on the own ticket (UC13).
+  Technician: mark on the assigned ticket (UC13).
   A priority override (UC03) re-evaluates the mark.
   The mark ends when work starts (UC07);
   the escalation record is kept.
