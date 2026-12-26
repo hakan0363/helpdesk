@@ -279,7 +279,7 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Verification | Unit test (3, 4 active) |
 | Source | Duke, Domain; Interview 01 (answers 8–10, F1, F7); CR-02 |
 | Cards | HD-6, HD-46, HD-8 (role check), HD-61, HD-62, HD-74 (own ticket) |
-| Tests | [`AssignmentPolicyTest`](../../src/test/java/com/ithelpdesk/domain/AssignmentPolicyTest.java): category, 3 and 4 active tickets, same technician. [`TicketAssignmentTests`](../../src/test/java/com/ithelpdesk/TicketAssignmentTests.java): the same rules through the API, `OWN_TICKET` before the other reasons, no self-assignment. [`TicketAssignmentConcurrencyTests`](../../src/test/java/com/ithelpdesk/TicketAssignmentConcurrencyTests.java): two assignments at the same time do not exceed the limit. [`ActiveTicketCountTests`](../../src/test/java/com/ithelpdesk/ActiveTicketCountTests.java): ASSIGNED and IN_PROGRESS count, RESOLVED does not |
+| Tests | [`AssignmentPolicyTest`](../../src/test/java/com/ithelpdesk/domain/AssignmentPolicyTest.java): category, 3 and 4 active tickets, same technician. [`TicketAssignmentTests`](../../src/test/java/com/ithelpdesk/TicketAssignmentTests.java): the same rules through the API, `OWN_TICKET` before the other assignment reasons, no self-assignment. [`TicketAssignmentConcurrencyTests`](../../src/test/java/com/ithelpdesk/TicketAssignmentConcurrencyTests.java): two assignments at the same time do not exceed the limit. [`ActiveTicketCountTests`](../../src/test/java/com/ithelpdesk/ActiveTicketCountTests.java): ASSIGNED and IN_PROGRESS count, RESOLVED does not |
 
 ### 5.12 SR-11 Who sees which tickets
 
@@ -517,6 +517,8 @@ The team reduced the scope on 2026-12-21 for the code freeze on 2026-12-29 ([rep
 | SR-04 Override the priority | Should | An endpoint, so nobody can use it | The rule in the service: IT manager only, reason stored, deadline and escalation evaluated again | HD-50 |
 | SR-08 Automatic close after 120 hours | Could | The whole function | The transition RESOLVED → CLOSED | HD-51 |
 | SR-15 Change the category | Should | The change with its checks and its endpoint | The rule for the return to OPEN | HD-34 |
+
+UR-03, SR-05, SR-06, SR-07, SR-09 and SR-16 are "Partly covered" in the [traceability matrix](traceability-matrix.md): their main function works, but a part of each is missing because of HD-34, HD-50 or both.
 
 Other known limits: there is no authentication (6.7), and the dashboard (SR-12, SR-16) is available through the API only; the web page does not show it.
 
