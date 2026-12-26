@@ -4,6 +4,7 @@
 ' Source: requirements-register-v0.2-proposed.md, ready-stories-v0.2-proposed.md,
 '         client-and-stakeholders.md (main @ c073932)
 ' 2026-12-23: escalation (SR-16, CR-01) added as UC19; Q12 answered (HD-68).
+' 2026-12-26: tickets created for another user (SR-17, CR-02) added as UC20 (HD-76).
 
 title IT Help Desk - Use Case Diagram (draft v0.1, HD-18)
 
@@ -23,6 +24,7 @@ actor "SYSTEM\n(time-based)" as System <<system>>
 rectangle "IT Help Desk System" {
   ' --- 1. Create a ticket ---
   usecase "Submit service request\n(UR-01, SR-01, SR-02)" as UC01
+  usecase "Create ticket for\nanother user\n(SR-17)" as UC20
 
   ' --- 2. Classification and priority ---
   usecase "Derive priority from\nimpact and urgency\n(SR-03)" as UC02
@@ -33,7 +35,7 @@ rectangle "IT Help Desk System" {
   ' --- 3. Assignment ---
   usecase "Assign ticket\n(UR-03, SR-10)" as UC04
   usecase "Reassign ticket\n(SR-05, SR-10)" as UC05
-  usecase "Check technician eligibility:\ncategory + fewer than 4 active\n(SR-10)" as UC06
+  usecase "Check technician eligibility:\ncategory, fewer than 4 active,\nnot the requester\n(SR-10)" as UC06
 
   ' --- 4. Status changes with history ---
   usecase "Start work on ticket\n(SR-05, SR-06)" as UC07
@@ -53,6 +55,10 @@ rectangle "IT Help Desk System" {
   usecase "Add comment\n(SR-14)" as UC16
 }
 
+' SR-17: every user can be the requester of an own ticket
+Requester <|-- Technician
+Requester <|-- Manager
+
 ' Requester
 Requester --> UC01
 Requester --> UC09
@@ -67,6 +73,7 @@ Technician --> UC13
 Technician --> UC16
 
 ' IT Manager
+Manager --> UC20
 Manager --> UC03
 Manager --> UC04
 Manager --> UC05
@@ -93,14 +100,25 @@ UC10 ..> UC12 : <<include>>
 UC11 ..> UC12 : <<include>>
 UC17 ..> UC18 : <<include>>
 UC12 ..> UC17 : <<extend>>\n[assignee not qualified]
+UC20 ..> UC01 : <<extend>>\n[IT manager names\nanother user]
 UC19 ..> UC15 : <<extend>>\n[priority is P1 or P2]
 
 note as NoteVisibility
   <b>View tickets and history</b>
   Visibility (SR-11):
   Requester: own tickets only
-  Technician: currently assigned only
+  Technician: own and currently assigned
   IT Manager: all tickets
+end note
+
+note as NoteOther
+  <b>Create ticket for another user</b>
+  SR-17: only the IT manager. The named user
+  is stored as the requester, the IT manager
+  as the creator.
+  Closing and reopening belong to the requester.
+  The requester is recognised by the user ID,
+  not by the role.
 end note
 
 note as NoteCategory
@@ -125,7 +143,7 @@ note bottom of UC19
   SR-16: the system sets and removes the mark;
   nobody starts it by hand.
   IT Manager: separate list on the dashboard (UC14).
-  Technician: mark on the own ticket (UC13).
+  Technician: mark on the assigned ticket (UC13).
   A priority override (UC03) re-evaluates the mark.
   The mark ends when work starts (UC07);
   the escalation record is kept.
