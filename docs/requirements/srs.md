@@ -116,6 +116,7 @@ The system is one Spring Boot application with one PostgreSQL database. It serve
 | `service` | One transaction per action: load the data, ask the domain rules, store the result and the history | SR-09 |
 | `domain` | The business rules in plain Java, without a framework (AD-2) | SR-01, SR-03, SR-05 to SR-07, SR-10, SR-13, SR-14, SR-16 |
 | `repository` | Storage and queries, including which tickets a user may see | SR-02, SR-09, SR-11, SR-12 |
+| `config` | The one shared clock for all time rules (AD-3) | SR-07, SR-13, SR-16 |
 | PostgreSQL | Tickets, history, comments, technicians, SLA breach and escalation records; the schema is changed with Flyway | All |
 
 Three decisions affect the requirements directly:
@@ -476,13 +477,13 @@ The models are kept in `docs/uml/` as PlantUML sources with rendered images. Eac
 
 | Model | What it shows | Requirements |
 | --- | --- | --- |
-| [Use case diagram](../uml/use-case-diagram.md) | Who uses the system (requester, technician, IT manager, SYSTEM) and for what | UR-01 to UR-06, SR-01 to SR-16 |
-| [Class diagram](../uml/class-diagram.md) | The domain classes, their attributes and relations, and the rule classes | SR-01 to SR-03, SR-05 to SR-07, SR-09, SR-10, SR-13, SR-14, SR-16 |
+| [Use case diagram](../uml/use-case-diagram.md) | Who uses the system (requester, technician, IT manager, SYSTEM) and for what, also creating a ticket for another user | UR-01 to UR-06, SR-01 to SR-17 |
+| [Class diagram](../uml/class-diagram.md) | The domain classes, their attributes and relations, and the rule classes; requester and creator of a ticket are separate | SR-01 to SR-03, SR-05 to SR-07, SR-09, SR-10, SR-13, SR-14, SR-16, SR-17 |
 | [State diagram](../uml/state-diagram.md) | The statuses of a ticket and the 11 allowed transitions with their actors | SR-05, SR-06, SR-08, SR-13, SR-15 |
 | [Sequence diagram 1](../uml/sequence-diagrams.md#1-create-assign-and-read-a-ticket) | Creating a ticket for oneself or for another user, assigning it and reading it with its history | SR-01 to SR-03, SR-05, SR-09, SR-10, SR-17 |
 | [Sequence diagram 2](../uml/sequence-diagrams.md#2-reject-a-change) | Two rejected changes: an invalid transition and a technician at the limit; the ticket stays unchanged | SR-05, SR-10 |
 
-The use case and class diagrams get tickets for another user (SR-17) with HD-76. The diagrams also show functions that are not in this release; they are listed in 8.3.
+The diagrams also show functions that are not in this release; they are listed in 8.3.
 
 The behaviour is also described in words: three [usage scenarios](scenarios.md) and two form-based specifications, [Create ticket](specs/create-ticket.md) and [Escalate ticket](specs/escalate-ticket.md).
 
@@ -492,8 +493,8 @@ The behaviour is also described in words: three [usage scenarios](scenarios.md) 
 
 | Assumption | If it changes |
 | --- | --- |
-| Users are known only by an ID and a role in the request; there is no user table and no login (AD-1). | A real login replaces the source of the identity in the controller; the domain rules stay the same (6.7). |
-| The system does not check whether a user exists, for example when the IT manager creates a ticket for another user (SR-17). | A user table or a directory is needed for this check. |
+| Requesters and IT managers are known only by an ID and a role in the request; only technicians are stored, with their categories. There is no login (AD-1). | A real login replaces the source of the identity in the controller; the domain rules stay the same (6.7). |
+| The system does not check whether a requester exists, for example when the IT manager creates a ticket for another user (SR-17). An assignment to an unknown technician is rejected (HTTP 404). | Stored users or a directory are needed for this check. |
 | Response times are calendar hours, without working hours or holidays (Q10). The P1 target of 1 hour is kept for the simulation and does not mean staffing around the clock (customer review 1). | SR-07 needs a working-time calendar. |
 | Only synthetic data is stored. | Real data needs a login and data protection rules first. |
 | Overdue and escalated tickets are determined when they are read or changed; there is no background job. | Automatic closing (SR-08) and notifications need a scheduled job. |
