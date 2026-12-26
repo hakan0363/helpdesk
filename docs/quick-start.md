@@ -40,6 +40,7 @@ There is no login. The button at the top right switches between demo users; the 
 
 ## Good to know
 
-- The page also shows buttons for actions that are not possible at the moment. The system checks every action and shows a message when it is rejected.
+- The requester sees **Close ticket** only on a resolved ticket, and **Reopen ticket** only on a resolved or closed ticket.
+- The other buttons are also shown when the action is not possible at the moment. The system checks every action and shows a message when it is rejected.
 - The dashboard is not on the page. The IT manager can read it through the API: `GET /api/dashboard`.
 - `docker compose down -v` deletes all data. The next start loads the demo data again.
