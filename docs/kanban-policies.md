@@ -41,7 +41,7 @@ Jira shows a column limit as a visual warning only. It does not block moving a c
 - **Entry:** Any idea, requirement, task, or defect can be captured with a title and a short description.
 - **Exit:** The Service Request Manager orders the backlog. A card leaves Backlog for Ready only at a replenishment meeting, with two exceptions:
 - **Narrow Ready rule.** When Ready is empty, or a member has no card to pull, the Service Request Manager may approve a card into Ready in writing in the team chat. For the Service Request Manager's own cards, a second member also approves. The WIP limits stay the same, and the approval is recorded at the next board walk.
-- **Refill rule** (until the end of the project). When Ready drops to 2 cards, the Service Request Manager pulls the next card from the agreed order into Ready without waiting for the weekly replenishment. The Ready limit stays the same.
+- **Refill rule** (until the end of the project). When Ready drops to 2 cards, the Service Request Manager pulls the next card from the agreed order into Ready without waiting for the weekly replenishment, writes it in the team chat and tells the owner. For the Service Request Manager's own cards, a second member also approves. The Ready limit stays the same.
 
 ### Ready (limit 6)
 
