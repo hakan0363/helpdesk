@@ -103,7 +103,7 @@ const conflicts = {
   TICKET_CLOSED: "This ticket is closed. Reopen it to add a comment."
 };
 
-async function api(path, body, user = actor) {
+async function api(path, body, user = actor, base = "/api/tickets") {
   const headers = { "X-Actor-Id": user.id, "X-Actor-Role": user.role };
   const options = { headers, cache: "no-store" };
   if (body) {
@@ -113,7 +113,7 @@ async function api(path, body, user = actor) {
   }
   let response;
   try {
-    response = await fetch("/api/tickets" + path, options);
+    response = await fetch(base + path, options);
   } catch {
     throw new Error("Request failed. Check the connection and use a valid demo user ID.");
   }
@@ -267,10 +267,48 @@ async function load(preferred = selected, user = actor) {
     renderIdentity();
   }
   tickets = data;
+  await loadBreaches();
   const results = filtered();
   const index = results.findIndex(t => t.id === preferred);
   page = Math.floor(Math.max(index, 0) / pageSize);
   await selectTicket(results[index]?.id ?? results[0]?.id);
+}
+
+// Only the IT manager may read the dashboard. The ticket list stays usable when this request fails.
+async function loadBreaches() {
+  const list = $("breachList");
+  list.replaceChildren();
+  $("breachTotal").textContent = "";
+  $("breaches").hidden = actor.role !== "IT_MANAGER";
+  if ($("breaches").hidden) return;
+  try {
+    const { totalBreaches, breachedTickets } = await api("", null, actor, "/api/dashboard");
+    $("breachTotal").textContent = "Total " + totalBreaches;
+    list.append(breachedTickets.length ? breachTable(breachedTickets) : el("p", "", "No SLA breaches."));
+  } catch (error) {
+    const message = el("p", "error", "Could not load the SLA breaches. " + error.message);
+    message.setAttribute("role", "alert");
+    list.append(message);
+  }
+}
+
+function breachTable(breached) {
+  const table = el("table");
+  const head = table.createTHead().insertRow();
+  for (const label of ["Ticket", "Status", "Priority", "Breaches"]) {
+    const cell = el("th", "", label);
+    cell.scope = "col";
+    head.append(cell);
+  }
+  const body = table.createTBody();
+  for (const ticket of breached) {
+    const row = body.insertRow();
+    row.insertCell().append(el("strong", "", ticket.title), el("small", "", shortId(ticket.id)));
+    row.insertCell().append(statusBadge(ticket));
+    row.insertCell().append(priorityBadge(ticket));
+    row.insertCell().textContent = ticket.breachCount;
+  }
+  return table;
 }
 
 function renderHistory(ticket) {

@@ -24,6 +24,7 @@ There is no login. The button at the top right switches between demo users; the 
 2. The technician must cover the category, have fewer than 4 active tickets and not be the requester of the ticket. If a rule is not met, the page shows the reason.
 3. To record a request made by phone or in person, click **New ticket** and enter the user in **Create for another user**. That user becomes the requester.
 4. Overdue P1 and P2 tickets that nobody has started yet are marked **Escalated**.
+5. **SLA breaches** below the ticket list shows the total number of missed response deadlines and the tickets with at least one, with their status, priority and number of breaches. Only the IT manager sees this list. It is updated when you refresh the page.
 
 | Demo technician | Category |
 | --- | --- |
@@ -42,5 +43,5 @@ There is no login. The button at the top right switches between demo users; the 
 
 - The requester sees **Close ticket** only on a resolved ticket, and **Reopen ticket** only on a resolved or closed ticket.
 - The other buttons are also shown when the action is not possible at the moment. The system checks every action and shows a message when it is rejected.
-- The dashboard is not on the page. The IT manager can read it through the API: `GET /api/dashboard`.
+- The page shows only the SLA breaches from the dashboard. The IT manager can read the other numbers through the API: `GET /api/dashboard`.
 - `docker compose down -v` deletes all data. The next start loads the demo data again.

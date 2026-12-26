@@ -60,6 +60,11 @@
         </div>
       </section>
       <section class="panel detail" id="detail" aria-label="Ticket details" tabindex="-1"></section>
+      <section class="panel breaches" id="breaches" aria-labelledby="breachesTitle" hidden>
+        <h2 id="breachesTitle">SLA breaches <span id="breachTotal"></span></h2>
+        <p>Every missed response deadline is counted, also when work on the ticket has started since.</p>
+        <div id="breachList"></div>
+      </section>
     </div>
   </main>
 

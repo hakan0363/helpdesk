@@ -520,7 +520,7 @@ The team reduced the scope on 2026-12-21 for the code freeze on 2026-12-29 ([rep
 
 UR-03, SR-05, SR-06, SR-07, SR-09 and SR-16 are "Partly covered" in the [traceability matrix](traceability-matrix.md): their main function works, but a part of each is missing because of HD-34, HD-50 or both.
 
-Other known limits: there is no authentication (6.7), and the dashboard (SR-12, SR-16) is available through the API only; the web page does not show it.
+Other known limits: there is no authentication (6.7), and the web page shows only the SLA breaches of the dashboard (SR-12); the other numbers and lists are available through the API only.
 
 ## 9. Appendices
 
