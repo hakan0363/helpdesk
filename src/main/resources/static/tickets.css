@@ -101,7 +101,18 @@ h1 { display: flex; align-items: center; gap: 12px; font-size: 30px; margin-righ
 .pager { border-top: 1px solid var(--line); padding: 13px 20px; color: var(--muted); font-size: 13px }
 #range { margin-right: auto }
 .pager button,.dialog-head button { padding: 6px; min-height: 32px }
-.detail { position: sticky; top: 16px; overflow-wrap: anywhere; scroll-margin: 12px }
+.workspace { grid-template-rows: auto 1fr }
+.breaches { padding: 20px 22px 8px; overflow-x: auto }
+.breaches h2 { display: flex; align-items: center; gap: 10px; font-size: 18px }
+#breachTotal:not(:empty) { color: var(--red); background: #fdecee; border-radius: 8px; padding: 2px 9px; font-size: 13px; letter-spacing: 0 }
+.breaches p { color: var(--muted); font-size: 13px; margin: 6px 0 12px }
+.breaches p.error { color: var(--red) }
+.breaches table { width: 100%; border-collapse: collapse; font-size: 13px }
+.breaches th { color: var(--muted); font-size: 11px; text-transform: uppercase; font-weight: 650; letter-spacing: 1px; text-align: left }
+.breaches th,.breaches td { padding: 10px 12px 10px 0; border-top: 1px solid #e9edf4 }
+.breaches th:last-child,.breaches td:last-child { text-align: right; padding-right: 0 }
+.breaches td strong { overflow-wrap: anywhere }
+.detail { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 16px; overflow-wrap: anywhere; scroll-margin: 12px }
 .info,.history,.comments,.ticket-actions { padding: 22px 24px }
 .detail-top { flex-wrap: wrap; margin-bottom: 18px }
 .ref { margin: 0 auto 0 0; font-weight: 600; font-size: 13px; gap: 7px }
@@ -163,7 +174,7 @@ form .error:not(:empty) { margin: 12px 0 0 }
 @media (max-width: 900px) {
   .workspace { grid-template-columns: minmax(0,1fr) }
   .wrap { width: 94%; max-width: 740px }
-  .detail { position: static }
+  .detail { position: static; grid-column: auto; grid-row: auto }
   .heading { padding: 20px 0 16px }
 }
 @media (max-width: 620px) {
@@ -185,6 +196,9 @@ form .error:not(:empty) { margin: 12px 0 0 }
   .pair { grid-template-columns: minmax(0,1fr); gap: 0 }
   dialog { padding: 19px }
   .info,.history,.comments,.ticket-actions { padding: 17px }
+  .breaches { padding: 17px 17px 8px }
+  .breaches th { letter-spacing: 0 }
+  .breaches th:not(:last-child),.breaches td:not(:last-child) { padding-right: 8px }
   dl { font-size: 12px }
 }
 @media (max-width: 370px) {
