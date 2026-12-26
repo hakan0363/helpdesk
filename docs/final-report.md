@@ -237,7 +237,13 @@ I also worked on code: the rule for who may change the status in one TDD cycle (
 
 ### Tufan Sengel (Architecture and Design Lead)
 
-TO DO (Tufan Sengel)
+**Contribution.** I was responsible for the architecture and the UML models: the repository skeleton (HD-15), the technology decision (HD-17), the architecture decisions and the API list (HD-56), and the use case, class and state diagrams with their updates (HD-18, HD-19, HD-38, HD-47, HD-63, HD-68, HD-76). My code cards were the assignment rules (HD-6, HD-46), storing technicians and the assignee (HD-61), the assignment endpoint (HD-62) and the comments (HD-33). I also did the setup trial with the quick-start guide (HD-85) and reviewed pull requests, most of them on the requirements.
+
+**What was difficult.** Keeping the diagrams in line with the project. The requirements and the code kept changing, and I had to update the class diagram four times after its first version. CR-02 was the hardest change for the design: we had treated the requester as a role, but it is a relation between a user and one ticket.
+
+**What I learned.** Green tests do not mean that a rule is complete. In [PR #32](https://github.com/hakan0363/helpdesk/pull/32) a ticket could be assigned to an empty technician ID, and in [PR #68](https://github.com/hakan0363/helpdesk/pull/68) a comment could get a time from before the reopen that allowed it. All tests were green both times; İbrahim As found the problems in review.
+
+**What I would do differently.** I would update the diagram in the same card as the code, not in a separate card later. I would also ask early for each rule whether it depends on the role of a user or on their relation to the ticket.
 
 ### İbrahim As (Test and Quality Lead)
 
@@ -278,7 +284,7 @@ Every use is recorded in the [AI assistance log](ai-assistance-log.md).
 
 **Mehmet Balcı:** I used Claude Code to draft documents, tests, code and this report section, to compare documents with the code, and to prepare my reviews. In PR #65 it found the problem with the space while it tried the branch. The answers of the customer were never generated. I made the decisions, checked the drafts before I committed them, and sent the reviews myself.
 
-**Tufan Sengel:** TO DO
+**Tufan Sengel:** I used Claude Code to draft tests, code, diagrams and document texts for my cards, to compare documents with the code, and to prepare my reviews. In the setup trial it also ran the steps while I watched. I made the design decisions with the team and approved the plan of the larger cards before the work started. For my code cards from HD-46 on, I ran the failing tests myself before the code was written. I checked the diagrams against the register, and the review of İbrahim As still found mistakes that the tool and I had missed.
 
 **İbrahim As:** The log lists OpenAI Codex for 13 of my 19 cards and Claude for 3. Codex helped to turn the acceptance criteria into tests, to write code and to draft documents and diagrams. Claude helped with the last ticket page changes, the test evidence, the Kanban policies, my reviews and this report section. My part was to choose and agree the scope of the cards, check the acceptance criteria and CI results, decide on review comments and try the ticket page myself. The log says for each card what I checked and what the tool checked.
 
