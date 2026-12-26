@@ -22,19 +22,117 @@ This report summarises the project. The evidence stays in the linked documents; 
 
 ## 1. Scope and requirements
 
-TO DO (Mehmet Balcı): scope, the most important requirements, the requirement changes CR-00, CR-01 and CR-02, what was not done and why.
+### 1.1 Scope
+
+The client is the IT Support Unit of a university engineering faculty (simulated). Requests got lost and nobody could say how long a request had been waiting. Version 1.0 records a ticket, derives its priority, assigns it to a qualified technician, moves it through a controlled lifecycle with a history, and lets the people involved write comments. A dashboard shows waiting, overdue and escalated tickets. The full scope is in the [SRS](requirements/srs.md), section 1.2.
+
+### 1.2 Requirements
+
+The [requirements register](requirements/requirements-register.md) has 6 user requirements, 17 system requirements and 4 non-functional requirements. The first version came from public help desk documents. A role-player from another project team played the IT manager and answered in writing: one interview with follow-up questions and two customer reviews. We stored every answer as received and did not decide an open customer value ourselves.
+
+The [traceability matrix](requirements/traceability-matrix.md) connects each requirement with its source, card, design, tests and CI run. 18 of the 27 requirements are fully covered, 8 partly and 1 is not covered.
+
+### 1.3 Requirement changes
+
+| Change | What changed |
+| --- | --- |
+| CR-00 (2026-12-08) | From the first baseline to v0.2, after the interview and customer review 1. For example, a technician may have 4 active tickets, not 5. |
+| CR-01 (2026-12-19) | Overdue P1 and P2 tickets are escalated automatically and shown to the IT manager in a separate list. This was the change challenge of the course. The reason: critical tickets that miss the response deadline must not go unnoticed. Before, an overdue ticket was only marked, and the manager had to follow it by hand. |
+| CR-02 (2026-12-24) | The IT manager can create a ticket for a user who calls or comes in person. The customer asked for this, so that these requests do not get lost. Requester and creator are stored separately. Only the real requester can close or reopen the ticket, also when the IT manager created it. A technician can create a ticket for their own problem, but it cannot be assigned to them. |
+
+CR-01 and CR-02 changed the register, the models, the code and the tests. The details are in the [change log](requirements/change-log.md).
+
+### 1.4 What is not done
+
+On 2026-12-21 the team set a code freeze for 2026-12-29 and reduced the scope ([replenishment record](meetings/2026-12-21-replenishment.md), decision D4). I proposed the cards to leave out. The remaining time went first to what a ticket needs from creation to closing: assignment, status changes, the ticket list and reopening, and to the escalation of CR-01. Three requirements are not complete, and they are also the reason for the other partly covered ones:
+
+- **SR-04, priority override (Should):** the rule works in the service, but there is no endpoint. The card was still waiting for the ticket history (HD-45) on that day. Every ticket gets a priority from impact and urgency without it.
+- **SR-15, category change (Should):** only the rule for the return to OPEN exists. This card was also waiting for HD-45. The customer had called it important, but not required for the core workflow ([customer review 1](meetings/2026-12-07-customer-review-1.md)).
+- **SR-08, automatic closing after 120 hours (Could):** not implemented. It had the lowest priority of the three, and the requester can close a resolved ticket by hand.
+
+On 2026-12-24 we told the customer what was left out. The customer needed the SLA breach list and comments most, and both were added before the freeze.
+
+There is no login, and the dashboard is available through the API only. The details are in the [SRS](requirements/srs.md), sections 6.7 and 8.
+
+### 1.5 Customer acceptance
+
+TO DO (Mehmet Balcı): added with HD-83 after the customer acceptance of 2026-12-30.
 
 ## 2. Architecture and decisions
 
-TO DO (Tufan Sengel): short overview, the decisions AD-1 to AD-3 with their reasons, limits of the architecture.
+The help desk is one Spring Boot application with a REST API, a static web page and a PostgreSQL database. We chose one application because the scope is small. The code has the packages `controller`, `service`, `domain`, `repository` and `config`; the business rules are in `domain`. The [architecture overview](architecture/architecture-overview.md) describes the layers, and the [UML models](uml/) show the use cases, classes, statuses and two sequences.
+
+Three decisions shaped the design. The full records are in the [architecture decisions](architecture/architecture-decisions.md).
+
+| Decision | Reason | Price |
+|---|---|---|
+| **AD-1:** The user is known only by the headers `X-Actor-Id` and `X-Actor-Role` | Many rules depend on who acts, but no requirement asks for a login | This is not authentication: a client can send any ID and role |
+| **AD-2:** The business rules are plain Java, without Spring or JPA | The rules can be tested fast and without a database; an ArchUnit test fails the build if a framework enters `domain` | The mapping between domain objects and database entities is written by hand |
+| **AD-3:** All time rules use one shared clock | Tests can set the time and check exact limits, for example one second after a deadline | Every class with a time rule must receive the clock |
+
+The two requirement changes show how the design worked. For the escalation (CR-01), the deadline rule was already in one domain class, so the new rule could build on it; the status table did not change. CR-02 (tickets for another user) was harder: the code had treated "requester" as a role, but it is a relation between a user and a ticket. The permission rules had to be corrected, but they were in a few domain classes. Outside the domain, the visibility query in `TicketRepository` also changed, because a technician now also sees the tickets of which they are the requester.
+
+**Limits of the architecture**
+
+- There is no login, and the system does not check whether a requester exists.
+- Most automated tests use H2 in PostgreSQL mode. PostgreSQL itself is used in the CI smoke test and in the NFR-01 measurement, so differences between the two can stay hidden.
+- ArchUnit checks only the `domain` package. The other layer rules are kept by code review.
+- Some permission checks for the IT manager are in the controller or the services, not in `domain`. Which tickets a user may see is decided by the query in `TicketRepository`, so a change of this rule is a change outside `domain`, as in CR-02.
+- What the web page does in the browser was checked by hand and with AI tools; the automated test only checks that the page is delivered. The dashboard is available only through the API.
 
 ## 3. Testing results
 
-TO DO (İbrahim As): test levels and results, coverage of the domain package, results of the non-functional requirements, important defects.
+### 3.1 Test levels
+
+Every push runs all tests in CI, first under the Turkish locale and then under the default one. On `main` at `0b36953` all 365 tests pass ([CI #519](https://github.com/hakan0363/helpdesk/actions/runs/51939174138)). The levels, the scenario table and one Red-Green-Refactor cycle for each member are in the [test strategy](test-strategy.md).
+
+| Level | Tests | What they check |
+|---|---|---|
+| Domain, plain Java | 137 | The rules and their limits, without Spring or a database |
+| API and database, Spring Boot with H2 | 225 | Status codes, stored data, and that a rejected request changes nothing |
+| Architecture and one service unit test | 3 | The domain does not depend on Spring; the time of a comment |
+
+Three of the API tests run the [usage scenarios](requirements/scenarios.md) from start to end. A CI smoke test also starts the system with PostgreSQL in Docker Compose.
+
+### 3.2 Coverage and fault injection
+
+The line coverage of the domain package is 99.1% (217 of 219 lines); the goal was 80%. Coverage alone does not show that the tests find mistakes. We therefore changed the SLA rule on purpose, so that a ticket was overdue exactly at its deadline instead of after it. 12 of the 365 tests failed. After we restored the rule, all of them passed (DEF-04 in the [defect log](defect-log.md)).
+
+### 3.3 Non-functional requirements
+
+| Requirement | Limit | Result |
+|---|---|---|
+| NFR-01, ticket queue with 10,000 tickets | 500 ms (95th percentile) | [22.957 ms](nfr-01-queue.md) |
+| NFR-02, first-time users create a ticket | 120 s, 3 of 3 users | [63 s, 57 s and 48 s](nfr-02-usability.md) |
+| NFR-03, actions that are not permitted | 403 and no change | Met for all five ticket-changing endpoints ([SRS 6.4](requirements/srs.md)) |
+| NFR-04, start with Docker Compose | 60 s | 18 s with the built image ([SRS 6.5](requirements/srs.md)) |
+
+### 3.4 Important defects
+
+| Defect | How it was found | What we learned |
+|---|---|---|
+| DEF-01: a test failed on Turkish Windows | A member ran the build locally | CI now also runs the tests under the Turkish locale |
+| DEF-02: lowering the priority of an overdue ticket lost the SLA breach | Review of PR #45 | Check the rule with the old value first; the new test covers all four priorities |
+| DEF-03: a comment could look older than the reopen that allowed it | Review of PR #68 | Read the time after the lock |
+
+DEF-02 and DEF-03 were found in review while all tests were green. Both were fixed before the merge, each with a failing test first.
 
 ## 4. CI, deployment and release
 
-TO DO (Ahmet Hakan Yıldırım): pipeline, deployment and rollback, problems in CI and how they were solved, release v1.0.
+**Pipeline.** Every push and every pull request to `main` runs the [CI workflow](../.github/workflows/ci.yml). The first job runs all tests under the `tr-TR` locale and then the full build with the default locale. The second job starts only if the first one passed: it builds the Docker image, starts it with PostgreSQL in Docker Compose, checks the health endpoint and prints the seed ticket counts. On `main` it also pushes the image to GHCR, tagged with the commit SHA. Branch protection requires green CI and one approval before a merge.
+
+**Deployment and rollback.** There is no separate server; the test environment is Docker Compose on a local computer with the image from GHCR. On 2026-12-23 we deployed v0.2, went back to an earlier commit and returned to v0.2. All 15 seed tickets were still there after each step. The steps and results are in [release-and-deployment.md](release-and-deployment.md).
+
+**Problems in CI.**
+
+| Problem | What we did |
+|---|---|
+| CI was not ready for the first pull requests, so they were merged without it | A written exception for documents, which ended when HD-13 was merged on 2026-12-04 |
+| An indentation mistake made the workflow file invalid ([CI #103](https://github.com/hakan0363/helpdesk/actions/runs/47950955214)) | Fixed on the branch before the merge; explained in the [evidence index](evidence-index.md#a-genuine-failed-run) |
+| CI ran only with an English locale and did not find a defect that appeared on Turkish computers ([DEF-01](defect-log.md)) | Since [PR #46](https://github.com/hakan0363/helpdesk/pull/46) all tests also run under `tr-TR` |
+| Docker Hub errors failed the image check although the code was correct | The same PR added retries and a mirror. A long outage can still fail the check |
+
+**Release v1.0.** TO DO (Ahmet Hakan Yıldırım): added with HD-78 after the final deployment.
 
 ## 5. Process, metrics and risks
 
@@ -96,25 +194,75 @@ TO DO (İsmail Esat Uluöz): update after the final status of the risks is set w
 
 ## 6. Open limitations
 
-TO DO (all members): one line for each open limitation, with a link.
+**Functions**
+
+- The IT manager cannot change a derived priority or the category of a ticket, because there are no endpoints for it (SR-04, SR-15; [SRS 8.3](requirements/srs.md)).
+- Resolved tickets are not closed automatically after 120 hours (SR-08; [SRS 8.3](requirements/srs.md)).
+- There is no login: any client can send any user ID and role, and the system does not check whether a requester exists ([SRS 6.7](requirements/srs.md), AD-1 in the [architecture decisions](architecture/architecture-decisions.md)).
+- The dashboard is available through the API only, not on the web page ([SRS 8.3](requirements/srs.md)).
+
+**Testing**
+
+- The functions of the ticket page have no automated tests. They were checked by hand and with AI tools ([PR #73](https://github.com/hakan0363/helpdesk/pull/73)).
+- The automated tests use H2. PostgreSQL is covered only by the smoke test and the timing step in CI.
+- NFR-01 was measured with one client and the first page only ([details](nfr-01-queue.md)).
+- NFR-02 was checked with three users and one task ([details](nfr-02-usability.md)).
+- NFR-04 does not say whether downloads and the build count. The first start with both took 112 s in the [setup trial](setup-trial.md), so the limit of 60 s is met only for the start itself.
+
+**Deployment**
+
+- A rollback changes only the application, not the database schema. The rehearsal of 2026-12-23 used two versions with the same schema, so a rollback across a migration is not tested yet; it is part of HD-78 ([details](release-and-deployment.md)).
+- The system was deployed only on a local computer, not on a server.
+- CI depends on external services such as Docker Hub and Maven Central ([R18](risk-register.md)).
+
+**Customer**
+
+- The customer was one role-player, not a real IT support unit ([client and stakeholders](requirements/client-and-stakeholders.md)).
+
+The limits of the architecture are in section 2.
 
 ## 7. Contributions and learning
 
 ### Mehmet Balcı (Service Request Manager)
 
-TO DO
+**Contribution.** I held the interview and the customer reviews, kept the register, the change log and the traceability matrix, and wrote the SRS, the usage scenarios and the form-based specifications. I ordered the backlog and approved cards for Ready.
+
+I also worked on code: the rule for who may change the status in one TDD cycle ([PR #35](https://github.com/hakan0363/helpdesk/pull/35)), the status endpoint ([PR #50](https://github.com/hakan0363/helpdesk/pull/50)) and the acceptance tests for the three usage scenarios ([PR #74](https://github.com/hakan0363/helpdesk/pull/74)). I reviewed the pull requests of İsmail Esat Uluöz, for example [PR #65](https://github.com/hakan0363/helpdesk/pull/65). There, a user ID with a space made a ticket invisible for its requester; it was fixed with a new test.
+
+**What was difficult.** The hardest part for me was deciding which features to leave out before the code freeze. I had to balance customer expectations, dependencies between cards and the time the team had left to finish the main workflow.
+
+**What I learned.** I learned that asking customers to review a working example can reveal details I missed during the interview. In [customer review 2](meetings/2026-12-24-customer-review-2.md), the customer looked at screenshots and noticed that the ticket history did not show who created the ticket and when. Next time, I would use working examples earlier in the requirements process.
+
+**What I would do differently.** The initial review was usually quick, but follow-up reviews after corrections sometimes took longer than expected. Next time, I would agree on a follow-up review time when requesting the initial review.
 
 ### Tufan Sengel (Architecture and Design Lead)
 
-TO DO
+TO DO (Tufan Sengel)
 
 ### İbrahim As (Test and Quality Lead)
 
-TO DO
+**Contribution.** I was responsible for the test strategy, the coverage report, the defect log and the test evidence (HD-21, HD-22, HD-23, HD-84). My code cards were ticket creation (HD-5), the response deadline and SLA breaches (HD-9, HD-35, HD-41), the ticket history (HD-45), access by role (HD-49), the queue timing test (HD-52), escalation (HD-67), the dashboard (HD-36, HD-37) and the ticket page (HD-71, HD-80). I was also responsible for the sequence diagrams (HD-39, HD-77) and the Kanban policies v0.7 (HD-89), and I reviewed the pull requests of Tufan Sengel.
+
+**What was difficult.** This was the first time I worked test-first for most of my features, so I had to approach the development differently. Before I could write some of the tests, I had to talk to my teammates and settle the exact rules with them. Setting the response deadline of a ticket was one of the hard parts. In the end, the soft skills were harder for me than the development itself.
+
+**What I would do differently.** I would make a much better plan at the start and keep the communication in the team strong from the first day.
 
 ### Ahmet Hakan Yıldırım (DevOps and CI Lead)
 
-TO DO
+**Contribution.** I set up the branch and pull request rules (HD-12, HD-14), the CI pipeline (HD-13), the Docker image and the seed data (HD-40), the Turkish locale test run and the retries (HD-54), and the deployment and rollback (HD-65). My code cards were the reopen rules (HD-10, HD-55) and the reopen endpoint (HD-64). I also fixed the locale defect in the seed data test (HD-44), observed the usability check (HD-53) and wrote the evidence index (HD-86).
+
+**What was difficult.** Three things took the most effort:
+
+- Docker Hub errors made the check red although the code was correct, so I first had to find out whether the problem was ours or came from outside.
+- In HD-44 a test passed in CI but failed on the computers of İsmail and Mehmet. The cause was the Turkish letters "i" and "ı", which is hard to see from the error message.
+- Everyone added rows to the same AI assistance log, so our pull requests conflicted again and again, and I had to take `main` into my branches many times.
+
+**What I learned.**
+
+- A green pipeline only proves what it really tests: ours was green while the tests failed on Turkish computers.
+- Check the current branch before every commit. In HD-64 I made my first commit on my local `main` and had to move it to a branch.
+- Agree on the rules of a test before it starts. In HD-53 the first attempts did not count, because the users had almost the same prepared text, and I had to repeat the check with new people.
+- A card is Done only when all its criteria are met. I moved HD-44 to Done too early, and it had to go back to Review ([flow review 1](meetings/2026-12-11-flow-review-1.md)).
 
 ### İsmail Esat Uluöz (Service Delivery Manager, Flow Lead)
 
@@ -126,4 +274,14 @@ TO DO
 
 ## 8. Use of AI tools
 
-TO DO (all members): what each member used AI tools for, in one or two sentences. Every use is recorded in the [AI assistance log](ai-assistance-log.md).
+Every use is recorded in the [AI assistance log](ai-assistance-log.md).
+
+**Mehmet Balcı:** I used Claude Code to draft documents, tests, code and this report section, to compare documents with the code, and to prepare my reviews. In PR #65 it found the problem with the space while it tried the branch. The answers of the customer were never generated. I made the decisions, checked the drafts before I committed them, and sent the reviews myself.
+
+**Tufan Sengel:** TO DO
+
+**İbrahim As:** The log lists OpenAI Codex for 13 of my 19 cards and Claude for 3. Codex helped to turn the acceptance criteria into tests, to write code and to draft documents and diagrams. Claude helped with the last ticket page changes, the test evidence, the Kanban policies, my reviews and this report section. My part was to choose and agree the scope of the cards, check the acceptance criteria and CI results, decide on review comments and try the ticket page myself. The log says for each card what I checked and what the tool checked.
+
+**Ahmet Hakan Yıldırım:** I used Claude Code to draft the CI workflow, the Docker and deployment files, tests and code for my cards, documents, pull request texts and review comments, and this report section. I ran the builds, the deployment and the rollback myself, and the usability check was done with real people.
+
+**İsmail Esat Uluöz:** I used Claude to calculate the weekly metrics from the Jira history, to turn the written answers of the members into meeting records, and to draft the policies, the risk register and my parts of this report. For my code cards it drafted the failing tests and gave me hints and skeletons with blanks; I wrote the code for the Green steps, and for HD-73 I also had it checked with OpenAI Codex. In HD-74 Claude also made the changes to the ticket page. I ran the tests myself and made the commits myself.
