@@ -350,7 +350,8 @@ async function update(ticket, path, body, message) {
 
 function renderActions(ticket) {
   const actions = el("section", "ticket-actions");
-  // Role and requester select controls only. The server decides authorization and transitions.
+  // Role, requester and status select controls only. The server decides authorization and transitions.
+  const isRequester = actor.id === ticket.requesterId;
   if (actor.role === "IT_MANAGER") {
     const form = el("form");
     const label = el("label", "", "Technician ID");
@@ -375,14 +376,15 @@ function renderActions(ticket) {
   const options = actor.role === "TECHNICIAN"
     ? [["Start work", "IN_PROGRESS"], ["Resolve", "RESOLVED"]]
     : [];
-  if (actor.id === ticket.requesterId) options.push(["Close ticket", "CLOSED"]);
+  if (isRequester && ticket.status === "RESOLVED") options.push(["Close ticket", "CLOSED"]);
   for (const [text, status] of options) {
     const action = button(text, () => run(() => update(ticket, "/status", { status }, "Ticket updated.")));
     actions.append(action);
   }
-  if (actor.id === ticket.requesterId) {
+  if (isRequester && ["RESOLVED", "CLOSED"].includes(ticket.status)) {
     actions.append(button("Reopen ticket", () => run(() => update(ticket, "/reopen", {}, "Ticket reopened."))));
   }
+  actions.hidden = !actions.hasChildNodes();
   return actions;
 }
 
