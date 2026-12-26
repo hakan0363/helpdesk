@@ -88,6 +88,8 @@ One failed run on `main` had an external cause: in [CI #409](https://github.com/
 | Evidence | Link |
 |---|---|
 | Local setup and demo steps | [README, Run with Docker Compose](../README.md#run-with-docker-compose) |
+| Quick-start guide for each role | [quick-start.md](quick-start.md) |
+| Setup trial from a clean clone (NFR-04) | [setup-trial.md](setup-trial.md) |
 | Release steps, rollback and test deployment | [release-and-deployment.md](release-and-deployment.md) |
 | Deployment script | [deploy.ps1](../deploy/deploy.ps1) |
 | Images, one for each `main` commit | [helpdesk in GHCR](https://github.com/hakan0363/helpdesk/pkgs/container/helpdesk) |
@@ -113,5 +115,4 @@ These links are added when the cards are merged, at the latest together with the
 |---|---|
 | Metrics and meeting records of weeks 4 and 5 | [HD-75](https://ithelpdesk-proje.atlassian.net/browse/HD-75), [HD-90](https://ithelpdesk-proje.atlassian.net/browse/HD-90) |
 | Customer acceptance | [HD-83](https://ithelpdesk-proje.atlassian.net/browse/HD-83) |
-| Quick-start guide | [HD-85](https://ithelpdesk-proje.atlassian.net/browse/HD-85) |
 | Final report | [HD-87](https://ithelpdesk-proje.atlassian.net/browse/HD-87) |

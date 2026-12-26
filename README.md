@@ -82,6 +82,7 @@ Create an empty PostgreSQL database and set `SPRING_DATASOURCE_URL`, `SPRING_DAT
 and `SPRING_DATASOURCE_PASSWORD` for it. Start the app with `mvnw.cmd spring-boot:run` on Windows or
 `./mvnw spring-boot:run` on macOS and Linux. Flyway creates the ticket table at startup.
 The Maven tests use an in-memory database by default.
+A database created this way has no demo technicians or tickets, so no ticket can be assigned. Use Docker Compose (next section) for the whole workflow.
 
 Send JSON to `POST /api/tickets` with `Content-Type: application/json` and the actor headers `X-Actor-Id: student-1` and `X-Actor-Role: REQUESTER` (AD-1).
 
@@ -102,7 +103,16 @@ the field and message in `errors`. The requester is the `X-Actor-Id` value; a bo
 
 ## Run with Docker Compose
 
-Requirements: Docker Desktop (or Docker Engine with Compose v2). JDK and Maven are not needed; the image is built inside Docker.
+Requirements: Git and Docker Desktop (or Docker Engine with Compose v2). JDK and Maven are not needed; the image is built inside Docker.
+
+On a new Windows computer, Docker Desktop also needs WSL 2. Run `wsl --install --no-distribution` in PowerShell as administrator, restart the computer, start Docker Desktop and wait until it shows that the engine is running.
+
+Clone the repository and create the settings file:
+
+```
+git clone https://github.com/hakan0363/helpdesk.git
+cd helpdesk
+```
 
 ```
 cp .env.example .env              # Linux / macOS / Git Bash
@@ -115,7 +125,7 @@ Set your own `POSTGRES_PASSWORD` in `.env`. The file is ignored by Git; never co
 docker compose up -d --build --wait
 ```
 
-This builds the application image, starts PostgreSQL 17 and the application, and waits until both are healthy (NFR-04: within 60 s). Flyway creates the schema and loads 5 synthetic demo technicians and 15 synthetic demo tickets, three of them assigned, from `src/main/resources/db/seed/`. The seed covers every category and every priority, and some tickets are already past their response deadline. It contains no real people or data. It is loaded only in this environment; the Maven tests do not use it, except `SeedDataTests`, which checks it against the domain rules.
+This builds the application image, starts PostgreSQL 17 and the application, and waits until both are healthy. The first start also downloads the base images and libraries; it took about 2 minutes in the [setup trial](docs/setup-trial.md). Once the image is built, both must be healthy within 60 s (NFR-04). Flyway creates the schema and loads 5 synthetic demo technicians and 15 synthetic demo tickets, three of them assigned, from `src/main/resources/db/seed/`. The seed covers every category and every priority, and some tickets are already past their response deadline. It contains no real people or data. It is loaded only in this environment; the Maven tests do not use it, except `SeedDataTests`, which checks it against the domain rules.
 
 - Health: `http://localhost:8080/actuator/health` (the only exposed Actuator endpoint)
 - API: `POST http://localhost:8080/api/tickets` (see "Create a ticket locally")
@@ -132,6 +142,7 @@ In Windows PowerShell 5.1, call the API with `Invoke-RestMethod` instead of `cur
 ## Ticket workspace (HD-71, HD-80)
 
 Open [the ticket page](http://localhost:8080/) after starting Compose. Use your configured port if it differs.
+The [quick-start guide](docs/quick-start.md) explains the main steps for each role.
 The top-right user switcher sends the selected ID and role with each API request. These are simulated identities for local testing only.
 
 1. Switch to Requester (`demo-requester-01`) and create a Network ticket.
