@@ -64,7 +64,7 @@ Code freeze 2026-12-29, documents until 2026-12-31 12:00, v1.0 after that.
 
 | # | Question | Answer |
 |---|---|---|
-| 11 | One thing that went well this week and one thing to change. | Went well: Mehmet Balcı: showing working screens to the customer told us the real needs. İbrahim As: shorter review times. Tufan Sengel: reviews were fast, and in PR #52 İbrahim As found a missing test. Ahmet Hakan Yıldırım: the first reviews are fast. To change: a merged card is moved to Done straight away (proposed by Tufan Sengel and Ahmet Hakan Yıldırım; İsmail Esat Uluöz agreed: the person who merges moves it). Tufan Sengel's example: HD-68 was merged in the morning, but its card stayed in Review until the afternoon. Ahmet Hakan Yıldırım: otherwise Review stays full for no reason. A faster second review after changes are requested. |
+| 11 | One thing that went well this week and one thing to change. | Went well: Mehmet Balcı: showing working screens to the customer told us the real needs. İbrahim As: the Red/Green steps have settled in, and the performance target. Tufan Sengel: reviews were fast, and in PR #52 İbrahim As found a missing test. Ahmet Hakan Yıldırım: the first reviews are fast. To change: a merged card is moved to Done straight away (proposed by Tufan Sengel and Ahmet Hakan Yıldırım; İsmail Esat Uluöz agreed: the person who merges moves it). Tufan Sengel's example: HD-68 was merged in the morning, but its card stayed in Review until the afternoon. Ahmet Hakan Yıldırım: otherwise Review stays full for no reason. İbrahim As: shorter review times. A faster second review after changes are requested. |
 
 ## Decisions (Kanban policies v0.7)
 
