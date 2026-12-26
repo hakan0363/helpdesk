@@ -2,10 +2,10 @@
 
 | | |
 | --- | --- |
-| Card | HD-30 |
+| Card | HD-30, HD-82 (own ticket in scenario 2) |
 | Owner | Mehmet Balcı (Service Request Manager) |
-| Version | 1.0, 2026-12-26 |
-| Basis | [Requirements register v0.4](requirements-register.md); behaviour compared with `main` at `bdbe485` |
+| Version | 1.1, 2026-12-26 |
+| Basis | [Requirements register v0.4](requirements-register.md); behaviour compared with `main` at `129a3b0` |
 
 The scenarios follow the scenario structure of Sommerville, *Software Engineering*, chapter 4: initial assumption, normal flow, what can go wrong, other activities, system state on completion. All people, tickets and times are invented examples. Every rule comes from the register; if a scenario and the register differ, the register is correct and the scenario must be fixed.
 
@@ -68,6 +68,7 @@ There is no login: every user is known by an ID and a role (AD-1 in [architectur
 | Case | Result | Requirements |
 | --- | --- | --- |
 | The IT manager chooses technician D | Rejected with HTTP 409, `NOT_QUALIFIED`. Nothing changes. | SR-10 |
+| The requester of the ticket is a technician, and the IT manager chooses this technician | Rejected with HTTP 409, `OWN_TICKET`. Nothing changes; another technician has to solve it. | SR-10 |
 | In step 5 the IT manager chooses technician B again | Rejected with HTTP 409, `SAME_TECHNICIAN`. Status, assignee and history are unchanged. It does not count as a capacity breach. | SR-10 |
 | A technician tries to assign the ticket to themselves | Rejected with HTTP 403. Nothing changes. | SR-06, SR-10, NFR-03 |
 | The IT manager tries to reassign the ticket after it is RESOLVED | Rejected with HTTP 409, `INVALID_STATUS_TRANSITION`. Nothing changes. | SR-05 |
