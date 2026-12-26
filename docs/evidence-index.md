@@ -24,7 +24,7 @@ These two rows are completed on `main` after the tag v1.0, because a commit cann
 |---|---|---|
 | Repository | [hakan0363/helpdesk](https://github.com/hakan0363/helpdesk) | Public. The logs and artifacts of a CI run need a GitHub login |
 | Kanban board | [HD board in Jira](https://ithelpdesk-proje.atlassian.net/jira/software/projects/HD/boards/2) | Not public. It opens only for accounts that were invited to the Jira site |
-| Instructor access to the board | Not confirmed yet (2026-12-26) | This row is updated when the access is confirmed |
+| Instructor access to the board | Account registered on the Jira site | Checked by İsmail Esat Uluöz on 2026-12-26 |
 
 ## Requirements and client
 
