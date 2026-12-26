@@ -5,8 +5,8 @@
 | Project | Topic 4: IT Help Desk and Service Request Workflow |
 | Board | Jira, space `IT Help Desk`, key `HD` |
 | Policy owner | İsmail Esat Uluöz (Service Delivery Manager / Flow Lead) |
-| Status | **v0.6, confirmed by the team** |
-| Last updated | 2026-12-20 (decisions of flow review 1, 2026-12-11) |
+| Status | **v0.7, decisions confirmed by the team** |
+| Last updated | 2026-12-26 (decisions of flow review 2, 2026-12-25) |
 
 These policies describe how work flows across the board. They are explicit so that everyone applies the same rules. Items marked **TBC** are proposals that the team has not confirmed yet. Changes are recorded in the change log at the end of this file.
 
@@ -39,12 +39,13 @@ Jira shows a column limit as a visual warning only. It does not block moving a c
 ### Backlog
 
 - **Entry:** Any idea, requirement, task, or defect can be captured with a title and a short description.
-- **Exit:** The Service Request Manager orders the backlog. A card leaves Backlog for Ready only at a replenishment meeting, with one exception:
+- **Exit:** The Service Request Manager orders the backlog. A card leaves Backlog for Ready only at a replenishment meeting, with two exceptions:
 - **Narrow Ready rule.** When Ready is empty, or a member has no card to pull, the Service Request Manager may approve a card into Ready in writing in the team chat. For the Service Request Manager's own cards, a second member also approves. The WIP limits stay the same, and the approval is recorded at the next board walk.
+- **Refill rule** (until the end of the project). When Ready drops to 2 cards, the Service Request Manager pulls the next card from the agreed order into Ready without waiting for the weekly replenishment. The Ready limit stays the same.
 
 ### Ready (limit 6)
 
-- **Entry:** The card has acceptance criteria, is small enough (3 days or less), has no unresolved dependency (or the dependency is handled with a stacked branch, section 4, and the parent card's branch is already pushed), and is linked to a requirement ID where one exists. Its acceptance criteria match the current requirements register, and the Service Request Manager confirms this at replenishment. It was selected at replenishment.
+- **Entry:** The card has acceptance criteria, is small enough (3 days or less), has no unresolved dependency (or the dependency is handled with a stacked branch, section 4, and the parent card's branch is already pushed), and is linked to a requirement ID where one exists. Its acceptance criteria match the current requirements register, and the Service Request Manager confirms this at replenishment. It was selected at replenishment or entered through one of the two exceptions above.
 - **Exit:** A team member pulls the card when In Progress has free capacity and assigns it to themselves.
 
 ### In Progress (limit 4)
@@ -58,7 +59,8 @@ Jira shows a column limit as a visual warning only. It does not block moving a c
 ### Review (limit 2)
 
 - **Entry:** The PR is open and linked on the card, and CI is green.
-- **Exit:** A reviewer from the review chain has given feedback that is more than "LGTM" (at least one meaningful comment about behaviour, tests, or requirements), the PR is approved, and it is merged. If changes are requested, the card returns to In Progress.
+- **Exit:** A reviewer from the review chain has given feedback that is more than "LGTM" (at least one meaningful comment about behaviour, tests, or requirements), the PR is approved, and it is merged.
+- **Changes requested.** If code, tests or document content must change, the card goes back to In Progress. Only a missing PR description or checklist keeps it in Review.
 - If Review holds 2 cards, nobody starts new work. People review first.
 - **Review chain.** Every PR is reviewed by the person assigned to its author:
 
@@ -71,19 +73,20 @@ Jira shows a column limit as a visual warning only. It does not block moving a c
 | İsmail Esat Uluöz | Mehmet Balcı |
 
 - **Backup reviewer.** If a PR has no review from the reviewer in the chain within 24 hours, the backup reviewer may review it. The backup is the next person in the chain after the reviewer (for example, for a PR by Mehmet Balcı the reviewer is Tufan Sengel and the backup is İbrahim As). The author is never the backup. The backup is named in the PR description when the PR is opened. When the backup takes over, who, when and why is written in the PR and in the next meeting record.
+- **Backup hand-over.** When 24 hours have passed without a first review, the PR author calls the backup reviewer in the team chat and writes the hand-over in the PR.
 - For paired work, a third member also reviews where team size permits. An emergency exception is documented and followed by a review.
 
 ### Done
 
 - **Entry:** The Definition of Done (section 7) is met and every PR named in the card's acceptance criteria is merged. A card with more than one PR stays in Review until the last one is merged.
-- Move the card at the moment the PR is merged, not later.
+- The person who merges the PR moves its card to Done straight away, also when it is the card of another member. If the card has more than one PR, this applies to the last one.
 - Unfinished work is never moved to Done, not even before a checkpoint or the final presentation.
 - **A Done card is not moved back.** If work was forgotten, or a defect or new scope is found later, the Done card stays in Done and keeps its cycle time. Open a new card, link it to the original card, and run it through the normal flow.
 
 ## 4. Pull rules
 
 - Work is pulled from the right: finish what is in Review and In Progress before pulling something new.
-- Move the card the moment the work changes state: In Progress when you start, Review when the PR is open and CI is green, Done when it is merged. Cycle time data depends on this. Moving cards in bulk at the end of the week or project is not allowed.
+- Move the card the moment the work changes state: In Progress when you start, Review when the PR is open and CI is green, Done when it is merged (moved by the person who merges). Cycle time data depends on this. Moving cards in bulk at the end of the week or project is not allowed.
 - Urgent work does not skip Ready. A card that is not in Ready may be started only if the team agrees at a board walk, and the exception is written in the meeting record.
 
 ### Stacked branches
@@ -175,11 +178,18 @@ Decided in v0.2 to v0.5 (confirmed by the team on 2026-12-05) and v0.6 (flow rev
 8. Backup reviewer after 24 hours without a review from the chain (section 3, Review). Flow review 1, D1.
 9. A card moves to Done only when all its PRs are merged, and a Done card is not moved back; missing work gets a new linked card (section 3, Done). Flow review 1, D3; the HD-44 move back to Review on 2026-12-10 is recorded as a one-time exception.
 
-Still open (TBC), to be decided at flow review 2 on 2026-12-25:
+Decided at flow review 2 on 2026-12-25 ([record](meetings/2026-12-25-flow-review-2.md)). D1 to D5 were agreed by all five members at the review. D6 was agreed by three members at the review and by Mehmet Balcı and İbrahim As in writing on 2026-12-26.
 
-- Which requested changes send a card back to In Progress (section 3, Review). Open since flow review 1; two versions were proposed at the 2026-12-20 board walk.
-- Backup reviewer hand-over by the PR author: when 24 hours pass without a first review, the author calls the backup reviewer in the team chat and writes the hand-over in the PR (2026-12-20 board walk).
-- Ready trial from 2026-12-21: when Ready drops to 2 cards, the Service Request Manager pulls the next card from the agreed order without waiting for the weekly replenishment (2026-12-21 replenishment).
+| Decision | Rule | Applies from |
+|---|---|---|
+| D1 | The backup reviewer after 24 hours stays (section 3, Review). | 2026-12-11, unchanged |
+| D2 | Refill rule: a card is pulled into Ready when Ready drops to 2 (section 3, Backlog). | 2026-12-25 until the end of the project; trial since 2026-12-21 |
+| D3 | The Done rule stays: a Done card is not moved back (section 3, Done). | 2026-12-11, unchanged |
+| D4 | Requested changes to code, tests or document content send the card back to In Progress (section 3, Review). | 2026-12-25 |
+| D5 | The PR author calls the backup reviewer after 24 hours (section 3, Review). | 2026-12-25 |
+| D6 | The person who merges a PR moves its card to Done straight away (section 3, Done). | 2026-12-26, when all five had agreed |
+
+No item is open (TBC).
 
 ## Change log
 
@@ -191,3 +201,4 @@ Still open (TBC), to be decided at flow review 2 on 2026-12-25:
 | 2026-12-04 | v0.4 temporary exception for documentation-only PRs while no CI pipeline exists (In Progress, Review, Definition of Done, decision 4) | CI pipeline (HD-13) is not ready, risk R2 happened; review comments from Mehmet Balcı | İsmail Esat Uluöz |
 | 2026-12-05 | v0.5 meeting days and times (section 10), stacked-branch rule (section 4), documentation-only CI exception removed because HD-13 is merged (In Progress, Review, pull rules, Definition of Done, decision 4) | Regular meeting rhythm; branch dependency of HD-13 and HD-15; HD-13 done. Review comments from Ahmet Hakan Yıldırım and Mehmet Balcı: Ready entry allows stacked dependencies, document-only cards go through a PR, first flow review on 2026-12-11 | Mehmet Balcı, Ahmet Hakan Yıldırım, Tufan Sengel, İbrahim As, İsmail Esat Uluöz (confirmed in the team chat on 2026-12-05) |
 | 2026-12-11 | v0.6 narrow Ready rule (section 3, Backlog), backup reviewer (section 3, Review), Done rule and no move back from Done (section 3, Done), decisions 7 to 9 | Flow review 1: the bottleneck is the Review column and the single-reviewer chain; the HD-44 move back from Done caused the Review breach of 2026-12-10 (`docs/meetings/2026-12-11-flow-review-1.md`) | Mehmet Balcı, Tufan Sengel, İbrahim As, Ahmet Hakan Yıldırım, İsmail Esat Uluöz (D3: İbrahim As preferred allowing a move back to Review with a reason) |
+| 2026-12-26 | v0.7 refill rule for Ready (section 3, Backlog), changes requested (section 3, Review), backup hand-over (section 3, Review), the person who merges moves the card (section 3, Done; section 4), decisions D1 to D6 with their dates (section 12) | Flow review 2: the refill trial worked; the two versions of the changes-requested rule had been open since flow review 1; HD-68 was merged in the morning but stayed in Review until the afternoon (`docs/meetings/2026-12-25-flow-review-2.md`) | Mehmet Balcı, Tufan Sengel, İbrahim As, Ahmet Hakan Yıldırım, İsmail Esat Uluöz (D6: Mehmet Balcı and İbrahim As in writing on 2026-12-26) |
