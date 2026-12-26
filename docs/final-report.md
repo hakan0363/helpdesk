@@ -138,6 +138,8 @@ DEF-02 and DEF-03 were found in review while all tests were green. Both were fix
 
 ### 5.1 How we worked
 
+We chose Kanban because we expected the requirements to change and wanted to be able to change the order of the cards at any time. This happened: CR-02 came in week 4. The customer sent the request on 2026-12-23, it was agreed on 2026-12-24, and the first card went into development on 2026-12-25.
+
 We used one Kanban board with the columns Backlog, Ready, In Progress, Review and Done. The limits were 6 cards in Ready, 4 in In Progress and 2 in Review, and they stayed the same for the whole project. Every piece of work had a card, a branch and a pull request, and every pull request needed green CI and an approval from the review chain. The rules are in the [Kanban policies](kanban-policies.md). They changed only when the team agreed, and each version is in the change log of that document.
 
 Most meetings were held in writing in the team chat: the Flow Lead sent numbered questions and every member answered them. The records are in [docs/meetings](meetings/).
@@ -227,7 +229,7 @@ The limits of the architecture are in section 2.
 
 **Contribution.** I held the interview and the customer reviews, kept the register, the change log and the traceability matrix, and wrote the SRS, the usage scenarios and the form-based specifications. I ordered the backlog and approved cards for Ready.
 
-I also worked on code: the rule for who may change the status in one TDD cycle ([PR #35](https://github.com/hakan0363/helpdesk/pull/35)), the status endpoint ([PR #50](https://github.com/hakan0363/helpdesk/pull/50)) and the acceptance tests for the three usage scenarios ([PR #74](https://github.com/hakan0363/helpdesk/pull/74)). I reviewed the pull requests of İsmail Esat Uluöz, for example [PR #65](https://github.com/hakan0363/helpdesk/pull/65). There, a user ID with a space made a ticket invisible for its requester; it was fixed with a new test.
+I also worked on code: the rule for who may change the status in one TDD cycle ([PR #35](https://github.com/hakan0363/helpdesk/pull/35)), the status endpoint ([PR #50](https://github.com/hakan0363/helpdesk/pull/50)) and the acceptance tests for the three usage scenarios ([PR #74](https://github.com/hakan0363/helpdesk/pull/74)). I reviewed the pull requests of İsmail Esat Uluöz, for example [PR #65](https://github.com/hakan0363/helpdesk/pull/65). There, a user ID with a space made a ticket invisible for its requester; it was fixed with a new test. In [PR #39](https://github.com/hakan0363/helpdesk/pull/39) I found a wrong Review time for HD-27: 48.4 hours instead of 25.1 at the end of week 3.
 
 **What was difficult.** The hardest part for me was deciding which features to leave out before the code freeze. I had to balance customer expectations, dependencies between cards and the time the team had left to finish the main workflow.
 
@@ -239,6 +241,10 @@ I also worked on code: the rule for who may change the status in one TDD cycle (
 
 **Contribution.** I was responsible for the architecture and the UML models: the repository skeleton (HD-15), the technology decision (HD-17), the architecture decisions and the API list (HD-56), and the use case, class and state diagrams with their updates (HD-18, HD-19, HD-38, HD-47, HD-63, HD-68, HD-76). My code cards were the assignment rules (HD-6, HD-46), storing technicians and the assignee (HD-61), the assignment endpoint (HD-62) and the comments (HD-33). I also did the setup trial with the quick-start guide (HD-85) and reviewed pull requests, most of them on the requirements.
 
+**Requirements.** In the review of [PR #4](https://github.com/hakan0363/helpdesk/pull/4) I noticed that reassigning a ticket to the technician who already holds it was not defined. The customer answered this, and SR-10 now rejects it.
+
+**Reviews.** I reviewed the pull requests of Mehmet Balcı. In [PR #41](https://github.com/hakan0363/helpdesk/pull/41) I found that a late P1 ticket could enter IN_PROGRESS without an escalation record; SR-16 now requires this record.
+
 **What was difficult.** Keeping the diagrams in line with the project. The requirements and the code kept changing, and I had to update the class diagram four times after its first version. CR-02 was the hardest change for the design: we had treated the requester as a role, but it is a relation between a user and one ticket.
 
 **What I learned.** Green tests do not mean that a rule is complete. In [PR #32](https://github.com/hakan0363/helpdesk/pull/32) a ticket could be assigned to an empty technician ID, and in [PR #68](https://github.com/hakan0363/helpdesk/pull/68) a comment could get a time from before the reopen that allowed it. All tests were green both times; İbrahim As found the problems in review.
@@ -249,6 +255,10 @@ I also worked on code: the rule for who may change the status in one TDD cycle (
 
 **Contribution.** I was responsible for the test strategy, the coverage report, the defect log and the test evidence (HD-21, HD-22, HD-23, HD-84). My code cards were ticket creation (HD-5), the response deadline and SLA breaches (HD-9, HD-35, HD-41), the ticket history (HD-45), access by role (HD-49), the queue timing test (HD-52), escalation (HD-67), the dashboard (HD-36, HD-37) and the ticket page (HD-71, HD-80). I was also responsible for the sequence diagrams (HD-39, HD-77) and the Kanban policies v0.7 (HD-89), and I reviewed the pull requests of Tufan Sengel. I also rehearsed the customer demo on PostgreSQL (HD-92).
 
+**Requirements.** Tufan Sengel and I proposed testing NFR-01 with 10,000 tickets, and the team agreed. In [PR #23](https://github.com/hakan0363/helpdesk/pull/23) I asked for a clearer wording of D-12 so that it matched SR-06.
+
+**Reviews.** I reviewed the pull requests of Tufan Sengel, and two of Mehmet Balcı ([PR #70](https://github.com/hakan0363/helpdesk/pull/70) and [PR #74](https://github.com/hakan0363/helpdesk/pull/74)). In [PR #32](https://github.com/hakan0363/helpdesk/pull/32) I found that a ticket could be assigned to an empty technician ID, and it was fixed with regression tests before the merge.
+
 **What was difficult.** This was the first time I worked test-first for most of my features, so I had to approach the development differently. Before I could write some of the tests, I had to talk to my teammates and settle the exact rules with them. Setting the response deadline of a ticket was one of the hard parts. In the end, the soft skills were harder for me than the development itself.
 
 **What I would do differently.** I would make a much better plan at the start and keep the communication in the team strong from the first day.
@@ -256,6 +266,10 @@ I also worked on code: the rule for who may change the status in one TDD cycle (
 ### Ahmet Hakan Yıldırım (DevOps and CI Lead)
 
 **Contribution.** I set up the branch and pull request rules (HD-12, HD-14), the CI pipeline (HD-13), the Docker image and the seed data (HD-40), the Turkish locale test run and the retries (HD-54), and the deployment and rollback (HD-65). My code cards were the reopen rules (HD-10, HD-55) and the reopen endpoint (HD-64). I also fixed the locale defect in the seed data test (HD-44), observed the usability check (HD-53) and wrote the evidence index (HD-86).
+
+**Requirements.** For SR-13 I asked in [PR #12](https://github.com/hakan0363/helpdesk/pull/12) for the exact limit in the test strategy: reopening is accepted 240:00:00 after closing and rejected at 240:00:01. I then built the reopen rules with these limits (HD-10).
+
+**Reviews.** I reviewed the pull requests of İbrahim As. In [PR #45](https://github.com/hakan0363/helpdesk/pull/45) I found that the SLA breach was lost when the priority of an overdue ticket was lowered (SR-07); he fixed it before the merge.
 
 **What was difficult.** Three things took the most effort:
 
@@ -273,6 +287,10 @@ I also worked on code: the rule for who may change the status in one TDD cycle (
 ### İsmail Esat Uluöz (Service Delivery Manager, Flow Lead)
 
 **Contribution.** I was responsible for the board, the Kanban policies, the weekly metrics, the meeting records and the risk register (HD-4, HD-16, HD-24, HD-31, HD-43, HD-59, HD-60, HD-66, HD-75). I also had four code cards: the status transition rules (HD-7), taking the requester from the header (HD-69), creating a ticket for another user (HD-73) and the requester rules for technicians and the IT manager (HD-74).
+
+**Requirements.** For SR-05 I added the decision table with all 36 status pairs to the project and noted which category changes are not a status transition. For CR-02 I proposed to split the work into two cards (HD-73 and HD-74), so that the first part could be merged before the code freeze.
+
+**Reviews.** I reviewed the pull requests of Ahmet Hakan Yıldırım, for example [PR #62](https://github.com/hakan0363/helpdesk/pull/62), [PR #66](https://github.com/hakan0363/helpdesk/pull/66) and [PR #77](https://github.com/hakan0363/helpdesk/pull/77). In [PR #66](https://github.com/hakan0363/helpdesk/pull/66) I asked him to state that the three users of the usability check were from outside the team and used the system for the first time.
 
 **What was difficult.** The Review column was full very often, and by our own rule nobody should start new work then. Following pull requests and reviews that were waiting took a lot of attention. It was also hard to coordinate the team and work on my own code cards at the same time.
 
