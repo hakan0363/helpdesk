@@ -8,6 +8,7 @@ set separator none
 '             TicketUrgency, TicketPriority.from instead of a separate PriorityMatrix).
 ' 2026-12-22: rule classes, Technician and optional history values aligned with main @ bac442c (HD-63).
 ' 2026-12-23: ResponseDeadline, SLA breach and escalation record added, SR-16 / CR-01 (HD-68).
+' 2026-12-26: creator, ChangeType.CREATION and OWN_TICKET added, SR-17 / CR-02 (HD-76).
 ' Package com.ithelpdesk.domain - plain Java 21, no framework (checked by an ArchUnit test)
 
 title IT Help Desk - Domain Class Diagram (draft v0.1, HD-19)
@@ -15,7 +16,7 @@ title IT Help Desk - Domain Class Diagram (draft v0.1, HD-19)
 skinparam classAttributeIconSize 0
 hide empty members
 skinparam nodesep 70
-skinparam ranksep 90
+skinparam ranksep 100
 skinparam minClassWidth 170
 
 ' --- Stored without a domain class (EscalationRepository) ---
@@ -91,6 +92,14 @@ package "com.ithelpdesk.domain" {
     role TECHNICIAN.
   end note
 
+  note bottom of User
+    SR-17: the requester and the creator are
+    the same user, unless the IT manager creates
+    the ticket for another user.
+    The requester is recognised by the user ID,
+    not by the role.
+  end note
+
   enum Role {
     REQUESTER
     TECHNICIAN
@@ -155,6 +164,9 @@ package "com.ithelpdesk.domain" {
     changedBy empty = SYSTEM (SR-08).
     First assignment: no oldValue.
     Assignee cleared: no newValue.
+    CREATION (SR-17): first entry, built from
+    the stored creator when the history is
+    read; not stored in ticket_history.
   end note
 
   enum ChangeType {
@@ -162,6 +174,7 @@ package "com.ithelpdesk.domain" {
     PRIORITY
     CATEGORY
     ASSIGNMENT
+    CREATION
   }
 
 
@@ -208,6 +221,7 @@ package "com.ithelpdesk.domain" {
     NOT_QUALIFIED
     CAPACITY_REACHED
     SAME_TECHNICIAN
+    OWN_TICKET
   }
   note bottom of AssignmentPolicy
     SR-10 (HD-6, HD-46, Tufan).
@@ -215,37 +229,36 @@ package "com.ithelpdesk.domain" {
     configuration, not hard-coded.
     The caller counts the active tickets
     (ASSIGNED, IN_PROGRESS).
+    OWN_TICKET (HD-74) is checked first:
+    never assigned to its own requester.
   end note
 }
 
 
 ' --- Associations with multiplicities ---
-Ticket "1" *-left- "0..*" EscalationRecord : escalations >
-Ticket "1" *-- "0..*" Breach : SLA breaches >
-Ticket "1" *-- "1" ResponseDeadline : current cycle >
-Ticket "0..*" -down-> "0..1    " Technician : assignee >
-Ticket "0..*" -down-> "1" User : requester >
-Ticket "0..*" -right-> "1" TicketCategory : category >
+' The order of the lines and the spaces inside the labels keep the multiplicities apart in the smetana layout.
+Ticket .up.> TicketPriority
 User "0..*" -down-> "1" Role : role >
-Technician "0..*" -up-> "0..*" TicketCategory : categories >
-
-Ticket "1" *-down- "0..*" StatusHistory : history >
-StatusHistory "0..*" -down-> "0..1    " User : changedBy >
+AssignmentPolicy .down.> Technician
+AssignmentPolicy .down.> Ticket
+Ticket .up.> TicketImpact
 StatusHistory -down-> "1" ChangeType
-
+Ticket "          0..*" -down-> "0..1    " Technician : assignee >
+StatusTransitionRule .down.> TransitionReason
+Ticket "1" *-- "0..*" Breach : SLA breaches >
+Ticket "            0..*    " -down-> "1    " User : creator >
+StatusTransitionRule .left.> TicketStatus : SR-05
+Ticket .up.> TicketStatus
+Ticket "1" *-- "1" ResponseDeadline : current cycle >
+Ticket "        0..*" -right-> "1" TicketCategory : category >
+Ticket "    0..*    " -down-> "1            " User : requester >
+Ticket "1        " *-down- "0..*" StatusHistory : history >
+StatusHistory "0..*" -down-> "0..1    " User : changedBy >
 Ticket "1" *-right- "0..*" Comment : comments >
 User "1" <-right- "0..*" Comment : < author
-
-
 Ticket .up.> TicketUrgency
-Ticket .up.> TicketImpact
-Ticket .up.> TicketPriority
-Ticket .up.> TicketStatus
-
-StatusTransitionRule .left.> TicketStatus : SR-05
-StatusTransitionRule .down.> TransitionReason
-AssignmentPolicy .down.> Ticket
-AssignmentPolicy .down.> Technician
+Ticket "1" *-left- "0..*" EscalationRecord : escalations >
+Technician "0..*" -up-> "0..*" TicketCategory : categories >
 AssignmentPolicy .right.> AssignmentDecision
 AssignmentDecision .right.> AssignmentRejection
 
