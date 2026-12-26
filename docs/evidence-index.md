@@ -59,6 +59,7 @@ These two rows are completed on `main` after the tag v1.0, because a commit cann
 | Test reports | Artifacts `junit-reports` and `jacoco-report` of each CI run, for example [CI #500](https://github.com/hakan0363/helpdesk/actions/runs/51916876222) (365 tests passed) |
 | Response time of the ticket queue (NFR-01) | [nfr-01-queue.md](nfr-01-queue.md) |
 | Usability check with first-time users (NFR-02) | [nfr-02-usability.md](nfr-02-usability.md) |
+| Demo rehearsal on PostgreSQL with screenshots (HD-92) | [demo-rehearsal.md](demo-rehearsal.md) |
 | Defect log | [defect-log.md](defect-log.md) |
 
 ## CI history
