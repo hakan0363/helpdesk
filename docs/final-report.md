@@ -247,7 +247,7 @@ I also worked on code: the rule for who may change the status in one TDD cycle (
 
 ### İbrahim As (Test and Quality Lead)
 
-**Contribution.** I was responsible for the test strategy, the coverage report, the defect log and the test evidence (HD-21, HD-22, HD-23, HD-84). My code cards were ticket creation (HD-5), the response deadline and SLA breaches (HD-9, HD-35, HD-41), the ticket history (HD-45), access by role (HD-49), the queue timing test (HD-52), escalation (HD-67), the dashboard (HD-36, HD-37) and the ticket page (HD-71, HD-80). I was also responsible for the sequence diagrams (HD-39, HD-77) and the Kanban policies v0.7 (HD-89), and I reviewed the pull requests of Tufan Sengel.
+**Contribution.** I was responsible for the test strategy, the coverage report, the defect log and the test evidence (HD-21, HD-22, HD-23, HD-84). My code cards were ticket creation (HD-5), the response deadline and SLA breaches (HD-9, HD-35, HD-41), the ticket history (HD-45), access by role (HD-49), the queue timing test (HD-52), escalation (HD-67), the dashboard (HD-36, HD-37) and the ticket page (HD-71, HD-80). I was also responsible for the sequence diagrams (HD-39, HD-77) and the Kanban policies v0.7 (HD-89), and I reviewed the pull requests of Tufan Sengel. I also rehearsed the customer demo on PostgreSQL (HD-92).
 
 **What was difficult.** This was the first time I worked test-first for most of my features, so I had to approach the development differently. Before I could write some of the tests, I had to talk to my teammates and settle the exact rules with them. Setting the response deadline of a ticket was one of the hard parts. In the end, the soft skills were harder for me than the development itself.
 
