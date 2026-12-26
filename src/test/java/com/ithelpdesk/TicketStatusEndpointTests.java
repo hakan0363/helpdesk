@@ -76,6 +76,32 @@ class TicketStatusEndpointTests {
 		assertThat(historyEntries()).isOne();
 	}
 
+	/** HD-74 (SR-17): the requester is recognised by the user ID, whatever their role is. */
+	@ParameterizedTest
+	@CsvSource({"tech-2, TECHNICIAN", "manager, IT_MANAGER"})
+	void requesterWithAnotherRoleClosesTheirOwnTicket(String requester, String role) throws Exception {
+		given("RESOLVED");
+		database.update("update tickets set requester_id = ? where id = ?", requester, ticketId);
+
+		change("CLOSED", requester, role).andExpect(status().isOk())
+				.andExpect(jsonPath("$.status").value("CLOSED"));
+
+		assertThat(storedStatus()).isEqualTo("CLOSED");
+	}
+
+	/** HD-74 (SR-17): creating a ticket for alice does not make the IT manager its requester. */
+	@Test
+	void onlyTheRequesterClosesATicketThatTheItManagerCreatedForThem() throws Exception {
+		given("RESOLVED");
+		database.update("update tickets set creator_id = 'manager', creator_role = 'IT_MANAGER' where id = ?", ticketId);
+
+		change("CLOSED", "manager", "IT_MANAGER").andExpect(status().isForbidden());
+		assertUnchanged("RESOLVED");
+
+		change("CLOSED", "alice", "REQUESTER").andExpect(status().isOk());
+		assertThat(storedStatus()).isEqualTo("CLOSED");
+	}
+
 	@Test
 	void closingStoresTheClosingTime() throws Exception {
 		given("RESOLVED");
