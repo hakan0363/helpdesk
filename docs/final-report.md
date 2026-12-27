@@ -52,7 +52,7 @@ On 2026-12-21 the team set a code freeze for 2026-12-29 and reduced the scope ([
 
 On 2026-12-24 we told the customer what was left out. The customer needed the SLA breach list and comments most, and both were added before the freeze.
 
-There is no login, and the dashboard is available through the API only. The details are in the [SRS](requirements/srs.md), sections 6.7 and 8.
+There is no login. The web page shows only the SLA breaches of the dashboard; the other numbers are available through the API. The details are in the [SRS](requirements/srs.md), sections 6.7 and 8.
 
 ### 1.5 Customer acceptance
 
@@ -78,7 +78,7 @@ The two requirement changes show how the design worked. For the escalation (CR-0
 - Most automated tests use H2 in PostgreSQL mode. PostgreSQL itself is used in the CI smoke test and in the NFR-01 measurement, so differences between the two can stay hidden.
 - ArchUnit checks only the `domain` package. The other layer rules are kept by code review.
 - Some permission checks for the IT manager are in the controller or the services, not in `domain`. Which tickets a user may see is decided by the query in `TicketRepository`, so a change of this rule is a change outside `domain`, as in CR-02.
-- What the web page does in the browser was checked by hand and with AI tools; the automated test only checks that the page is delivered. The dashboard is available only through the API.
+- What the web page does in the browser was checked by hand and with AI tools; the automated test only checks that the page is delivered. The web page shows only the SLA breaches of the dashboard; the other numbers are available through the API.
 
 ## 3. Testing results
 
@@ -201,7 +201,7 @@ TO DO (İsmail Esat Uluöz): update after the final status of the risks is set w
 - The IT manager cannot change a derived priority or the category of a ticket, because there are no endpoints for it (SR-04, SR-15; [SRS 8.3](requirements/srs.md)).
 - Resolved tickets are not closed automatically after 120 hours (SR-08; [SRS 8.3](requirements/srs.md)).
 - There is no login: any client can send any user ID and role, and the system does not check whether a requester exists ([SRS 6.7](requirements/srs.md), AD-1 in the [architecture decisions](architecture/architecture-decisions.md)).
-- The dashboard is available through the API only, not on the web page ([SRS 8.3](requirements/srs.md)).
+- The web page shows only the SLA breaches of the dashboard; the other numbers are available through the API ([SRS 8.3](requirements/srs.md)).
 
 **Testing**
 
@@ -253,7 +253,7 @@ I also worked on code: the rule for who may change the status in one TDD cycle (
 
 ### İbrahim As (Test and Quality Lead)
 
-**Contribution.** I was responsible for the test strategy, the coverage report, the defect log and the test evidence (HD-21, HD-22, HD-23, HD-84). My code cards were ticket creation (HD-5), the response deadline and SLA breaches (HD-9, HD-35, HD-41), the ticket history (HD-45), access by role (HD-49), the queue timing test (HD-52), escalation (HD-67), the dashboard (HD-36, HD-37) and the ticket page (HD-71, HD-80). I was also responsible for the sequence diagrams (HD-39, HD-77) and the Kanban policies v0.7 (HD-89), and I reviewed the pull requests of Tufan Sengel. I also rehearsed the customer demo on PostgreSQL (HD-92).
+**Contribution.** I was responsible for the test strategy, the coverage report, the defect log and the test evidence (HD-21, HD-22, HD-23, HD-84). My code cards were ticket creation (HD-5), the response deadline and SLA breaches (HD-9, HD-35, HD-41), the ticket history (HD-45), access by role (HD-49), the queue timing test (HD-52), escalation (HD-67), the dashboard (HD-36, HD-37) and the ticket page (HD-71, HD-80, HD-93, HD-94). I was also responsible for the sequence diagrams (HD-39, HD-77) and the Kanban policies v0.7 (HD-89), and I reviewed the pull requests of Tufan Sengel. I also rehearsed the customer demo on PostgreSQL (HD-92).
 
 **Requirements.** Tufan Sengel and I proposed testing NFR-01 with 10,000 tickets, and the team agreed. In [PR #23](https://github.com/hakan0363/helpdesk/pull/23) I asked for a clearer wording of D-12 so that it matched SR-06.
 
@@ -304,7 +304,7 @@ Every use is recorded in the [AI assistance log](ai-assistance-log.md).
 
 **Tufan Sengel:** I used Claude Code to draft tests, code, diagrams and document texts for my cards, to compare documents with the code, and to prepare my reviews. In the setup trial it also ran the steps while I watched. I made the design decisions with the team and approved the plan of the larger cards before the work started. For my code cards from HD-46 on, I ran the failing tests myself before the code was written. I checked the diagrams against the register, and the review of İbrahim As still found mistakes that the tool and I had missed.
 
-**İbrahim As:** The log lists OpenAI Codex for 15 of my 20 cards and Claude for 4. Codex helped to turn the acceptance criteria into tests, to write code and to draft documents and diagrams. Claude helped with the last ticket page changes, the test evidence, the Kanban policies, my reviews and this report section. My part was to choose and agree the scope of the cards, check the acceptance criteria and CI results, decide on review comments and try the ticket page myself. The log says for each card what I checked and what the tool checked.
+**İbrahim As:** The log lists OpenAI Codex for 15 of my 22 cards and Claude for 6. Codex helped to turn the acceptance criteria into tests, to write code and to draft documents and diagrams. Claude helped with the last ticket page changes, the test evidence, the Kanban policies, my reviews and this report section. My part was to choose and agree the scope of the cards, check the acceptance criteria and CI results, decide on review comments and try the ticket page myself. The log says for each card what I checked and what the tool checked.
 
 **Ahmet Hakan Yıldırım:** I used Claude Code to draft the CI workflow, the Docker and deployment files, tests and code for my cards, documents, pull request texts and review comments, and this report section. I ran the builds, the deployment and the rollback myself, and the usability check was done with real people.
 
