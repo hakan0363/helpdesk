@@ -20,15 +20,15 @@ Files: `use-case-diagram.puml` (source), `use-case-diagram.svg` and `use-case-di
 | UC01 | Submit service request | Requester (every user, for themselves) | UR-01, SR-01, SR-02, SR-17 | 1 Create | HD-5, HD-73 |
 | UC02 | Derive priority (include) | — | SR-03 | 2 Classification/priority | HD-5 |
 | UC03 | Override priority with reason | IT Manager | SR-04 | 2 | HD-50, not in v1.0 |
-| UC04 | Assign ticket | IT Manager | UR-03, SR-10 | 3 Assignment | HD-6 |
-| UC05 | Reassign ticket | IT Manager | SR-05, SR-10 | 3 | HD-6, HD-7 |
-| UC06 | Check technician eligibility: category, capacity, not the requester of the ticket (include) | — | SR-10 | 3 | HD-6 |
+| UC04 | Assign ticket | IT Manager | UR-03, SR-10 | 3 Assignment | HD-6, HD-46, HD-62 |
+| UC05 | Reassign ticket | IT Manager | SR-05, SR-10 | 3 | HD-6, HD-7, HD-46, HD-62 |
+| UC06 | Check technician eligibility: category, capacity, not the requester of the ticket (include) | — | SR-10 | 3 | HD-6, HD-74 |
 | UC07 | Start work on ticket | Technician | SR-05, SR-06 | 4 Status | HD-7, HD-8 |
 | UC08 | Resolve ticket | Technician | UR-04, SR-06 | 4 | HD-7, HD-8 |
-| UC09 | Close resolved ticket | Requester | UR-05, SR-06 | 4 | HD-8 |
-| UC10 | Reopen ticket | Requester | UR-05, SR-13 | 4 | HD-10 |
+| UC09 | Close resolved ticket | Requester | UR-05, SR-06 | 4 | HD-8, HD-57, HD-74 |
+| UC10 | Reopen ticket | Requester | UR-05, SR-13 | 4 | HD-10, HD-64, HD-74 |
 | UC11 | Auto-close after 120 h | SYSTEM | SR-08 | 4 | HD-51, not in v1.0 |
-| UC12 | Change status: validate transition + record history (include) | — | SR-05, SR-09 | 4 | HD-7 |
+| UC12 | Change status: validate transition + record history (include) | — | SR-05, SR-09 | 4 | HD-7, HD-45 |
 | UC13 | View tickets and history | all three | UR-02, SR-11 | 5 Dashboard/visibility | HD-49, HD-74 |
 | UC14 | View service dashboard | IT Manager | UR-06, SR-12 | 5 | HD-36, HD-37 |
 | UC15 | Mark overdue tickets | SYSTEM | SR-07 | 5 | HD-9 |
@@ -75,7 +75,7 @@ Every UR (01–06) and every functional SR (01–17) appears at least once (SR-1
 - **Reason:** requests by phone or in person must not get lost, and it must stay visible who created a ticket (CR-02 in `docs/requirements/change-log.md`, SR-17).
 - **Requester rights:** closing and reopening belong to the stored requester, not to the creator. The requester is recognised by the user ID, not by the role.
 - **State of the code:** everything in this section is on `main` @ `129a3b0`: creating for another user (HD-73); closing and reopening by user ID, the view of a technician on the own tickets and the check in UC06 (HD-74).
-- **What stays the same:** the ticket lifecycle; there is no new status, so the state diagram is unchanged.
+- **What stays the same:** the ticket lifecycle; there is no new status and no new transition. The state diagram only names who can create a ticket.
 
 ## Change log
 - 2026-12-26 (HD-76): added UC20 "Create ticket for another user" (SR-17, CR-02) for the IT Manager; it extends UC01. Technician and IT Manager are generalized to Requester. The visibility note names the own tickets of a technician (SR-11). UC06 names the rule that a ticket is never assigned to its own requester (SR-10), and the UC19 note says "assigned ticket" instead of "own ticket" (review of PR #69). Source: register v0.4 on `main` @ `129a3b0`.
