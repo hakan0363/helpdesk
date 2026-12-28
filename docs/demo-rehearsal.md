@@ -1,4 +1,6 @@
-# Demo rehearsal on PostgreSQL (HD-92)
+# Demo rehearsal on PostgreSQL (HD-92, HD-95)
+
+The first part records the rehearsal of 26 December 2026 (HD-92). The changed steps were repeated on the frozen version: [Repeat on the frozen version](#repeat-on-the-frozen-version-hd-95).
 
 On 26 December 2026 the steps of the customer demo were done by hand on the web page, with Docker Compose and PostgreSQL. Every step gave the expected result. No defect was found, so no defect card was opened.
 
@@ -48,4 +50,47 @@ The dashboard also showed 16 waiting tickets, 3 overdue tickets and 3 SLA breach
 
 - One person and one run. The expected results were known before the steps, so this is not a usability check.
 - The end of the reopening time (240 hours) was not tried. It is covered by automated tests.
-- Two demo tickets have only placeholder text as description.
+- Two demo tickets have only placeholder text as description. The repeat below has new screenshots with a real description.
+
+## Repeat on the frozen version (HD-95)
+
+HD-93 and HD-94 changed the page after the rehearsal above. The changed steps were repeated by hand on the frozen version: the close and reopen buttons in every status and the SLA breach list. Every step gave the expected result. No defect was found, so no defect card was opened.
+
+| Item | Value |
+| --- | --- |
+| Member | İbrahim As |
+| Who did what | İbrahim As started the system, did every step on the page himself and took the screenshots. Claude prepared the steps with the expected results from the code and the demo data, compared the screenshots with them and drafted this record |
+| Revision | [70ae3ec](https://github.com/hakan0363/helpdesk/commit/70ae3ec) (`main`). The team brought the code freeze forward from 29 December to the evening of 28 December 2026 and chose this commit for the check |
+| Environment | GitHub Codespaces, `docker compose up -d --build --wait`, PostgreSQL 17 (`postgres:17-alpine`), new database with the 15 demo tickets ([system start](demo-rehearsal/17-frozen-system-start.png)) |
+| Time | 28 December 2026, about 23:16, to 29 December 2026, about 00:02 (UTC+3) |
+
+### Close and reopen buttons (HD-93)
+
+`demo-requester-01` created the Network ticket "No network connection in room 112" (Single user, High: P3). Each row shows the page of this requester.
+
+| Status | Close ticket | Reopen ticket | Result | Screenshot |
+| --- | --- | --- | --- | --- |
+| Open | Not shown | Not shown | As expected | [Open, the created ticket](demo-rehearsal/18-buttons-open.png) |
+| Assigned | Not shown | Not shown | As expected | [Assigned](demo-rehearsal/19-buttons-assigned.png) |
+| In progress | Not shown | Not shown | As expected | [In progress](demo-rehearsal/20-buttons-in-progress.png) |
+| Resolved | Shown | Shown | As expected | [Resolved](demo-rehearsal/21-buttons-resolved.png) |
+| Closed | Not shown | Shown | As expected | [Closed](demo-rehearsal/22-buttons-closed.png) |
+| Reopened | Not shown | Not shown | As expected | [Reopened](demo-rehearsal/23-buttons-reopened.png) |
+
+The ticket was closed and reopened with these buttons. The reopening removed the technician and set a new response deadline. The screenshots of Assigned, In progress and Resolved were taken in the second cycle, after the reopening, because the first ones showed the page of the IT manager or the technician.
+
+### SLA breach list (HD-94)
+
+| Check | Expected result | Real result | Screenshot |
+| --- | --- | --- | --- |
+| The IT manager opens the page before 23:46 | Total 3: "Email client crashes after update" (P2), "Printer prints blank pages" (P3) and "Question about software licence" (P4), one breach each | As expected | [Three breaches](demo-rehearsal/24-sla-list-three.png) |
+| The page is loaded again after 23:46, the response deadline of the P1 ticket "Office network down on floor 2" | Total 4: this ticket is added | As expected | [Four breaches](demo-rehearsal/25-sla-list-four.png) |
+| The list with four breaches is compared with `GET /api/dashboard` | The same total, titles, statuses, priorities and numbers of breaches | As expected | [API output](demo-rehearsal/26-sla-api-four.png), shortened with `jq` |
+| `demo-technician-01` opens the page | No list | As expected | [Technician](demo-rehearsal/27-technician-no-sla-list.png) |
+| `demo-requester-01` opens the page | No list | As expected | [Requester](demo-rehearsal/28-requester-no-sla-list.png) |
+
+### Limits of the repeat
+
+- One person and one run, with the expected results known before the steps.
+- Only the changed steps were repeated. The other steps of the rehearsal were not done again on `70ae3ec`; HD-93 and HD-94 did not change the server.
+- The messages for an empty list and for a failed request were not tried in this run.
