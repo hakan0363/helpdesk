@@ -83,7 +83,7 @@ Six-week course project, five students, Kanban. The MVP has five capabilities: c
 | GitHub Actions | Maven, JUnit, ArchUnit, JaCoCo | The job `build-and-test` runs the Maven Wrapper: all tests under `tr-TR`, then `clean verify` |
 | JUnit and JaCoCo reports | Pull request and CI run | The test results are published as a check; both reports are artifacts of the run |
 | `build-and-test` | `docker-image` | The image is built only when all tests passed |
-| `docker-image` | Docker Compose, PostgreSQL, Flyway | The image is started with PostgreSQL; Flyway creates the schema; then the health check, the seed data and the ticket queue are checked |
+| `docker-image` | Docker Compose, PostgreSQL, Flyway | The image is started with PostgreSQL; Flyway creates the schema; then the health endpoint is checked, the seed ticket counts are printed and the ticket queue is measured |
 | CI on `main` | GitHub Container Registry | The image is pushed with the commit SHA as tag |
 | GitHub Container Registry | Local test environment | `deploy/deploy.ps1` pulls the image of one commit and starts it with Docker Compose ([release-and-deployment.md](../release-and-deployment.md)) |
 | CI result | Merge into `main` | Branch protection requires both jobs to be green |

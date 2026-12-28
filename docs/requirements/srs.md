@@ -2,12 +2,12 @@
 
 | | |
 | --- | --- |
-| Card | HD-26 (part 1), HD-27 (section 5), HD-58 (CR-01), HD-48 (cards and tests in section 5), HD-72 (CR-02), HD-28 (section 6), HD-82 (sections 4, 7, 8 and 9), HD-81 (cards and tests in section 5) |
+| Card | HD-26 (part 1), HD-27 (section 5), HD-58 (CR-01), HD-48 (cards and tests in section 5), HD-72 (CR-02), HD-28 (section 6), HD-82 (sections 4, 7, 8 and 9), HD-81 (cards and tests in section 5), HD-91 (NFR-04 and check after the code freeze) |
 | Owner | Mehmet Balcı (Service Request Manager) |
-| Version | 0.6 |
+| Version | 0.7 |
 | Status | Draft |
 | Basis | Requirements baseline v0.4 ([`requirements-register.md`](requirements-register.md); v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58; SR-17 added by CR-02, HD-72) |
-| Date | 2026-12-26 |
+| Date | 2026-12-29 |
 
 The structure follows the requirements document structure of Sommerville, *Software Engineering*, chapter 4. Requirement IDs and values come from `requirements-register.md`; if this document and the register differ, the register is correct and this document must be fixed.
 
@@ -111,7 +111,7 @@ The system is one Spring Boot application with one PostgreSQL database. It serve
 
 | Part | Responsibility | Requirements it supports |
 | --- | --- | --- |
-| Web page (`static/`) | Lets a user choose an ID and a role, and work with tickets and comments. It contains no business rule; the API checks every rule | UR-01 to UR-05 |
+| Web page (`static/`) | Lets a user choose an ID and a role, and work with tickets and comments; shows the SLA breaches to the IT manager. It contains no business rule; the API checks every rule | UR-01 to UR-06 |
 | `controller` | HTTP endpoints, reading the actor from the headers, turning rejections into status codes | NFR-03, AD-1 |
 | `service` | One transaction per action: load the data, ask the domain rules, store the result and the history | SR-09 |
 | `domain` | The business rules in plain Java, without a framework (AD-2) | SR-01, SR-03, SR-05 to SR-07, SR-10, SR-13, SR-14, SR-16 |
@@ -131,7 +131,7 @@ Three decisions affect the requirements directly:
 
 This section lists the system requirements SR-01 to SR-17 of [requirements register v0.4](requirements-register.md) (v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58; SR-17 added by CR-02, HD-72). Statement, priority, dependencies, verification method and source are copied from the register without change; if this section and the register differ, the register is correct and this section must be fixed.
 
-**Cards** and **Tests** show the state of `main` on 2026-12-26 (`84ea2f1`). A card that is not Done shows its status. "Missing" names the part of a statement that a user cannot reach in this release (see 8.3). The full trace with design and CI evidence is in the [traceability matrix](traceability-matrix.md).
+**Cards** and **Tests** show the state of `main` at the code freeze of 2026-12-28 (`70ae3ec`). A card that is not Done shows its status. "Missing" names the part of a statement that a user cannot reach in this release (see 8.3). The full trace with design and CI evidence is in the [traceability matrix](traceability-matrix.md).
 
 ### 5.2 SR-01 Create a ticket with the required fields
 
@@ -200,7 +200,7 @@ All 9 cells confirmed by the role-player (Interview 01, F6).
 | Depends on | SR-02, SR-15 |
 | Verification | Unit test per transition |
 | Source | Domain; Interview 01 (F1); Customer review 1 (follow-up round 1, item 1) |
-| Cards | HD-7, HD-46, HD-57, HD-62, HD-64, HD-34 (Backlog, out of scope for this release) |
+| Cards | HD-7, HD-46, HD-57, HD-62, HD-64, HD-93 (web page), HD-34 (Backlog, out of scope for this release) |
 | Tests | [`StatusTransitionRuleTest`](../../src/test/java/com/ithelpdesk/domain/StatusTransitionRuleTest.java): all 36 status pairs. [`TicketStatusEndpointTests`](../../src/test/java/com/ithelpdesk/TicketStatusEndpointTests.java), [`TicketAssignmentTests`](../../src/test/java/com/ithelpdesk/TicketAssignmentTests.java) and [`TicketReopenEndpointTests`](../../src/test/java/com/ithelpdesk/TicketReopenEndpointTests.java): the transitions through the API; a transition that is not allowed gives 409 and changes nothing. [`UsageScenarioTests`](../../src/test/java/com/ithelpdesk/UsageScenarioTests.java): REOPENED → ASSIGNED. Missing: the two returns to OPEN work only in the rule, because the category change (HD-34) does not exist |
 
 Allowed transitions (11; every other combination is rejected and the status stays unchanged):
@@ -302,8 +302,8 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-07, SR-10 |
 | Verification | Acceptance test |
 | Source | UIUC reporting; Customer review 1 (answer 24, follow-up round 1, item 3; follow-up rounds 2 and 3) |
-| Cards | HD-36, HD-37 (breach total and list) |
-| Tests | [`DashboardTests`](../../src/test/java/com/ithelpdesk/DashboardTests.java): counts by status, overdue list, active tickets per technician, waiting time from creation or the latest reopen, total of breaches and each affected ticket once. Available through the API |
+| Cards | HD-36, HD-37 (breach total and list), HD-94 (breach list on the web page) |
+| Tests | [`DashboardTests`](../../src/test/java/com/ithelpdesk/DashboardTests.java): counts by status, overdue list, active tickets per technician, waiting time from creation or the latest reopen, total of breaches and each affected ticket once. Available through the API; the web page shows the breach total and list, checked by hand ([record](../demo-rehearsal.md#repeat-on-the-frozen-version-hd-95)) |
 
 ### 5.14 SR-13 Reopen a ticket
 
@@ -314,7 +314,7 @@ The full 6 × 6 matrix is in the [status transition decision table](../architect
 | Depends on | SR-05, SR-06 |
 | Verification | Unit test with controlled clock (240:00:00, 240:00:01) |
 | Source | Domain; Interview 01 (answer 12, F3); Customer review 1 (answer 5) |
-| Cards | HD-10, HD-55, HD-64, HD-74 |
+| Cards | HD-10, HD-55, HD-64, HD-74, HD-93 (web page) |
 | Tests | [`ReopenPolicyTest`](../../src/test/java/com/ithelpdesk/domain/ReopenPolicyTest.java): limit of 2, 240 h boundary, assignee cleared. [`TicketReopenEndpointTests`](../../src/test/java/com/ithelpdesk/TicketReopenEndpointTests.java): the same limits through the API, only for the original requester. [`UsageScenarioTests`](../../src/test/java/com/ithelpdesk/UsageScenarioTests.java): scenario 3, the window counts from the latest closing |
 
 ### 5.15 SR-14 Comments
@@ -378,14 +378,14 @@ Questions Q1 to Q17 of the register are answered; their answers are part of the 
 
 ### 6.1 How to read this section
 
-Statement, priority, dependencies, verification method and source of NFR-01 to NFR-04 and ODR-01 are copied from [requirements register v0.4](requirements-register.md) without change; if this section and the register differ, the register is correct and this section must be fixed. **Check** and **Limits** show the state of `main` on 2026-12-26 (`129a3b0`).
+Statement, priority, dependencies, verification method and source of NFR-01 to NFR-04 and ODR-01 are copied from [requirements register v0.4](requirements-register.md) without change; if this section and the register differ, the register is correct and this section must be fixed. **Check** and **Limits** show the state of `main` at the code freeze of 2026-12-28 (`70ae3ec`).
 
 | ID | Quality | Checked in this release? | Result |
 | --- | --- | --- | --- |
 | NFR-01 | Performance | Yes, timing test in CI | Met: 95th percentile 22.957 ms, limit 500 ms |
 | NFR-02 | Usability | Yes, observed check | Met: 3 of 3 users, 63 s, 57 s and 48 s, limit 120 s |
 | NFR-03 | Security | Yes, automated tests in CI | Met for the five ticket-changing endpoints of this release (6.4) |
-| NFR-04 | Operation | Yes, smoke test in CI | Met: health UP 18 s after the start, limit 60 s |
+| NFR-04 | Operation | Yes, smoke test in CI | Met for the start itself: health UP 18 s after the start, limit 60 s. The first start with downloads and build took 112 s (6.5) |
 
 ### 6.2 NFR-01 Response time of the ticket queue
 
@@ -446,9 +446,9 @@ The register writes the path as `/tickets`; in the API it is `/api/tickets`.
 | Depends on | Deployment environment |
 | Verification | CI smoke test |
 | Source | Course |
-| Cards | HD-40, HD-54 |
-| Check | The [CI workflow](../../.github/workflows/ci.yml) starts the system on a fresh runner with `docker compose up` and fails if it is not healthy within 60 s; then it calls the health endpoint. The pull of the PostgreSQL image is timed in a separate step. In [CI #396](https://github.com/hakan0363/helpdesk/actions/runs/51762268447) (2026-12-25) the image pull took 3 s and the startup 18 s, together 21 s |
-| Limits | The requirement does not say whether the image pull counts, so both times are given; the limit is met either way. The application image is built before the measurement, and the build time is in neither value |
+| Cards | HD-40, HD-54, HD-85 (setup trial) |
+| Check | The [CI workflow](../../.github/workflows/ci.yml) starts the system on a fresh runner with `docker compose up` and fails if it is not healthy within 60 s; then it calls the health endpoint. The pull of the PostgreSQL image is timed in a separate step. In [CI #396](https://github.com/hakan0363/helpdesk/actions/runs/51762268447) (2026-12-25) the image pull took 3 s and the startup 18 s, together 21 s. In the [setup trial](../setup-trial.md) on a clean Windows computer (HD-85, 2026-12-26) the first start with the downloads and the build took 112 s, and a start with the built image and an empty database 18.2 s |
+| Limits | The requirement does not define whether downloads and the build count. The team reads the 60 s as the time of the start itself, without downloads and build (agreed by all five members in the team chat on 2026-12-26; the instructor was asked and has not answered yet). With this reading the limit is met, in CI and in the setup trial. The first start on a clean computer, with the downloads and the build, took 112 s. In CI the application image is built before the measurement |
 
 ### 6.6 ODR-01 CI and review before merge
 
@@ -534,6 +534,7 @@ Other known limits: there is no authentication (6.7), and the web page shows onl
 | 0.4 | 2026-12-24 to 2026-12-26 | HD-72, HD-28 | SR-17 and the changed texts (CR-02); non-functional requirements and constraints |
 | 0.5 | 2026-12-26 | HD-82 | Architecture, system models, system evolution and appendices |
 | 0.6 | 2026-12-26 | HD-81 | Cards and tests in section 5 for v1.0 |
+| 0.7 | 2026-12-29 | HD-91 | NFR-04 with the results of the setup trial; check after the code freeze |
 
 Changes of the requirements themselves are in the [change log](change-log.md).
 
@@ -552,4 +553,4 @@ The answers of the role-player are stored in Turkish, as received.
 
 ## 10. Index and traceability
 
-[Traceability matrix](traceability-matrix.md) (v3, HD-81). Section 5 lists the current cards and tests of each SR.
+[Traceability matrix](traceability-matrix.md) (v3.1, HD-91). Section 5 lists the current cards and tests of each SR.
