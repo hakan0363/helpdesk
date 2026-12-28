@@ -1,12 +1,12 @@
 @startuml use-case-diagram
 !pragma layout smetana
-' HD-18 Draft use case diagram
+' HD-18 Use case diagram
 ' Source: requirements-register-v0.2-proposed.md, ready-stories-v0.2-proposed.md,
 '         client-and-stakeholders.md (main @ c073932)
 ' 2026-12-23: escalation (SR-16, CR-01) added as UC19; Q12 answered (HD-68).
 ' 2026-12-26: tickets created for another user (SR-17, CR-02) added as UC20 (HD-76).
 
-title IT Help Desk - Use Case Diagram (draft v0.1, HD-18)
+title IT Help Desk - Use Case Diagram (HD-18)
 
 left to right direction
 skinparam packageStyle rectangle

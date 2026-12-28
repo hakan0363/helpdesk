@@ -1,4 +1,4 @@
-# Ticket State Diagram (HD-38, draft v0.1)
+# Ticket State Diagram (HD-38)
 
 Source: `docs/requirements/requirements-register.md` v0.2 (SR-05, SR-06, SR-15) and [`docs/architecture/status-transition-decision-table.md`](../architecture/status-transition-decision-table.md) (HD-7) on `main` @ `192bacc`.
 Files: `state-diagram.puml` (source), `state-diagram.svg` and `state-diagram.png` (rendered with PlantUML 1.2026.10, `smetana` layout, so no Graphviz is needed).
@@ -26,6 +26,8 @@ The numbers are the same as in the decision table. The diagram shows exactly the
 | 11 | IN_PROGRESS | OPEN | category change only (dashed) | IT manager | only if the assigned technician is not qualified for the new category; the assignment is removed (SR-15, HD-34) |
 
 The arrow from the start point to OPEN is ticket creation (SR-02), not a transition. CLOSED has no end arrow because a closed ticket can still be reopened (8).
+
+**Not in v1.0:** the automatic close by SYSTEM in transition 6 (HD-51), and transitions 10 and 11, because the category change has no endpoint (HD-34). The transition table in the code already allows all 11.
 
 ## What the diagram does not show
 

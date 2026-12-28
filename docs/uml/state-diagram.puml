@@ -5,7 +5,7 @@
 '         docs/architecture/status-transition-decision-table.md (HD-7), main @ 192bacc
 ' Status names follow com.ithelpdesk.domain.TicketStatus; numbers (1)-(11) follow the decision table.
 
-title IT Help Desk - Ticket State Diagram (draft v0.1, HD-38)
+title IT Help Desk - Ticket State Diagram (HD-38)
 
 hide empty description
 skinparam nodesep 80
