@@ -161,7 +161,7 @@ The API controls visibility and reports errors. The page searches and filters th
 | Job | What it does |
 | --- | --- |
 | `build-and-test` | Runs the tests under the `tr-TR` locale, then `./mvnw -B clean verify` with JDK 21, and publishes the JUnit results and the JaCoCo report as artifacts. Required by branch protection. |
-| `docker-image` | Runs only if `build-and-test` passed. Builds the Docker image tagged with the commit SHA (label `org.opencontainers.image.revision`), starts it with Docker Compose, and checks that the health endpoint is UP within 60 s and that the seed data is loaded. Docker Hub pulls are retried. On `main` it pushes the image to `ghcr.io/hakan0363/helpdesk:<commit SHA>`. |
+| `docker-image` | Runs only if `build-and-test` passed. Builds the Docker image tagged with the commit SHA (label `org.opencontainers.image.revision`), starts it with Docker Compose, checks that the health endpoint is UP within 60 s and prints the seed ticket counts. Docker Hub pulls are retried. On `main` it pushes the image to `ghcr.io/hakan0363/helpdesk:<commit SHA>`. Required by branch protection. |
 
 ## Release and deployment
 

@@ -28,11 +28,29 @@ The numbers are kept from the original difference list (`change-log-proposed.md`
 | D-21 | Role-player (Follow-up 3, 2026-12-04) | Comments are in the MVP: requester, assigned technician and IT manager write and see them; author and time stored; none on CLOSED tickets; no effect on status or SLA | SR-14, NFR-03 | Requirements, acceptance tests, use case and class diagrams (HD-18, HD-19) | Approved in CR-00 |
 | D-22 | Role-player (Customer review 1, answer 17 and follow-up round 1, item 1, 2026-12-07) | The IT manager may change the category of an OPEN, ASSIGNED, IN_PROGRESS or REOPENED ticket with a mandatory reason (priority Should); location check for Hardware and Printer; an unqualified assignee is removed and the ticket returns to OPEN (new transitions ASSIGNED→OPEN, IN_PROGRESS→OPEN); no SLA restart | SR-15 (new), SR-05, SR-06, SR-09, NFR-03 | Requirements, HD-7 acceptance criteria, use case diagram (HD-18), class diagram (HD-19) and state diagram (HD-38) | Approved in CR-00 |
 | D-23 | Role-player (Customer review 1, answers 21–23 and follow-up round 1, item 2, 2026-12-07) | Comments: currently assigned technician only; HTTP 403 with no change for unauthorized users; empty or whitespace-only rejected; maximum 1000 characters inclusive | SR-14, NFR-03 | Requirements and acceptance tests | Approved in CR-00 |
-| D-24 | Role-player (Customer review 1, answer 24 and follow-up round 1, item 3, 2026-12-07) | A ticket leaves the overdue list when it enters IN_PROGRESS; one SLA breach record per missed response cycle, kept after reopen; dashboard shows total breaches and the list of tickets with a breach | SR-07, SR-12 | Requirements, acceptance tests, HD-9 domain code (breach record not implemented yet), dashboard | Approved in CR-00 |
+| D-24 | Role-player (Customer review 1, answer 24 and follow-up round 1, item 3, 2026-12-07) | A ticket leaves the overdue list when it enters IN_PROGRESS; one SLA breach record per missed response cycle, kept after reopen; dashboard shows total breaches and the list of tickets with a breach | SR-07, SR-12 | Requirements, acceptance tests, HD-9 domain code (breach record added later with HD-35), dashboard | Approved in CR-00 |
 | D-25 | Role-player (Customer review 1, answers 5, 19, 20, 2026-12-07) | Clarifications, no new values: the reopen limit of 2 is shared by RESOLVED and CLOSED reopens; auto-close 120 h counts from entering RESOLVED; usability limit is 120 s inclusive | SR-13, SR-08, NFR-02 | Requirements text only | Approved in CR-00 |
 | D-26 | Role-player (Customer review 1, follow-up rounds 2 and 3, 2026-12-07) | "Waiting ticket" for the dashboard: every OPEN, ASSIGNED or REOPENED ticket, also after a return from IN_PROGRESS by reassignment or category change; waiting time from creation or the latest reopen, not reset by assignment or priority change; longest waiting first; SLA rules unchanged | SR-12 | Requirements and acceptance tests (dashboard) | Approved in CR-00 |
 
 CR-00 is a baseline refinement, not one of the two later meaningful changes to implemented behaviour required by the course. CR-01 (escalation) was agreed with the role-player on 2026-12-19. It is the first of the two later changes required by the course. The second, CR-02 (tickets created for another user), was agreed on 2026-12-24.
+
+## CR-02 details: changed rules and tests
+
+CR-02 changed rules that were already implemented. HD-74 ([PR #71](https://github.com/hakan0363/helpdesk/pull/71)) changed them test first.
+
+| Requirement | Before CR-02 | Since CR-02 | Tests |
+| --- | --- | --- | --- |
+| SR-06 | "Original requester" meant the stored user ID **and** the role `REQUESTER` in the code | Only the stored user ID counts, with any role | New: `StatusChangePermissionTest`, `TicketStatusEndpointTests` and `TicketReopenEndpointTests` close or reopen a ticket as its requester with the role `TECHNICIAN` or `IT_MANAGER`. `StatusChangePermissionTest` also rejects every other user with any role |
+| SR-11 | A technician saw only the tickets currently assigned to them | A technician also sees the tickets of which they are the requester | **Replaced** in `TicketReadTests`: user `alice`, the requester of tickets, with the role `TECHNICIAN` had to get an empty list. The empty list is now expected for a technician who is not a requester. New: a technician sees their own ticket while another technician works on it |
+| SR-10 | No rule for a technician who is the requester of the ticket | A ticket is never assigned to its own requester (`OWN_TICKET`) | New in `TicketAssignmentTests`: assignment and reassignment are rejected and nothing changes |
+
+| Step | Commit | Result |
+| --- | --- | --- |
+| Red | [`74339db`](https://github.com/hakan0363/helpdesk/commit/74339db) | [CI #462](https://github.com/hakan0363/helpdesk/actions/runs/51849164485): 17 of 362 tests failed |
+| Green | [`0726268`](https://github.com/hakan0363/helpdesk/commit/0726268) | [CI #469](https://github.com/hakan0363/helpdesk/actions/runs/51850113817): 362 passed |
+| Regression at the code freeze | [`70ae3ec`](https://github.com/hakan0363/helpdesk/commit/70ae3ec) | [CI #555](https://github.com/hakan0363/helpdesk/actions/runs/51990862686): 365 passed |
+
+The other tests of these rules did not change and still pass.
 
 ## Clarifications after baseline v0.2
 
