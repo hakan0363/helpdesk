@@ -1,7 +1,7 @@
 @startuml class-diagram
 !pragma layout smetana
 set separator none
-' HD-19 Draft domain class diagram
+' HD-19 Domain class diagram
 ' Comment re-added 2026-12-04: role-player confirmed it for the MVP, register SR-14 (HD-20).
 ' Source: requirements-register-v0.2-proposed.md, ready-stories-v0.2-proposed.md (main @ c073932)
 ' 2026-12-05: names aligned with the HD-5 code on main @ 415aee9 (TicketCategory, TicketImpact,
@@ -11,7 +11,7 @@ set separator none
 ' 2026-12-26: creator, ChangeType.CREATION and OWN_TICKET added, SR-17 / CR-02 (HD-76).
 ' Package com.ithelpdesk.domain - plain Java 21, no framework (checked by an ArchUnit test)
 
-title IT Help Desk - Domain Class Diagram (draft v0.1, HD-19)
+title IT Help Desk - Domain Class Diagram (HD-19)
 
 skinparam classAttributeIconSize 0
 hide empty members
@@ -132,8 +132,7 @@ package "com.ithelpdesk.domain" {
     ~ {static} from(impact : TicketImpact, urgency : TicketUrgency) : TicketPriority
   }
   note right of TicketPriority
-    SR-03 priority matrix, already
-    in code (HD-5, PR #9).
+    SR-03: priority matrix (HD-5).
   end note
 
   enum TicketImpact {
@@ -238,27 +237,27 @@ package "com.ithelpdesk.domain" {
 ' --- Associations with multiplicities ---
 ' The order of the lines and the spaces inside the labels keep the multiplicities apart in the smetana layout.
 Ticket .up.> TicketPriority
-User "0..*" -down-> "1" Role : role >
+User "0..*    " -down-> "1" Role : role >
 AssignmentPolicy .down.> Technician
 AssignmentPolicy .down.> Ticket
 Ticket .up.> TicketImpact
-StatusHistory -down-> "1" ChangeType
-Ticket "          0..*" -down-> "0..1    " Technician : assignee >
+StatusHistory -down-> "1    " ChangeType
+Ticket "          0..*" -down-> "0..1        " Technician : assignee >
 StatusTransitionRule .down.> TransitionReason
-Ticket "1" *-- "0..*" Breach : SLA breaches >
-Ticket "            0..*    " -down-> "1    " User : creator >
-StatusTransitionRule .left.> TicketStatus : SR-05
+Ticket "1" *-- "0..*      " Breach : SLA breaches >
+Ticket "0..*" -down-> "1    " User : creator >
+StatusTransitionRule .left.> TicketStatus
 Ticket .up.> TicketStatus
 Ticket "1" *-- "1" ResponseDeadline : current cycle >
-Ticket "        0..*" -right-> "1" TicketCategory : category >
+Ticket "        0..*" -right-> "1      " TicketCategory : category >
 Ticket "    0..*    " -down-> "1            " User : requester >
 Ticket "1        " *-down- "0..*" StatusHistory : history >
-StatusHistory "0..*" -down-> "0..1    " User : changedBy >
-Ticket "1" *-right- "0..*" Comment : comments >
-User "1" <-right- "0..*" Comment : < author
+StatusHistory "  0..*    " -down-> "  0..1" User : changedBy >
+Ticket "1    " *-right- "0..*" Comment : comments >
+User "1" <-right- "0..*      " Comment :  \nauthor
 Ticket .up.> TicketUrgency
 Ticket "1" *-left- "0..*" EscalationRecord : escalations >
-Technician "0..*" -up-> "0..*" TicketCategory : categories >
+Technician "0..*    " -up-> "0..*  " TicketCategory : categories >
 AssignmentPolicy .right.> AssignmentDecision
 AssignmentDecision .right.> AssignmentRejection
 
