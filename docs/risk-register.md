@@ -42,7 +42,7 @@ Probability (P) and impact (I) use three levels: Low = 1, Medium = 2, High = 3. 
 
 ## Final status
 
-"Occurred" means that the risk happened at least once; the cases are in the next section. "Closed" without a case means that it did not happen. The owners confirmed R4 to R8, R10 and R13 to R15 in the team chat on 2026-12-26. R1, R2, R3, R12 and R18 had already happened and were in the register before.
+"Occurred" means that the risk happened at least once; the cases are in the next section. "Closed" without a case means that it did not happen. The owners confirmed R4 to R8, R10 and R13 to R15 in the team chat on 2026-12-26, and Ahmet Hakan Yıldırım confirmed R18 on 2026-12-29. R1, R2, R3 and R12 had already happened and were in the register before.
 
 | ID | Final status | Reason |
 |---|---|---|
@@ -59,7 +59,7 @@ Probability (P) and impact (I) use three levels: Low = 1, Medium = 2, High = 3. 
 | R13 | Closed | Did not happen. CR-01 broke nothing on `main`. The review of HD-67 found DEF-02 ([defect log](defect-log.md)), which was fixed before the merge. |
 | R14 | Closed | Did not happen. No test both failed and passed on the same commit in CI. The time rules are tested with a fixed clock. |
 | R15 | Closed | Did not happen. |
-| R18 | Occurred | Docker Hub and Maven Central were not available for some CI runs. PR #30 and CI #381 passed after a re-run. CI #409 on `main` was not re-run; a later run on `main` (CI #459) passed. |
+| R18 | Occurred | Docker Hub and Maven Central were not available for some CI runs; the jobs passed after a re-run or in the next run. |
 
 ## Risks that have already happened
 
@@ -78,7 +78,7 @@ Probability (P) and impact (I) use three levels: Low = 1, Medium = 2, High = 3. 
 | 2026-12-07 to 2026-12-21 | R6 | HD-7 (3.1 days) and HD-56 (3.17 days) had a cycle time a little over 3 days. | Both are in the metrics of weeks 2 and 4. |
 | 2026-12-07 to 2026-12-10 | R7 | HD-8, HD-10, HD-33, HD-34 and HD-41 waited for HD-7. | Discussed at flow review 1. At the later replenishments the cards that others waited for were started first (for example HD-61). |
 | 2026-12-03 to 2026-12-05 | R10 | The log entries for PR #2, PR #3, HD-21 and HD-22 were missing. | All four were added: PR #2 and PR #3 by Ahmet Hakan Yıldırım, HD-21 and HD-22 with PR #81. The log is complete for these cards. |
-| Weeks 4 and 5 | R18 | Maven Central answered with 429 (too many requests) in CI #381 and CI #409. | CI #381 passed after a re-run. CI #409 on `main` was not re-run; a later run on `main` (CI #459) passed. |
+| Weeks 4 and 5 | R18 | Maven Central answered with 429 (too many requests) in CI #381 and CI #409. | CI #381 passed after a re-run. CI #409 was not re-run; the next run on `main` (CI #422) passed. |
 
 ## Change log
 
@@ -92,4 +92,4 @@ Probability (P) and impact (I) use three levels: Low = 1, Medium = 2, High = 3. 
 | 2026-12-04 | v0.6: PR #5 (HD-15) added to "Risks that have already happened" (code PR merged before main had CI). R10 updated: `docs/ai-assistance-log.md` is now on main. | Proposed by Mehmet Balcı in the team chat | İsmail Esat Uluöz, Mehmet Balcı, Ahmet Hakan Yıldırım, Tufan Sengel, İbrahim As (confirmed in the team chat on 2026-12-04) |
 | 2026-12-04 | v0.7: R2 closed. HD-13 (PR #6) is merged, CI and branch protection are active on main, and the documentation-only exception has ended. The old exception text stays in R2 as history. R2 early warning sign updated. | Review comment from Mehmet Balcı on PR #8 | İsmail Esat Uluöz (requested by Mehmet Balcı in the PR #8 review) |
 | 2026-12-23 | v0.8: R1, R3 and R12 marked as occurred, with their rows in "Risks that have already happened". R1 mitigation names the backup reviewer of Kanban policies v0.6. R17 (uneven distribution of work) and R18 (external CI service unavailable) added. R16 mitigation names the test deployment and rollback approach and the first deployment and rollback rehearsal (HD-65). R13 text updated for CR-01 (HD-67, HD-68). R18 mitigation describes HD-54 as merged. | Flow review 1, the 2026-12-07 replenishment (D7), the week 2 and week 3 metrics, the 2026-12-20 board walk, review comments on PR #49 | İsmail Esat Uluöz (R17); Ahmet Hakan Yıldırım confirmed R18 (PR #49); Mehmet Balcı (R13 text, review of PR #49) |
-| 2026-12-29 | v0.9: final status of R1 to R8, R10, R12 to R15 and R18. R4, R5, R6, R7, R10 and R18 marked as occurred, with their rows in "Risks that have already happened". R8, R13, R14 and R15 closed. | End of the project (HD-90) | The owners of R4 to R8, R10 and R13 to R15, in the team chat on 2026-12-26 |
+| 2026-12-29 | v0.9: final status of R1 to R8, R10, R12 to R15 and R18. R4, R5, R6, R7, R10 and R18 marked as occurred, with their rows in "Risks that have already happened". R8, R13, R14 and R15 closed. | End of the project (HD-90) | The owners of R4 to R8, R10 and R13 to R15, in the team chat on 2026-12-26; Ahmet Hakan Yıldırım (R18) on 2026-12-29 |
