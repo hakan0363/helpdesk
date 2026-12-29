@@ -84,7 +84,7 @@ The two requirement changes show how the design worked. For the escalation (CR-0
 
 ### 3.1 Test levels
 
-Every push runs all tests in CI, first under the Turkish locale and then under the default one. On `main` at `0b36953` all 365 tests pass ([CI #519](https://github.com/hakan0363/helpdesk/actions/runs/51939174138)). The levels, the scenario table and one Red-Green-Refactor cycle for each member are in the [test strategy](test-strategy.md).
+Every push runs all tests in CI, first under the Turkish locale and then under the default one. At the code freeze (`70ae3ec`) all 365 tests passed ([CI #555](https://github.com/hakan0363/helpdesk/actions/runs/51990862686)). The levels, the scenario table and one Red-Green-Refactor cycle for each member are in the [test strategy](test-strategy.md).
 
 | Level | Tests | What they check |
 |---|---|---|
@@ -105,7 +105,7 @@ The line coverage of the domain package is 99.1% (217 of 219 lines); the goal wa
 | NFR-01, ticket queue with 10,000 tickets | 500 ms (95th percentile) | [22.957 ms](nfr-01-queue.md) |
 | NFR-02, first-time users create a ticket | 120 s, 3 of 3 users | [63 s, 57 s and 48 s](nfr-02-usability.md) |
 | NFR-03, actions that are not permitted | 403 and no change | Met for all five ticket-changing endpoints ([SRS 6.4](requirements/srs.md)) |
-| NFR-04, start with Docker Compose | 60 s | 18 s with the built image ([SRS 6.5](requirements/srs.md)) |
+| NFR-04, start with Docker Compose | 60 s | 18 s for the start itself; 112 s for the first start with downloads and build ([SRS 6.5](requirements/srs.md)) |
 
 ### 3.4 Important defects
 
@@ -175,7 +175,7 @@ The bottleneck became smaller but did not disappear. In week 4 the Review column
 
 ### 5.4 Deviations from the plan
 
-- **Scope.** On 2026-12-21 the team left out six cards and set a code freeze for 2026-12-29. HD-37, HD-52 and HD-53 came back later and were finished. HD-34, HD-50 and HD-51 were not done; section 1 gives the reasons.
+- **Scope.** On 2026-12-21 the team left out six cards and set a code freeze for 2026-12-29. When no code card was open any more, the team moved the freeze forward to 2026-12-28 (`70ae3ec`). HD-37, HD-52 and HD-53 came back later and were finished. HD-34, HD-50 and HD-51 were not done; section 1 gives the reasons.
 - **Meetings.** The policies plan three board walks a week. The repository has records of fewer board walks, and these were held in writing in the team chat.
 - **Moving cards.** Some cards skipped Ready or passed through several columns in the same minute. Each weekly summary lists these cases under "Policy deviations".
 - **TDD.** In HD-5 the test and the code were in the same commit. After that the Red, Green and Refactor steps were committed separately.
@@ -209,7 +209,7 @@ TO DO (İsmail Esat Uluöz): update after the final status of the risks is set w
 - The automated tests use H2. PostgreSQL is covered only by the smoke test and the timing step in CI.
 - NFR-01 was measured with one client and the first page only ([details](nfr-01-queue.md)).
 - NFR-02 was checked with three users and one task ([details](nfr-02-usability.md)).
-- NFR-04 does not say whether downloads and the build count. The first start with both took 112 s in the [setup trial](setup-trial.md), so the limit of 60 s is met only for the start itself.
+- NFR-04 does not say whether downloads and the build count. The team reads the 60 s as the time of the start itself. With this reading the limit is met. The first start with downloads and build took 112 s in the [setup trial](setup-trial.md).
 
 **Deployment**
 
@@ -239,13 +239,13 @@ I also worked on code: the rule for who may change the status in one TDD cycle (
 
 ### Tufan Sengel (Architecture and Design Lead)
 
-**Contribution.** I was responsible for the architecture and the UML models: the repository skeleton (HD-15), the technology decision (HD-17), the architecture decisions and the API list (HD-56), and the use case, class and state diagrams with their updates (HD-18, HD-19, HD-38, HD-47, HD-63, HD-68, HD-76). My code cards were the assignment rules (HD-6, HD-46), storing technicians and the assignee (HD-61), the assignment endpoint (HD-62) and the comments (HD-33). I also did the setup trial with the quick-start guide (HD-85) and reviewed pull requests, most of them on the requirements.
+**Contribution.** I was responsible for the architecture and the UML models: the repository skeleton (HD-15), the technology decision (HD-17), the architecture decisions and the API list (HD-56), and the use case, class and state diagrams with their updates (HD-18, HD-19, HD-38, HD-47, HD-63, HD-68, HD-76, HD-88). My code cards were the assignment rules (HD-6, HD-46), storing technicians and the assignee (HD-61), the assignment endpoint (HD-62) and the comments (HD-33). I also did the setup trial with the quick-start guide (HD-85) and reviewed pull requests, most of them on the requirements.
 
 **Requirements.** In the review of [PR #4](https://github.com/hakan0363/helpdesk/pull/4) I noticed that reassigning a ticket to the technician who already holds it was not defined. The customer answered this, and SR-10 now rejects it.
 
 **Reviews.** I reviewed the pull requests of Mehmet Balcı. In [PR #41](https://github.com/hakan0363/helpdesk/pull/41) I found that a late P1 ticket could enter IN_PROGRESS without an escalation record; SR-16 now requires this record.
 
-**What was difficult.** Keeping the diagrams in line with the project. The requirements and the code kept changing, and I had to update the class diagram four times after its first version. CR-02 was the hardest change for the design: we had treated the requester as a role, but it is a relation between a user and one ticket.
+**What was difficult.** Keeping the diagrams in line with the project. The requirements and the code kept changing, and I had to update the class diagram five times after its first version. CR-02 was the hardest change for the design: we had treated the requester as a role, but it is a relation between a user and one ticket.
 
 **What I learned.** Green tests do not mean that a rule is complete. In [PR #32](https://github.com/hakan0363/helpdesk/pull/32) a ticket could be assigned to an empty technician ID, and in [PR #68](https://github.com/hakan0363/helpdesk/pull/68) a comment could get a time from before the reopen that allowed it. All tests were green both times; İbrahim As found the problems in review.
 
@@ -253,7 +253,7 @@ I also worked on code: the rule for who may change the status in one TDD cycle (
 
 ### İbrahim As (Test and Quality Lead)
 
-**Contribution.** I was responsible for the test strategy, the coverage report, the defect log and the test evidence (HD-21, HD-22, HD-23, HD-84). My code cards were ticket creation (HD-5), the response deadline and SLA breaches (HD-9, HD-35, HD-41), the ticket history (HD-45), access by role (HD-49), the queue timing test (HD-52), escalation (HD-67), the dashboard (HD-36, HD-37) and the ticket page (HD-71, HD-80, HD-93, HD-94). I was also responsible for the sequence diagrams (HD-39, HD-77) and the Kanban policies v0.7 (HD-89), and I reviewed the pull requests of Tufan Sengel. I also rehearsed the customer demo on PostgreSQL (HD-92).
+**Contribution.** I was responsible for the test strategy, the coverage report, the defect log and the test evidence (HD-21, HD-22, HD-23, HD-84). My code cards were ticket creation (HD-5), the response deadline and SLA breaches (HD-9, HD-35, HD-41), the ticket history (HD-45), access by role (HD-49), the queue timing test (HD-52), escalation (HD-67), the dashboard (HD-36, HD-37) and the ticket page (HD-71, HD-80, HD-93, HD-94). I was also responsible for the sequence diagrams (HD-39, HD-77) and the Kanban policies v0.7 (HD-89), and I reviewed the pull requests of Tufan Sengel. I also rehearsed the customer demo on PostgreSQL (HD-92) and repeated the changed steps on the frozen version (HD-95).
 
 **Requirements.** Tufan Sengel and I proposed testing NFR-01 with 10,000 tickets, and the team agreed. In [PR #23](https://github.com/hakan0363/helpdesk/pull/23) I asked for a clearer wording of D-12 so that it matched SR-06.
 
@@ -302,9 +302,9 @@ Every use is recorded in the [AI assistance log](ai-assistance-log.md).
 
 **Mehmet Balcı:** I used Claude Code to draft documents, tests, code and this report section, to compare documents with the code, and to prepare my reviews. In PR #65 it found the problem with the space while it tried the branch. The answers of the customer were never generated. I made the decisions, checked the drafts before I committed them, and sent the reviews myself.
 
-**Tufan Sengel:** I used Claude Code to draft tests, code, diagrams and document texts for my cards, to compare documents with the code, and to prepare my reviews. In the setup trial it also ran the steps while I watched. I made the design decisions with the team and approved the plan of the larger cards before the work started. For my code cards from HD-46 on, I ran the failing tests myself before the code was written. I checked the diagrams against the register, and the review of İbrahim As still found mistakes that the tool and I had missed.
+**Tufan Sengel:** I used Claude Code to draft tests, code, diagrams and document texts for my cards, to compare documents with the code, and to prepare my reviews. In the setup trial it also ran the steps while I watched. I made the design decisions with the team and approved the plan of the larger cards before the work started. For my code cards from HD-46 on, I ran the failing tests myself before the code was written. In HD-88 the tool compared the diagrams with the code, and I looked at the corrected diagrams before the commit. I checked the diagrams against the register, and the review of İbrahim As still found mistakes that the tool and I had missed.
 
-**İbrahim As:** The log lists OpenAI Codex for 15 of my 22 cards and Claude for 6. Codex helped to turn the acceptance criteria into tests, to write code and to draft documents and diagrams. Claude helped with the last ticket page changes, the test evidence, the Kanban policies, my reviews and this report section. My part was to choose and agree the scope of the cards, check the acceptance criteria and CI results, decide on review comments and try the ticket page myself. The log says for each card what I checked and what the tool checked.
+**İbrahim As:** The log lists OpenAI Codex for 15 of my 23 cards and Claude for 7. Codex helped to turn the acceptance criteria into tests, to write code and to draft documents and diagrams. Claude helped with the last ticket page changes, the test evidence, the Kanban policies, my reviews and this report section. My part was to choose and agree the scope of the cards, check the acceptance criteria and CI results, decide on review comments and try the ticket page myself. The log says for each card what I checked and what the tool checked.
 
 **Ahmet Hakan Yıldırım:** I used Claude Code to draft the CI workflow, the Docker and deployment files, tests and code for my cards, documents, pull request texts and review comments, and this report section. I ran the builds, the deployment and the rollback myself, and the usability check was done with real people.
 
