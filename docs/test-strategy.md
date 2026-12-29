@@ -1,6 +1,6 @@
 # IT Help Desk Test Strategy
 
-Version for v1.0, 2026-12-26 · [HD-21](https://ithelpdesk-proje.atlassian.net/browse/HD-21) (first version), [HD-84](https://ithelpdesk-proje.atlassian.net/browse/HD-84) (this version). The states below describe `main` at `73c1027`.
+Version for v1.0, 2026-12-26 · [HD-21](https://ithelpdesk-proje.atlassian.net/browse/HD-21) (first version), [HD-84](https://ithelpdesk-proje.atlassian.net/browse/HD-84) (this version), [HD-95](https://ithelpdesk-proje.atlassian.net/browse/HD-95) (rows of HD-93 and HD-94). The states below describe `main` at `73c1027`; the rows of HD-93 and HD-94 describe the frozen version `70ae3ec`.
 
 ## Scope
 
@@ -33,6 +33,8 @@ Keep at least three integration tests and three acceptance scenarios for the MVP
 | [HD-67](https://ithelpdesk-proje.atlassian.net/browse/HD-67) · SR-04 | Priority override with a reason, only by the IT manager. | Rule automated at service level: `EscalationPersistenceTests`, `TicketResponseLifecycleTests`. No endpoint in this release (HD-50 is out of scope) |
 | [HD-79](https://ithelpdesk-proje.atlassian.net/browse/HD-79) · UR-01–UR-05 | The three usage scenarios through the API, each with rejected steps that change nothing. | Automated: `UsageScenarioTests` |
 | [HD-71](https://ithelpdesk-proje.atlassian.net/browse/HD-71), [HD-80](https://ithelpdesk-proje.atlassian.net/browse/HD-80) · UR-05 | The ticket page: list, detail, comments, reopening and tickets for another user. | `TicketPageTests` checks only that the page and its files are served. The functions were checked by hand (PR [#73](https://github.com/hakan0363/helpdesk/pull/73)) |
+| [HD-93](https://ithelpdesk-proje.atlassian.net/browse/HD-93) · SR-05, SR-13 | The requester sees **Close ticket** only on a `RESOLVED` ticket and **Reopen ticket** only on a `RESOLVED` or `CLOSED` ticket. | No automated test of the buttons. Checked by hand in all six statuses: on H2 (PR [#82](https://github.com/hakan0363/helpdesk/pull/82)) and again on PostgreSQL with the frozen version ([demo-rehearsal.md](demo-rehearsal.md#repeat-on-the-frozen-version-hd-95)). The server rules did not change and stay covered by the tests of HD-7, HD-8 and HD-10 |
+| [HD-94](https://ithelpdesk-proje.atlassian.net/browse/HD-94) · UR-06, SR-12 | Only the IT manager sees the SLA breach list, with the same total and tickets as `GET /api/dashboard`. | No automated test of the list. Checked by hand on PostgreSQL (PR [#83](https://github.com/hakan0363/helpdesk/pull/83)) and again with the frozen version ([demo-rehearsal.md](demo-rehearsal.md#repeat-on-the-frozen-version-hd-95)). The values of the API are covered by `DashboardTests` |
 | [HD-51](https://ithelpdesk-proje.atlassian.net/browse/HD-51) · SR-08 | Automatic closing after 120 hours. | Planned, not in this release |
 | [HD-34](https://ithelpdesk-proje.atlassian.net/browse/HD-34) · SR-15 | Change of the category. | Planned, not in this release. The status rule for it is already tested in `StatusTransitionRuleTest` and `StatusChangePermissionTest` |
 

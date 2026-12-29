@@ -2,13 +2,13 @@
 
 | | |
 |---|---|
-| Card | HD-56 |
+| Card | HD-56, HD-88 (state of v1.0); each endpoint card updates its own row |
 | Owner | Tufan Sengel (Architecture & Design Lead) |
-| Status | Proposed, to be accepted in review |
-| Date | 2026-12-17 |
-| Code checked | `main` at `588ca33` |
+| Status | Accepted in review (PR #38, merged 2026-12-21) |
+| Date | 2026-12-17, updated 2026-12-28 |
+| Code checked | `main` at `70ae3ec` |
 
-The REST API of the help desk. "Implemented" means the endpoint is on `main`; "Planned" means a card or a team decision exists but the code does not. A planned path is written only when the team has agreed on it; otherwise the row says "to be agreed in the card". When an endpoint is added or changed, its row is updated in the same pull request.
+The REST API of the help desk. "Implemented" means the endpoint is on `main`. "Not in v1.0" lists functions with a requirement and a card, but without an endpoint. When an endpoint is added or changed, its row is updated in the same pull request.
 
 ## Common rules
 
@@ -16,9 +16,9 @@ The REST API of the help desk. "Implemented" means the endpoint is on `main`; "P
 |---|---|---|
 | Base path | `/api` | – |
 | Format | JSON request and response bodies | – |
-| Actor | Ticket-changing requests and role-scoped reads send `X-Actor-Id` and `X-Actor-Role` (`REQUESTER`, `TECHNICIAN`, `IT_MANAGER`). HD-49 validates both headers through `ActorHeaders.read`. | [AD-1](architecture-decisions.md) |
+| Actor | Ticket-changing requests and role-scoped reads send `X-Actor-Id` and `X-Actor-Role` (`REQUESTER`, `TECHNICIAN`, `IT_MANAGER`). `ActorHeaders.read` validates both headers (HD-49). | [AD-1](architecture-decisions.md) |
 | 400 | Invalid input: `{"errors": {"<field>": "<message>"}}` (`FieldErrors`). A missing actor header or an unknown role uses the same body with the header name as the field. | SR-01, AD-1 |
-| 403 | The actor's role may not do this action, or the role is valid but the actor has no access to this ticket (not its requester, not its current technician); nothing changes. A list request leaves such tickets out instead. | SR-06, SR-11, SR-14, NFR-03 |
+| 403 | The actor's role may not do this action, or the role is valid but the actor has no access to this ticket (not its requester, not its current technician, not the IT manager); nothing changes. A list request leaves such tickets out instead. | SR-06, SR-11, SR-14, NFR-03 |
 | 404 | The ticket id does not exist, or for an assignment the technician id does not exist. | – |
 | 409 | The request is valid and allowed for the role, but a business rule rejects it (for example a forbidden transition or an assignment rule); nothing changes. The body names the rule: `{"reason": "<REASON>"}`. | SR-05, SR-10 |
 
@@ -30,7 +30,7 @@ The REST API of the help desk. "Implemented" means the endpoint is on `main`; "P
 | `GET` | `/api/tickets` | List visible tickets, newest first (optional `status`, `page`, `size`) | Requesters see their own tickets; technicians see the tickets currently assigned to them and the tickets of which they are the requester; the IT manager sees all | `200` JSON array of summaries, empty when none are visible | `400` invalid actor headers or query fields | HD-49, HD-52, HD-74 (SR-11, SR-16, NFR-01) |
 | `GET` | `/api/tickets/{id}` | Read one ticket and its history | Same scope as the list | `200` summary fields plus `requesterId`, `creator` (`id`, `role`), `description` and `history` in chronological order; the first history entry is `CREATION` | `400` invalid headers or UUID, `403` outside scope, `404` unknown ticket | HD-49, HD-73, HD-74 (UR-02, SR-09, SR-11, SR-16, SR-17) |
 | `POST` | `/api/tickets/{id}/status` | Start work, resolve or close a ticket; body `{"status": "IN_PROGRESS"}`, `RESOLVED` or `CLOSED` | Assigned technician starts and resolves; original requester closes (recognised by the user ID, with any role) | `200` with `id` and `status`; closing stores the closing time | `400` (missing, unknown or other `status`, actor headers); `403` (not permitted by SR-06); `404`; `409` `{"reason": "INVALID_STATUS_TRANSITION"}` (transition not allowed) | HD-57, HD-74 (SR-05, SR-06, NFR-03) |
-| `POST` | `/api/tickets/{id}/assignment` | Assign or reassign a ticket to a technician; body `{"technicianId": "..."}` | IT manager | `200` with `id`, `status` and `assigneeId`; the history gets an `ASSIGNMENT` entry, and a `STATUS` entry if the status changed | `400` (missing or blank `technicianId`, actor headers); `403` (not the IT manager); `404` (ticket or technician); `409` with `reason` `OWN_TICKET` (the technician is the requester of the ticket; checked before the other reasons), `NOT_QUALIFIED`, `CAPACITY_REACHED` (four active tickets by default), `SAME_TECHNICIAN` or `INVALID_STATUS_TRANSITION` (ticket `RESOLVED` or `CLOSED`) | HD-62, HD-74 (SR-10, SR-05, SR-06, SR-09, NFR-03) |
+| `POST` | `/api/tickets/{id}/assignment` | Assign or reassign a ticket to a technician; body `{"technicianId": "..."}` | IT manager | `200` with `id`, `status` and `assigneeId`; the history gets an `ASSIGNMENT` entry, and a `STATUS` entry if the status changed | `400` (missing or blank `technicianId`, actor headers); `403` (not the IT manager); `404` (ticket or technician); `409` with `reason` `INVALID_STATUS_TRANSITION` (ticket `RESOLVED` or `CLOSED`), `OWN_TICKET` (the technician is the requester of the ticket), `SAME_TECHNICIAN`, `NOT_QUALIFIED` or `CAPACITY_REACHED` (four active tickets by default) | HD-62, HD-74 (SR-10, SR-05, SR-06, SR-09, NFR-03) |
 | `POST` | `/api/tickets/{id}/reopen` | Reopen a resolved or closed ticket; no body | Original requester (recognised by the user ID, with any role) | `200` with `id` and `status`; the assignee and the closing time are cleared, a new response deadline starts, and the history gets a `STATUS` entry, and an `ASSIGNMENT` entry if the ticket had a technician | `400` (actor headers); `403` (not the original requester); `404`; `409` with `reason` `LIMIT_REACHED` (already reopened twice), `WINDOW_EXPIRED` (more than 240 hours after closing) or `INVALID_STATUS_TRANSITION` (ticket not `RESOLVED` or `CLOSED`) | HD-64, HD-74 (SR-13, SR-05, SR-06, SR-07, SR-09, NFR-03) |
 | `POST` | `/api/tickets/{id}/comments` | Add a comment; body `{"text": "..."}` | Requester of this ticket (recognised by the user ID, with any role), its current technician, IT manager | `201` with `author` (`id`, `role`), `text` and `createdAt`; the ticket and its history do not change | `400` (`text` missing, blank or over 1000 characters, actor headers); `403` (no access to this ticket, for example an earlier technician or another requester); `404`; `409` `{"reason": "TICKET_CLOSED"}` | HD-33 (SR-14, NFR-03) |
 | `GET` | `/api/tickets/{id}/comments` | Read the comments of a ticket, also of a closed one | Same users as for adding | `200` JSON array of `author`, `text` and `createdAt`, oldest first, empty when there are none | `400` (actor headers), `403` (no access to this ticket), `404` | HD-33 (SR-14) |
@@ -42,7 +42,8 @@ Notes:
 - Each history entry contains `changeType`, `oldValue`, `newValue`, `changedBy`, `changedAt` and `reason`. A null `changedBy` represents SYSTEM. The first entry is always `CREATION`: `changedBy` is the creator, `changedAt` the creation time, `oldValue` and `newValue` are null. It is built from the stored creator when the ticket is read and is not a row in `ticket_history` (HD-73).
 - `POST /api/tickets` request body: `title`, `description`, `category`, `impact`, `urgency`, `location` (required for Hardware and Printer), `phone` (optional), `forUserId` (optional, SR-17).
 - The requester comes from the `X-Actor-Id` header (AD-1, HD-69); a body with `requesterId` returns `400`.
-- Ticket for another user (CR-02, HD-73): the IT manager sends the user's ID in `forUserId`; that user becomes the requester and the IT manager is stored as the creator (ID and role). Without `forUserId`, or with the actor's own ID in it, the actor is both requester and creator. A requester or a technician who sends another user's ID gets `403` with an empty body and no ticket is stored; this check comes before the field checks, so a request that also misses a field still gets `403`. A blank `forUserId` returns `400` with the field `forUserId`. The system does not check that the user exists (there is no user table).
+- Ticket for another user (CR-02, HD-73): the IT manager sends the user's ID in `forUserId`; that user becomes the requester and the IT manager is stored as the creator (ID and role). Without `forUserId`, or with the actor's own ID in it, the actor is both requester and creator. A requester or a technician who sends another user's ID gets `403` with an empty body and no ticket is stored; this check comes before the field checks, so a request that also misses a field still gets `403`. A blank `forUserId` returns `400` with the field `forUserId`. The system does not check that the user exists (only technicians are stored).
+- Assignment (HD-62, HD-74): the checks run in the order `400`, `404` for the ticket, `403`, `404` for the technician, `409`. For `409` the status of the ticket is checked first, then the reasons in the order of the table. A `RESOLVED` ticket is therefore rejected with `INVALID_STATUS_TRANSITION`, also when the technician is its requester.
 - Comments (HD-33): the text is stored as typed, including spaces and line breaks at the start and the end. The checks run in the order `400`, `404`, `403`, `409`. A reopened ticket accepts comments again. Comments cannot be edited or deleted (SR-14).
 - Tickets created before HD-73, and the demo seed tickets, have their requester as creator (migration V9).
 - A request body that is not valid JSON gets Spring's default `400` body, not `FieldErrors`.
@@ -80,11 +81,11 @@ Tickets are sorted by creation time descending, then by ID ascending for ties.
 - `page` starts at 0. `size` is 1–50 (default 50). The offset must fit a signed 32-bit integer.
   An unknown or blank status or an invalid page or size returns HTTP 400 with the field name in `errors`.
 
-## Planned
+## Not in v1.0
 
-| Method | Path | Purpose | Role (SR-06) | Success | Errors | Card |
-|---|---|---|---|---|---|---|
-| – | to be agreed in the card | Change the category with a reason | IT manager | – | `400` (missing reason; Hardware or Printer without location), `403`, `404`, `409` (ticket `RESOLVED` or `CLOSED`) | HD-34 (SR-15) |
-| – | to be agreed in the card | Override the derived priority with a reason | IT manager | – | `400` (missing reason), `403`, `404` | HD-50 (SR-04) |
+| Function | Role | What exists in the code | Card |
+|---|---|---|---|
+| Change the category with a reason | IT manager | The rule for the return to `OPEN` (`StatusTransitionRule`, `StatusChangePermission`) | HD-34 (SR-15) |
+| Override the derived priority with a reason | IT manager | `EscalationService.overridePriority`, with tests, but no endpoint | HD-50 (SR-04) |
 
-Status codes in the planned rows follow the common rules above; each card confirms them in its acceptance criteria.
+Automatic closing after 120 hours (SR-08, HD-51) is not in v1.0 either. It would run inside the application and needs no endpoint.
