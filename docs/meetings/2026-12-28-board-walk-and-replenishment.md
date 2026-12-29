@@ -32,7 +32,7 @@
 | 3 | HD-78, HD-91 and HD-95 into Ready; HD-34, HD-50 and HD-51 stay out of scope? | Yes (all five). |
 | 4 | Order of the work: HD-83 and HD-87 stay in In Progress until 2026-12-30, so two places are free for five cards. Proposal: HD-88 first, HD-95 and HD-91 after the freeze, then HD-78 and HD-90. | Tufan Sengel and İbrahim As agree. Ahmet Hakan Yıldırım: HD-95 and HD-78 before HD-91, because the rollback to v0.2 crosses database migrations for the first time (V10 to V6) and he wants time to fix a problem. Mehmet Balcı agrees with this order; HD-91 starts when HD-95 is in Review. |
 | 5 | The Review limit is 2 and many pull requests are expected on 2026-12-30: open a pull request as soon as it is ready and review it on the same day? | Yes (all five). Ahmet Hakan Yıldırım reviews the pull requests of İbrahim As on the same day. |
-| 6 | NFR-04: we read the 60 seconds as the start of the system only, without downloads and build. Any objection? | No objection (all five). The team had agreed on this in the chat on 2026-12-26. |
+| 6 | NFR-04: we read the 60 seconds as the start of the system only, without downloads and build. Any objection? | No objection (all five). The team had agreed on this in the chat on 2026-12-26. The question to the instructor is open. |
 
 ## Cards
 

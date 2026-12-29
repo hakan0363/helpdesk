@@ -59,7 +59,7 @@ Probability (P) and impact (I) use three levels: Low = 1, Medium = 2, High = 3. 
 | R13 | Closed | Did not happen. CR-01 broke nothing on `main`. The review of HD-67 found DEF-02 ([defect log](defect-log.md)), which was fixed before the merge. |
 | R14 | Closed | Did not happen. No test both failed and passed on the same commit in CI. The time rules are tested with a fixed clock. |
 | R15 | Closed | Did not happen. |
-| R18 | Occurred | Docker Hub and Maven Central were not available for some CI runs; the jobs passed after a re-run. |
+| R18 | Occurred | Docker Hub and Maven Central were not available for some CI runs. PR #30 and CI #381 passed after a re-run. CI #409 on `main` was not re-run; a later run on `main` (CI #459) passed. |
 
 ## Risks that have already happened
 
@@ -78,7 +78,7 @@ Probability (P) and impact (I) use three levels: Low = 1, Medium = 2, High = 3. 
 | 2026-12-07 to 2026-12-21 | R6 | HD-7 (3.1 days) and HD-56 (3.17 days) had a cycle time a little over 3 days. | Both are in the metrics of weeks 2 and 4. |
 | 2026-12-07 to 2026-12-10 | R7 | HD-8, HD-10, HD-33, HD-34 and HD-41 waited for HD-7. | Discussed at flow review 1. At the later replenishments the cards that others waited for were started first (for example HD-61). |
 | 2026-12-03 to 2026-12-05 | R10 | The log entries for PR #2, PR #3, HD-21 and HD-22 were missing. | All four were added: PR #2 and PR #3 by Ahmet Hakan Yıldırım, HD-21 and HD-22 with PR #81. The log is complete for these cards. |
-| Weeks 4 and 5 | R18 | Maven Central answered with 429 (too many requests) in CI #381 and CI #409. | The jobs were re-run and passed. |
+| Weeks 4 and 5 | R18 | Maven Central answered with 429 (too many requests) in CI #381 and CI #409. | CI #381 passed after a re-run. CI #409 on `main` was not re-run; a later run on `main` (CI #459) passed. |
 
 ## Change log
 
