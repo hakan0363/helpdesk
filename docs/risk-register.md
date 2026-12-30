@@ -51,7 +51,7 @@ Probability (P) and impact (I) use three levels: Low = 1, Medium = 2, High = 3. 
 | R3 | Occurred | One case (HD-5). After that the steps were committed separately. |
 | R4 | Occurred | A few cards passed several columns in the same minute. The metrics were not edited. |
 | R5 | Occurred | One card kept an old text; no effect on the code. |
-| R6 | Occurred | Two cards were a little longer than 3 days. |
+| R6 | Occurred | Four cards were in In Progress longer than 3 days; two of them only waited. |
 | R7 | Occurred | Five cards waited for HD-7 in week 2. |
 | R8 | Closed | Did not happen. |
 | R9 | Closed | One card (HD-44) was moved to Done too early in week 2 and went back to Review; after the Done rule of flow review 1 it did not happen again. |
@@ -79,7 +79,7 @@ Probability (P) and impact (I) use three levels: Low = 1, Medium = 2, High = 3. 
 | 2026-12-11 | R18 | The `docker-image` check of PR #30 failed three times because Docker Hub returned 504 Gateway Timeout while pulling `postgres:17-alpine`. | Reason written on the PR; the job was re-run until it passed. HD-54 was opened to harden the image pulls. |
 | 2026-12-08 to 2026-12-28 | R4 | A few cards passed several columns in the same minute (for example HD-49, HD-37 and HD-67). | The cases were found in the weekly metrics export and are listed in the weekly summaries. The metrics were not edited. |
 | 2026-12-19 to 2026-12-26 | R5 | HD-51 still said that "requester action" was not defined, although the customer had answered this on 2026-12-19 (C-01 in the [change log](requirements/change-log.md)). | The card was corrected on 2026-12-26. HD-51 is out of scope, so no code was affected. |
-| 2026-12-07 to 2026-12-21 | R6 | HD-7 (3.1 days) and HD-56 (3.17 days) had a cycle time a little over 3 days. | Both are in the metrics of weeks 2 and 4. |
+| 2026-12-07 to 2026-12-30 | R6 | HD-7 and HD-56 were in In Progress a little longer than 3 days. HD-83 and HD-87 were also longer, because they waited for the customer acceptance and for other cards, not because of their size. | The cards are in the metrics of weeks 2, 4 and 5. |
 | 2026-12-07 to 2026-12-10 | R7 | HD-8, HD-10, HD-33, HD-34 and HD-41 waited for HD-7. | Discussed at flow review 1. At the later replenishments the cards that others waited for were started first (for example HD-61). |
 | 2026-12-03 to 2026-12-05 | R10 | The log entries for PR #2, PR #3, HD-21 and HD-22 were missing. | All four were added: PR #2 and PR #3 by Ahmet Hakan Yıldırım, HD-21 and HD-22 with PR #81. The log is complete for these cards. |
 | Weeks 4 and 5 | R18 | Maven Central answered with 429 (too many requests) in CI #381 and CI #409. | CI #381 passed after a re-run. CI #409 was not re-run; the next run on `main` (CI #422) passed. |

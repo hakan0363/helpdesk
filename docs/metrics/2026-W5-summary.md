@@ -13,14 +13,14 @@ Not included, because they finish after this export: HD-78 (release), HD-87 (fin
 | Work item age (open cards) | HD-87 3.95 days, HD-90 1.05 days, HD-78 1.03 days (all In Progress) | `2026-W5-work-item-age.csv` |
 | Cumulative flow | 2026-12-25 00:00, end of day 2026-12-25 to 2026-12-29, 2026-12-30 12:55 | `2026-W5-cfd.csv` |
 | WIP limit breaches | 1 (Review 3/2 on 2026-12-25 from 22:30 to 22:33: HD-28, HD-53, HD-77) | `wip-breaches.csv` |
-| Review column full (2/2 or more) | 17 times, 18.1 h in total; longest from 2026-12-25 02:17 to 12:23 (10.1 h, HD-64 and HD-72) | `2026-W5-review-full.csv` |
+| Review column full (2/2 or more) | 18 times, 18.2 h in total (the first one had started on 2026-12-24); longest from 2026-12-25 02:17 to 12:23 (10.1 h, HD-64 and HD-72) | `2026-W5-review-full.csv` |
 
 The 3 cards in Backlog (HD-34, HD-50, HD-51) are out of scope for this release.
 
 ## Observations
 
 - Throughput rose from 22 cards in week 4 to 30. Median cycle time fell from 17.0 h to 5.0 h, the 85th percentile from 47.6 h to 12.7 h. Many cards of this week were small document cards.
-- Review was full for 18.1 h (week 4: 38.9 h). No card stayed in Review longer than 24 hours, so the backup reviewer rule was not needed. The longest single period was HD-64 (12.1 h).
+- Review was full for 18.2 h (week 4: 38.9 h). No card stayed in Review longer than 24 hours, so the backup reviewer rule was not needed. The longest single period was HD-64 (12.1 h).
 - The longest cycle time is HD-83 (91.9 h). The card waited in In Progress for the customer acceptance of 2026-12-30.
 - Five cards went back from Review to In Progress: HD-53, HD-72, HD-75 (twice), HD-82 and HD-89.
 - No card was moved back from Done.
