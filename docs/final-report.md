@@ -142,7 +142,7 @@ DEF-02 and DEF-03 were found in review while all tests were green. Both were fix
 
 We chose Kanban because we expected the requirements to change and wanted to be able to change the order of the cards at any time. This happened: CR-02 came in week 4. The customer sent the request on 2026-12-23, it was agreed on 2026-12-24, and the first card went into development on 2026-12-25.
 
-We used one Kanban board with the columns Backlog, Ready, In Progress, Review and Done. The limits were 6 cards in Ready, 4 in In Progress and 2 in Review, and they stayed the same for the whole project. Every piece of work had a card, a branch and a pull request, and every pull request needed green CI and an approval from the review chain. The rules are in the [Kanban policies](kanban-policies.md). They changed only when the team agreed, and each version is in the change log of that document.
+We used one Kanban board with the columns Backlog, Ready, In Progress, Review and Done. The limits were 6 cards in Ready, 4 in In Progress and 2 in Review, and they stayed the same for the whole project. Every piece of work had a card, a branch and a pull request, and every pull request needed an approval from the review chain and, since HD-13 (2026-12-04), green CI. The rules are in the [Kanban policies](kanban-policies.md). They changed only when the team agreed, and each version is in the change log of that document.
 
 Most meetings were held in writing in the team chat: the Flow Lead sent numbered questions and every member answered them. The records are in [docs/meetings](meetings/).
 
@@ -178,7 +178,7 @@ The bottleneck became smaller but did not disappear. In week 4 the Review column
 - **Scope.** On 2026-12-21 the team left out six cards and set a code freeze for 2026-12-29. When no code card was open any more, the team moved the freeze forward to 2026-12-28 (`70ae3ec`). HD-37, HD-52 and HD-53 came back later and were finished. HD-34, HD-50 and HD-51 were not done; section 1 gives the reasons.
 - **Meetings.** The policies plan three board walks a week. The repository has records of fewer board walks, and these were held in writing in the team chat.
 - **Moving cards.** Some cards skipped Ready or passed through several columns in the same minute. Each weekly summary lists these cases under "Policy deviations".
-- **TDD.** In HD-5 the test and the code were in the same commit. After that the Red, Green and Refactor steps were committed separately.
+- **TDD.** In HD-5 the test and the code were in the same commit. After that the Red and Green steps of the rules were committed separately. The page changes HD-80, HD-93 and HD-94 were checked by hand.
 
 ### 5.5 Risks
 
@@ -191,7 +191,7 @@ The [risk register](risk-register.md) had 18 risks. All of them have a final sta
 | R3: TDD evidence is missing | HD-5 had test and code in one commit | Separate commits for every step |
 | R4: the Jira data does not show the real flow | A few cards passed several columns in the same minute | The cases are listed in the weekly summaries; the metrics were not edited |
 | R5: cards keep old values | The card HD-51 kept an old text after the customer had answered | The card was corrected; no code was affected |
-| R6: cards are too large | HD-7 and HD-56 were in In Progress a little longer than 3 days | Both are in the weekly metrics |
+| R6: cards are too large | HD-7 and HD-56 were in In Progress a little longer than 3 days. HD-83 and HD-87 were also longer, because they waited for the customer acceptance and for other cards | The cards are in the weekly metrics |
 | R7: cards wait for other cards | Five cards waited for HD-7 in week 2 | Cards that others wait for were started first |
 | R10: entries missing in the log | Four entries were missing | They were added |
 | R12: merge conflicts | Several branches added rows to the same document at the same time | Every row was kept; branches take `main` before the merge |
@@ -270,7 +270,7 @@ I also worked on code: the rule for who may change the status in one TDD cycle (
 
 ### Ahmet Hakan Yıldırım (DevOps and CI Lead)
 
-**Contribution.** I set up the branch and pull request rules (HD-12, HD-14), the CI pipeline (HD-13), the Docker image and the seed data (HD-40), the Turkish locale test run and the retries (HD-54), and the deployment and rollback (HD-65). My code cards were the reopen rules (HD-10, HD-55) and the reopen endpoint (HD-64). I also fixed the locale defect in the seed data test (HD-44), observed the usability check (HD-53) and wrote the evidence index (HD-86).
+**Contribution.** I set up the branch and pull request rules (HD-12, HD-14), the CI pipeline (HD-13), the Docker image and the seed data (HD-40), the Turkish locale test run and the retries (HD-54), and the deployment and rollback (HD-65), and I am responsible for the release of v1.0 (HD-78). My code cards were the reopen rules (HD-10, HD-55) and the reopen endpoint (HD-64). I also fixed the locale defect in the seed data test (HD-44), observed the usability check (HD-53) and wrote the evidence index (HD-86).
 
 **Requirements.** For SR-13 I asked in [PR #12](https://github.com/hakan0363/helpdesk/pull/12) for the exact limit in the test strategy: reopening is accepted 240:00:00 after closing and rejected at 240:00:01. I then built the reopen rules with these limits (HD-10).
 
