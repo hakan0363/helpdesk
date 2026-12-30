@@ -4,7 +4,7 @@ Exported by İsmail Esat Uluöz from the Jira history of every HD card (status c
 
 | Metric | Value | File |
 |---|---|---|
-| WIP at the end of the week | Backlog 9, Ready 5, In Progress 1, Review 2, Done 55 | `2026-W4-wip.csv` |
+| WIP at the end of the week | Backlog 8, Ready 5, In Progress 1, Review 2, Done 56 | `2026-W4-wip.csv` |
 | Throughput | 22 cards reached Done (HD-27, 29, 36, 45, 48, 49, 52, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 66, 67, 68, 69, 70) | `2026-W4-cycle-time.csv` |
 | Throughput per day | 19 Dec 1, 20 Dec 0, 21 Dec 4, 22 Dec 6, 23 Dec 6, 24 Dec 5 | `2026-W4-cfd.csv` |
 | Cycle time (first In Progress to Done) | average 27.19 h (1.13 days), median 17.02 h (0.71 days), 85th percentile 47.60 h (1.98 days, nearest rank) | `2026-W4-cycle-time.csv` |
@@ -33,3 +33,4 @@ Exported by İsmail Esat Uluöz from the Jira history of every HD card (status c
 - Moves in the same minute are ordered by the Jira changelog.
 - `review_hours` adds up every period a card spent in Review.
 - The Jira search returns only the newest status changes of a card. For every card that reached Done in the window the full history was read separately, so the cycle times use the complete history.
+- Corrected on 2026-12-30 (HD-90): HD-38 was counted in Backlog instead of Done, because two moves in the same minute (2026-12-11 11:40) were read in the wrong order. Backlog is one lower and Done one higher in `2026-W4-wip.csv` and `2026-W4-cfd.csv`. Throughput, cycle time and breaches did not change.

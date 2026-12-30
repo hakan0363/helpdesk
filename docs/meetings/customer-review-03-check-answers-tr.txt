@@ -1,0 +1,7 @@
+Selam Mehmet,
+
+1. Genel olarak beklentilerimi karşılıyor. Yorumlar, oluşturma geçmişi ve yeniden açma sınırı doğru görünüyor. Ancak REOPENED durumundaki ticket'larda Close ve Reopen butonlarının gizlenmesi veya pasif olması daha iyi olur.
+2. En çok SLA ihlal listesini doğrudan yönetici web panelinde görebilmeye ihtiyacım var. API üzerinden çalışması güzel ancak günlük takip açısından arayüzde bulunması daha kullanışlı olur.
+3. 30 Aralık saat 13.00-14.00 arası benim için uygun.
+
+Teşekkürler.
