@@ -1,0 +1,7 @@
+Selam Mehmet, görselleri inceledim.
+
+1. Evet, iki isteğim de karşılanmış. Yeniden açılan ticket'larda butonların kaldırılması ve SLA ihlal listesinin yönetici paneline eklenmesi beklentilerime uygun.
+2. Evet, belirtilen eksiklerin farkındayım ve mevcut sürümü MVP kapsamında kabul ediyorum. Temel ihtiyaçlarımı karşılıyor.
+3. Sonraki sürümde öncelikle IT Manager'ın gerekçe belirterek ticket önceliğini değiştirebilmesini isterim. Çünkü bir sorunun etkisi ve aciliyeti zaman içerisinde değişebilir.
+
+Emeğinize sağlık, teşekkürler.

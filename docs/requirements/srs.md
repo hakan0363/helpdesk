@@ -2,12 +2,12 @@
 
 | | |
 | --- | --- |
-| Card | HD-26 (part 1), HD-27 (section 5), HD-58 (CR-01), HD-48 (cards and tests in section 5), HD-72 (CR-02), HD-28 (section 6), HD-82 (sections 4, 7, 8 and 9), HD-81 (cards and tests in section 5), HD-91 (NFR-04 and check after the code freeze) |
+| Card | HD-26 (part 1), HD-27 (section 5), HD-58 (CR-01), HD-48 (cards and tests in section 5), HD-72 (CR-02), HD-28 (section 6), HD-82 (sections 4, 7, 8 and 9), HD-81 (cards and tests in section 5), HD-91 (NFR-04 and check after the code freeze), HD-83 (customer acceptance) |
 | Owner | Mehmet Balcı (Service Request Manager) |
-| Version | 0.7 |
+| Version | 0.8 |
 | Status | Draft |
 | Basis | Requirements baseline v0.4 ([`requirements-register.md`](requirements-register.md); v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58; SR-17 added by CR-02, HD-72) |
-| Date | 2026-12-29 |
+| Date | 2026-12-30 |
 
 The structure follows the requirements document structure of Sommerville, *Software Engineering*, chapter 4. Requirement IDs and values come from `requirements-register.md`; if this document and the register differ, the register is correct and this document must be fixed.
 
@@ -448,7 +448,7 @@ The register writes the path as `/tickets`; in the API it is `/api/tickets`.
 | Source | Course |
 | Cards | HD-40, HD-54, HD-85 (setup trial) |
 | Check | The [CI workflow](../../.github/workflows/ci.yml) starts the system on a fresh runner with `docker compose up` and fails if it is not healthy within 60 s; then it calls the health endpoint. The pull of the PostgreSQL image is timed in a separate step. In [CI #396](https://github.com/hakan0363/helpdesk/actions/runs/51762268447) (2026-12-25) the image pull took 3 s and the startup 18 s, together 21 s. In the [setup trial](../setup-trial.md) on a clean Windows computer (HD-85, 2026-12-26) the first start with the downloads and the build took 112 s, and a start with the built image and an empty database 18.2 s |
-| Limits | The requirement does not define whether downloads and the build count. The team reads the 60 s as the time of the start itself, without downloads and build (agreed by all five members in the team chat on 2026-12-26; the instructor was asked and has not answered yet). With this reading the limit is met, in CI and in the setup trial. The first start on a clean computer, with the downloads and the build, took 112 s. In CI the application image is built before the measurement |
+| Limits | The requirement does not define whether downloads and the build count. The team reads the 60 s as the time of the start itself, without downloads and build (agreed by all five members in the team chat on 2026-12-26). With this reading the limit is met, in CI and in the setup trial. The first start on a clean computer, with the downloads and the build, took 112 s. In CI the application image is built before the measurement |
 
 ### 6.6 ODR-01 CI and review before merge
 
@@ -518,7 +518,7 @@ The team reduced the scope on 2026-12-21 for the code freeze on 2026-12-29 ([rep
 | SR-08 Automatic close after 120 hours | Could | The whole function | The transition RESOLVED → CLOSED | HD-51 |
 | SR-15 Change the category | Should | The change with its checks and its endpoint | The rule for the return to OPEN | HD-34 |
 
-UR-03, SR-05, SR-06, SR-07, SR-09 and SR-16 are "Partly covered" in the [traceability matrix](traceability-matrix.md): their main function works, but a part of each is missing because of HD-34, HD-50 or both.
+UR-03, SR-05, SR-06, SR-07, SR-09 and SR-16 are "Partly covered" in the [traceability matrix](traceability-matrix.md): their main function works, but a part of each is missing because of HD-34, HD-50 or both. At the [customer acceptance](../meetings/2026-12-30-customer-acceptance.md) the role-player named SR-04 as the first point for the next version.
 
 Other known limits: there is no authentication (6.7), and the web page shows only the SLA breaches of the dashboard (SR-12); the other numbers and lists are available through the API only.
 
@@ -535,6 +535,7 @@ Other known limits: there is no authentication (6.7), and the web page shows onl
 | 0.5 | 2026-12-26 | HD-82 | Architecture, system models, system evolution and appendices |
 | 0.6 | 2026-12-26 | HD-81 | Cards and tests in section 5 for v1.0 |
 | 0.7 | 2026-12-29 | HD-91 | NFR-04 with the results of the setup trial; check after the code freeze |
+| 0.8 | 2026-12-30 | HD-83 | Customer acceptance in 8.3 and 9.2 |
 
 Changes of the requirements themselves are in the [change log](change-log.md).
 
@@ -550,6 +551,7 @@ The answers of the role-player are stored in Turkish, as received.
 | [Customer review 1](../meetings/2026-12-07-customer-review-1.md) | Validation of the requirements, 2026-12-07 |
 | CR-01 answers | Escalation: [round 1](../meetings/cr-01-answers-round-1-tr.txt), [round 2](../meetings/cr-01-answers-round-2-tr.txt), [round 3](../meetings/cr-01-answers-round-3-tr.txt) |
 | [Customer review 2](../meetings/2026-12-24-customer-review-2.md) | Working functions and CR-02, 2026-12-24 |
+| [Customer acceptance](../meetings/2026-12-30-customer-acceptance.md) | Check before the code freeze, 2026-12-26, and acceptance of v1.0, 2026-12-30 |
 
 ## 10. Index and traceability
 
