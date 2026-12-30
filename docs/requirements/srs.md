@@ -5,7 +5,7 @@
 | Card | HD-26 (part 1), HD-27 (section 5), HD-58 (CR-01), HD-48 (cards and tests in section 5), HD-72 (CR-02), HD-28 (section 6), HD-82 (sections 4, 7, 8 and 9), HD-81 (cards and tests in section 5), HD-91 (NFR-04 and check after the code freeze), HD-83 (customer acceptance) |
 | Owner | Mehmet Balcı (Service Request Manager) |
 | Version | 0.8 |
-| Status | Draft |
+| Status | Final for v1.0 |
 | Basis | Requirements baseline v0.4 ([`requirements-register.md`](requirements-register.md); v0.2 approved in HD-32, CR-00; SR-16 added by CR-01, HD-58; SR-17 added by CR-02, HD-72) |
 | Date | 2026-12-30 |
 
